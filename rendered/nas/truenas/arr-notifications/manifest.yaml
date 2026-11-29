@@ -86,7 +86,7 @@ spec:
                 secretKeyRef:
                   key: api_key
                   name: prowlarr-secret
-          image: docker.io/library/alpine:3.22
+          image: docker.io/library/alpine:3.24
           name: sync
           resources:
             limits:
