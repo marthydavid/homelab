@@ -58,9 +58,11 @@ with `HUB_CTX`, `CLUSTER_CTX`, `CRS_USER`, `CRS_ADDR`, `CRS_KEY`.
 
 ## Notes
 
-- **Routing policy on the CRS.** In from the nodes: only 10.100.0.0/16 (max 64 routes). Out to the nodes:
-  only the connected 192.168.10.0/24. Nothing new goes to GDL-Main: its `output` chain does not accept
-  BGP-learned routes, and `test.sh` checks that.
+- **Routing policy on the CRS.** In from the nodes: only 10.100.0.0/16 (max 64 routes), tagged with the
+  well-known community `no-advertise`. Out to the nodes: only the connected 192.168.10.0/24. Nothing goes
+  onwards: GDL-Main is protected by its `output` chain, but the nas MetalLB peer (`bgp1`, AS 65530) has no
+  output filter and received the prefix on the first live run, hence the community. `test.sh` checks that
+  no peer is sent 10.100.0.0/16.
 - **CPU.** The CRS354 is a single 650 MHz MIPS core and routes this traffic in software unless a flow is
   fasttracked (its forward chain has an L3HW fasttrack rule for established flows). Keep tests to
   `curl`/`ping`, no throughput tests.

@@ -31,15 +31,19 @@ crs_est=$(crs '/routing/bgp/session/print terse where name~"udn-bgp"' 2>/dev/nul
 [[ "$crs_est" == 3 ]] && ok "CRS: 3 udn-bgp sessions Established" || bad "CRS: 3 udn-bgp sessions Established" "$crs_est"
 
 echo "== 3 routes"
-crs "/ip/route/print terse where dst-address=$UDN_CIDR" 2>/dev/null | grep -q "dst-address=$UDN_CIDR" && ok "CRS has a route for $UDN_CIDR" || bad "CRS has a route for $UDN_CIDR"
+# count with grep -c, not grep -q: -q exits early and pipefail then reports the SIGPIPE as a failure
+routes=$(crs "/ip/route/print terse where dst-address=$UDN_CIDR" 2>/dev/null | grep -c "dst-address=$UDN_CIDR" || true)
+(( routes >= 1 )) && ok "CRS has $routes route(s) for $UDN_CIDR (one per advertising node)" || bad "CRS has a route for $UDN_CIDR"
 leak=$(crs '/routing/bgp/advertisements/print terse' 2>/dev/null | grep 'dst=10\.100\.' || true)
 [[ -z "$leak" ]] && ok "CRS advertises nothing from $UDN_CIDR" || bad "CRS advertises $UDN_CIDR onwards" "$leak"
 
 echo "== 4 reachability from $(hostname)"
+# status.podIP is the default-network address. The primary UDN shows up in the network-status annotation
+# as interface ovn-udn1 (flagged "default": true because it is the primary network).
 ip=$(mk -n "$DEMO_NS" get pod -l app=web -o jsonpath='{.items[0].metadata.annotations.k8s\.v1\.cni\.cncf\.io/network-status}' 2>/dev/null |
   python3 -I -c 'import json,sys
 for n in json.load(sys.stdin):
-    if not n.get("default") and str(n.get("interface","")).startswith("ovn-udn"):
+    if str(n.get("interface","")).startswith("ovn-udn"):
         print(n["ips"][0]); break' 2>/dev/null || true)
 if [[ -z "$ip" ]]; then
   bad "web pod has an IP on the user-defined network" "network-status annotation has no ovn-udn interface"
@@ -49,10 +53,13 @@ else
   [[ "$body" == *demoudn* ]] && ok "curl http://$ip:$WEB_PORT/ -> '${body//$'\n'/}'" || bad "curl http://$ip:$WEB_PORT/" "$body"
 
   echo "== 5 isolation"
-  if mk -n "$CTRL_NS" exec deploy/control -- wget -q -T 3 -O /dev/null "http://$ip:$WEB_PORT/" >/dev/null 2>&1; then
+  # a failing exec (no pod, no tool) must not pass as isolation, so prove the control pod works first
+  if ! mk -n "$CTRL_NS" exec deploy/control -- true >/dev/null 2>&1; then
+    bad "control pod in $CTRL_NS is usable" "kubectl exec failed, isolation not tested"
+  elif mk -n "$CTRL_NS" exec deploy/control -- wget -q -T 3 -O /dev/null "http://$ip:$WEB_PORT/" >/dev/null 2>&1; then
     bad "default-network pod must NOT reach $ip" "it did"
   else
-    ok "default-network pod cannot reach $ip"
+    ok "default-network pod cannot reach $ip (control pod works, wget times out)"
   fi
 fi
 
