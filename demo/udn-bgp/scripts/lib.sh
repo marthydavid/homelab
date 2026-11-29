@@ -27,8 +27,9 @@ _crs_ssh_opts() {
   if [[ -n "$CRS_KEY" && -r "$CRS_KEY" ]]; then CRS_OPTS+=(-i "$CRS_KEY" -o IdentitiesOnly=yes); fi
 }
 # RouterOS command over key-based ssh. "+ct512w": no colours, no terminal detection, 512 columns,
-# so terse tables are not clipped.
-crs() { _crs_ssh_opts; ssh "${CRS_OPTS[@]}" "${CRS_USER}+ct512w@${CRS_ADDR}" "$@"; }
+# so terse tables are not clipped. RouterOS ends lines with \r\n (an empty print is just "\r\n"), so strip
+# the \r: otherwise [[ -z "$(crs ...)" ]] is never true. pipefail keeps ssh's exit status.
+crs() { _crs_ssh_opts; ssh "${CRS_OPTS[@]}" "${CRS_USER}+ct512w@${CRS_ADDR}" "$@" | tr -d '\r'; }
 crs_scp() { _crs_ssh_opts; scp -q "${CRS_OPTS[@]}" "$@"; }
 
 die() { echo "error: $*" >&2; exit 1; }
