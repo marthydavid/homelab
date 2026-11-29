@@ -23,11 +23,14 @@ workstation 192.168.10.54 ──VLAN 10── CRS354 (AS 64501) ──VLAN 11 19
 | metal1, cluster | `RouteAdvertisements/udn-bgp-demo`: `PodNetwork`, default VRF, all nodes |
 | metal1, `demoudn-control` | busybox on the default network, only to prove isolation |
 | metal1, `demoudn28-a/b/c` | three more namespaces, each with its own Layer 2 `ClusterUserDefinedNetwork` on a /28 (10.101.0.0/28, .16/28, .32/28) and an nginx pod (`manifests/subnets28.yaml`). They carry the same label, so `RouteAdvertisements/udn-bgp-demo` advertises each /28 as its own route |
+| metal1, `demoudn2` | a fourth one-namespace network on 10.101.0.48/28 with an nginx pod (`manifests/demoudn2.yaml`), same labels as the three above |
 | CRS354 | three eBGP connections (one per node), two route-filter chains, all tagged `comment=udn-bgp-demo` |
 
 It uses a `ClusterUserDefinedNetwork` rather than a namespaced `UserDefinedNetwork` because
 RouteAdvertisements only selects the default network and ClusterUserDefinedNetworks (and the namespaced
-CRD has no EVPN fields either). Scoped by `namespaceSelector` to a single namespace it behaves like one
+CRD has no EVPN fields either). The CRD does list a `PrimaryUserDefinedNetworks` selector, but its validation
+rejects it ("Only DefaultNetwork or ClusterUserDefinedNetworks can be selected", checked with a server-side dry-run
+on 4.22), so a pod on a namespaced UDN cannot be reached from VLAN 10. Scoped by `namespaceSelector` to a single namespace it behaves like one
 UDN for one namespace.
 
 ## Order

@@ -5,4 +5,5 @@ resources:
 - routeadvertisements.yaml
 - web.yaml
 - subnets28.yaml
+- demoudn2.yaml
 - control.yaml
