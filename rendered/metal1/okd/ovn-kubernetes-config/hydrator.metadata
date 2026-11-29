@@ -1,6 +1,6 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "68f6ca1e86fdb491cfab2d5b5e7836b2a7822d41",
+  "drySha": "1a8222246f6b6e36b7279c926ae6265f65f09670",
   "commands": [
     "kustomize build ./argocd/apps/okd/ovn-kubernetes-config --enable-helm --load-restrictor LoadRestrictionsNone"
   ]

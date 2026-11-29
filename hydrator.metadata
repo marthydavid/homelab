@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "7e60e5150500e31e301887a4d91685c1c6bda569",
+  "drySha": "1a8222246f6b6e36b7279c926ae6265f65f09670",
   "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-11-29T08:21:33Z",
-  "subject": "fix(qbit): bring qbittorrent back after config cleanup (#2091)",
-  "body": "The host config no longer has the auto-run or the subnet auth bypass (which the ingress\ndefeated, since requests arrive from 10.x pod IPs), and the web UI password is rotated.\n\nCo-authored-by: Claude <noreply@anthropic.com>\n"
+  "date": "2026-11-29T10:08:34Z",
+  "subject": "feat(okd): switch metal1 to local gateway mode for EVPN user-defined networks (#2093)",
+  "body": "EVPN on a primary ClusterUserDefinedNetwork needs routingViaHost: true and\nipForwarding: Global. Cluster-wide: ovnkube rolls on all nodes and pod\negress goes through the node's kernel routing instead of staying in OVS.\n\nCo-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
 }

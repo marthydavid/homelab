@@ -10,5 +10,8 @@ spec:
       - FRR
   defaultNetwork:
     ovnKubernetesConfig:
+      gatewayConfig:
+        ipForwarding: Global
+        routingViaHost: true
       routeAdvertisements: Enabled
     type: OVNKubernetes
