@@ -1,0 +1,7 @@
+resources:
+- namespace.yaml
+- cudn.yaml
+- frrconfiguration.yaml
+- routeadvertisements.yaml
+- web.yaml
+- control.yaml

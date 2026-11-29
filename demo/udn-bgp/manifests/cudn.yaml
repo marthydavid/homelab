@@ -1,0 +1,27 @@
+# One primary Layer 2 network for exactly one namespace (demoudn).
+#
+# A namespaced UserDefinedNetwork cannot be BGP-advertised (RouteAdvertisements only selects the default
+# network and ClusterUserDefinedNetworks), so this is a ClusterUserDefinedNetwork whose namespaceSelector
+# matches only demoudn by its immutable name label. Layer 2 + Persistent IPAM is what OpenShift
+# Virtualization needs, so a VM can join this network later without rebuilding it.
+# The spec is immutable: change it by deleting and re-creating the object.
+apiVersion: k8s.ovn.org/v1
+kind: ClusterUserDefinedNetwork
+metadata:
+  name: demoudn
+  labels:
+    homelab/udn-bgp-demo: "true"   # selected by RouteAdvertisements/udn-bgp-demo
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  namespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: demoudn
+  network:
+    topology: Layer2
+    layer2:
+      role: Primary
+      ipam:
+        lifecycle: Persistent
+      subnets:
+      - 10.100.0.0/16
