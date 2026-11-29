@@ -73,6 +73,13 @@ conversion is too early). So: merge the conversion, wait until `kubectl -n argoc
 jsonpath='{.spec.sourceHydrator}'` is set, **then** merge any further commit to `main` (a docs fix is
 enough), and check that `rendered/<cluster>/<group>/<app>/manifest.yaml` exists and the app is Synced.
 
+The same happens to a brand-new directory under `argocd/apps/okd`: the `okd-operators` ApplicationSet
+creates the app after the commit that added the directory, so the app came up `Hydrated`, sync status
+`Unknown`, with no manifest on `rendered` and a cached `app path does not exist` comparison error
+(seen with `ovn-kubernetes-config`, 2026-11-29). Merge the directory, wait until the app has
+`.spec.sourceHydrator`, then merge any further commit. Until that commit lands, nothing is applied to
+metal1, which matters for a change like `routeAdvertisements: Enabled` that rolls ovnkube.
+
 ## Current state (nas)
 Hydrated to `rendered`: all plain-manifest/kustomize apps, and the Helm apps wrapped with kustomize
 `helmCharts` (`argocd/apps/<group>/<app>/overlays/nas/kustomization.yaml`; the chart version lives there and
