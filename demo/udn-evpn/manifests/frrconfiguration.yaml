@@ -1,0 +1,27 @@
+# The EVPN BGP session from every metal1 node to the CRS354. OVN-Kubernetes takes its EVPN neighbors
+# from the default-VRF router of the selected FRRConfiguration, so this is the whole BGP side: no
+# address-family or l2vpn fields exist here, OVN-Kubernetes adds them to the generated FRR config.
+#
+# The session goes to 192.168.11.2, a second /32 on the CRS's vlan11 interface, not to 192.168.11.1.
+# The plain-BGP demo (demo/udn-bgp) already holds the .1 session with each node, and RouterOS allows one
+# BGP session per local/remote address pair. A separate address keeps the two demos independent: nothing
+# of the existing peering is edited. multihop is on because the EVPN next hops are the nodes' VTEP IPs
+# (10.99.0.x), which are not on the link (the CRS reaches them with static routes, see crs/apply.rsc).
+# Cluster AS 65531, CRS AS 64501.
+apiVersion: frrk8s.metallb.io/v1beta1
+kind: FRRConfiguration
+metadata:
+  name: udn-evpn-demo-crs
+  namespace: openshift-frr-k8s
+  labels:
+    homelab/udn-evpn-demo: "true"   # selected by RouteAdvertisements/udn-evpn-demo
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  bgp:
+    routers:
+    - asn: 65531
+      neighbors:
+      - address: 192.168.11.2
+        asn: 64501
+        ebgpMultiHop: true
