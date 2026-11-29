@@ -5,33 +5,35 @@ metadata:
 data:
   sync.sh: |
     #!/bin/sh
-    # Idempotently upserts a connection named "ntfy" in Sonarr/Radarr/Prowlarr. The *arr apps keep
-    # connections in their own database, so this reconciles it via the API on every sync.
-    # Notify level only (health issues, manual interaction needed). Grabs/imports are left off
-    # until the daily digest exists.
+    # Idempotently upserts ntfy connections in Sonarr/Radarr/Prowlarr. The *arr apps keep
+    # connections in their own database, so this reconciles them via the API on every sync.
+    #   ntfy           -> homelab-notify (prio 3): health issues, manual interaction needed
+    #   ntfy-activity  -> homelab-digest (prio 2): grabs, imports, upgrades
+    # Flags that an app does not have (e.g. Prowlarr has no onDownload) are skipped.
     set -eu
     apk add --no-cache -q curl jq >/dev/null
 
+    # upsert APP PORT API_VERSION KEY NAME TOPIC PRIORITY EVENTS_JSON
     upsert() {
-      app=$1; port=$2; ver=$3; key=$4
+      app=$1; port=$2; ver=$3; key=$4; name=$5; topic=$6; prio=$7; events=$8
       base="http://$app:$port/api/$ver"
       auth="X-Api-Key: $key"
-      echo "== $app"
+      echo "== $app / $name"
       curl -fsS --retry 30 --retry-delay 5 --retry-connrefused -H "$auth" "$base/system/status" >/dev/null
       body=$(curl -fsS -H "$auth" "$base/notification/schema" | jq \
-        --arg url "$NTFY_URL" --arg tok "$NTFY_TOKEN" --arg app "$app" '
+        --arg url "$NTFY_URL" --arg tok "$NTFY_TOKEN" --arg app "$app" \
+        --arg name "$name" --arg topic "$topic" --argjson prio "$prio" --argjson ev "$events" '
         [.[] | select(.implementation == "Ntfy")][0]
-        | .name = "ntfy"
-        | .onHealthIssue = true
-        | (if has("onManualInteractionRequired") then .onManualInteractionRequired = true else . end)
+        | .name = $name
+        | reduce $ev[] as $e (.; if has($e) then .[$e] = true else . end)
         | .fields |= map(
             if   .name == "serverUrl"   then .value = $url
             elif .name == "accessToken" then .value = $tok
-            elif .name == "topics"      then .value = ["homelab-notify"]
-            elif .name == "priority"    then .value = 3
+            elif .name == "topics"      then .value = [$topic]
+            elif .name == "priority"    then .value = $prio
             elif .name == "tags"        then .value = [$app]
             else . end)')
-      id=$(curl -fsS -H "$auth" "$base/notification" | jq '[.[] | select(.name == "ntfy")][0].id // empty')
+      id=$(curl -fsS -H "$auth" "$base/notification" | jq --arg n "$name" '[.[] | select(.name == $n)][0].id // empty')
       if [ -n "$id" ]; then
         echo "$body" | jq --argjson id "$id" '.id = $id' \
           | curl -fsS -X PUT -H "$auth" -H 'Content-Type: application/json' -d @- "$base/notification/$id" >/dev/null
@@ -42,6 +44,11 @@ data:
       fi
     }
 
-    upsert sonarr   8989 v3 "$SONARR_API_KEY"
-    upsert radarr   7878 v3 "$RADARR_API_KEY"
-    upsert prowlarr 9696 v1 "$PROWLARR_API_KEY"
+    NOTIFY='["onHealthIssue","onManualInteractionRequired"]'
+    ACTIVITY='["onGrab","onDownload","onUpgrade"]'
+
+    upsert sonarr   8989 v3 "$SONARR_API_KEY"   ntfy          homelab-notify 3 "$NOTIFY"
+    upsert sonarr   8989 v3 "$SONARR_API_KEY"   ntfy-activity homelab-digest 2 "$ACTIVITY"
+    upsert radarr   7878 v3 "$RADARR_API_KEY"   ntfy          homelab-notify 3 "$NOTIFY"
+    upsert radarr   7878 v3 "$RADARR_API_KEY"   ntfy-activity homelab-digest 2 "$ACTIVITY"
+    upsert prowlarr 9696 v1 "$PROWLARR_API_KEY" ntfy          homelab-notify 3 '["onHealthIssue"]'
