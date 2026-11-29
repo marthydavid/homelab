@@ -1,0 +1,14 @@
+apiVersion: operator.openshift.io/v1
+kind: Network
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+  name: cluster
+spec:
+  additionalRoutingCapabilities:
+    providers:
+      - FRR
+  defaultNetwork:
+    ovnKubernetesConfig:
+      routeAdvertisements: Enabled
+    type: OVNKubernetes

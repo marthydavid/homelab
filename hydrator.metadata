@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "ae3d75e597b842a1047e79c8b48f536b5f33e356",
-  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-11-29T03:38:50Z",
-  "subject": "chore(deps): update docker.io/alpine/k8s docker tag to v1.37.3 (#2082)",
-  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
+  "drySha": "68f6ca1e86fdb491cfab2d5b5e7836b2a7822d41",
+  "author": "David Marthy <marthy.david@gmail.com>",
+  "date": "2026-11-29T06:27:17Z",
+  "subject": "docs(hydrator): a new okd app directory needs the same second commit (#2086)",
+  "body": "ovn-kubernetes-config came up Hydrated with sync status Unknown and no output\non rendered, like the converted apps already documented here. Record the case\nand its remedy (any further commit on main once the app has sourceHydrator).\n\nCo-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
 }
