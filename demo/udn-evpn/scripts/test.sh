@@ -30,7 +30,8 @@ for pod in "${frr_pods[@]}"; do
   state=$(mk -n openshift-frr-k8s exec "$pod" -c frr -- vtysh -c "show bgp l2vpn evpn summary json" 2>/dev/null |
     python3 -I -c 'import json,sys
 d=json.load(sys.stdin)
-for fam in d.values():
+# FRR puts "peers" at the top level for l2vpn evpn; other address families nest it one level down
+for fam in [d]+[v for v in d.values() if isinstance(v,dict)]:
     p=fam.get("peers",{}).get(sys.argv[1])
     if p: print(p.get("state","")); break' "$EVPN_PEER" 2>/dev/null || true)
   [[ "$state" == Established ]] && est=$((est + 1)) || echo "      $pod: $EVPN_PEER ${state:-not in the l2vpn evpn summary}"

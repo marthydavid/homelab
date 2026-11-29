@@ -21,7 +21,8 @@ IP-VRF configuration, so `ipVRF` is not set and nothing here routes between the 
    `gatewayConfig.routingViaHost: true` and `ipForwarding: Global`. metal1 runs `false` / unset. That is
    `argocd/apps/okd/ovn-kubernetes-config/network.yaml` on `main`, in its own PR (`feat/okd-ovn-local-gateway`): merging it rolls
    ovnkube on all three nodes and changes how every pod leaves the cluster. `up.sh` refuses to run without it.
-   Re-run `demo/udn-bgp/scripts/test.sh` afterwards: its networks' traffic path changes with the gateway mode.
+   **Side effect on [demo/udn-bgp](../udn-bgp/README.md):** with local gateway mode, `curl` from outside the cluster to that
+   demo's pod over the CRS route stops working (see "Side effect: plain-BGP demo" below).
 2. `routeAdvertisements: Enabled` (already on `main`), the nmstate operator (installed), bare metal (yes).
 3. A CRS reachable over ssh with key auth, as for the other demo (`CRS_USER`, `CRS_ADDR`, `CRS_KEY`).
 
@@ -66,19 +67,52 @@ the `.1` pair is taken.
 
 ## What was and was not verified
 
-Verified before writing (read-only, on the live cluster and CRS): the `VTEP` CRD and the CUDN `transport`/`evpn` fields exist; server-side
-dry-runs of every manifest are accepted (CRD schema and CEL rules); every RouterOS property name in `crs/apply.rsc` exists on this CRS
-(`/console/inspect`); 192.168.11.2, VLAN 3000, VNI 10100 and 10.99.0.0/24 are unused; the nmstate operator is installed.
+Run live on 2026-11-29 (metal1 OKD 4.22, CRS354 RouterOS 7.24.7), in the order of "Order" above: **`test.sh` 16 passed, 0 failed**. That covers
+the VTEP, route advertisement and CUDN conditions, an Established l2vpn-evpn session on every node and on the CRS (three sessions; the next
+hop over the multihop session resolves), three remote VTEPs and the IMET routes on the CRS, `ping` from the CRS to both pods across the VXLAN,
+and pod to pod between two nodes. The RouterOS import loaded cleanly and left the existing `udn-bgp-*`, `bgp1` and `router-1` sessions
+Established; the CRS stayed around 28 % CPU.
 
-Not verified, because it needs the live change: the whole RouterOS import (no dry-run exists), whether the nodes find their VTEP IP, the FRR
-session, every item in `test.sh`. In particular open: whether RouterOS advertises its own bridge MAC (the CRS then relies on flooded ARP,
-which works only while the segment's BUM traffic reaches the nodes), the next-hop reachability check on the multihop session, and how the
-pod MTU (default 1400 for the Geneve case) compares with the 1450 the VXLAN leaves on a 1500 underlay.
+Checked beyond `test.sh`:
+- **RouterOS does not advertise its own MAC.** FRR's Type-2 table holds only the pods' MACs, none for `vlan3000`. A pod reaches 10.200.0.254
+  anyway (3/3 replies, neighbour entry = the CRS MAC), so its ARP request must reach the CRS by flooding over the IMET routes. The CRS in turn
+  receives MAC+IP (Type-2) routes for both pods.
+- **MTU.** The pods use 1400 on `eth0` and `ovn-udn1`, which fits under the 1450 a VXLAN leaves on a 1500 underlay. `ping ... do-not-fragment`
+  from the CRS passes at 1400 and fails at 1422: the limit is the pods' MTU, nothing is lost in the tunnel. `vlan3000` on the CRS is 1500, so a
+  CRS-sourced packet above 1400 is dropped, not fragmented.
+- The first `test.sh` run showed one FAIL, a bug in the test: FRR prints `peers` at the top level of `show bgp l2vpn evpn summary json`, and
+  the parser expected it one level down. Fixed; the sessions were Established.
+
+Before the live run (read-only): the `VTEP` CRD and the CUDN `transport`/`evpn` fields exist; server-side dry-runs of every manifest are
+accepted; every RouterOS property name in `crs/apply.rsc` exists on this CRS (`/console/inspect`); 192.168.11.2, VLAN 3000, VNI 10100 and
+10.99.0.0/24 were unused; the nmstate operator is installed.
+
+Not exercised: removal. `down.sh` and `crs.sh remove` have not been run against this live state yet.
+
+## Side effect: plain-BGP demo
+
+Merging the local-gateway PR (`routingViaHost: true`, `ipForwarding: Global`, cluster-wide) took `demo/udn-bgp/scripts/test.sh` from 21 passed / 4
+failed (the four are the unrelated, still-pending `crs.sh widen`) to 20 / 5. The new failure is section 4: `curl http://10.100.0.4:8080/` from
+the workstation, through the CRS route to the pod, is reset by the peer (12 of 12 attempts). Control-plane checks, the BGP sessions, the
+routes and the isolation checks still pass, and this EVPN network is unaffected (its path is VXLAN, not the host).
+
+What the packet captures on the nodes show: the TCP handshake completes; the pod then receives the client's ACK and request and answers, and
+none of the pod's packets after the SYN-ACK leave through `ovn-k8s-mp1`; instead an RST with the client's address appears on the pod's veth.
+It is not the asymmetric path: a temporary pod on sm1, the node the CRS picks as next hop, so request and reply use the same node, failed the same
+way (and was deleted afterwards). The UDN's logical switch carries no reject ACL (only `allow-related` from the management port and `pass`
+within 10.100.0.0/16). **Root cause not found.** Related reports exist upstream for local gateway mode with Layer 2 primary UDNs
+(e.g. [OCPBUGS-59644](https://issues.redhat.com/browse/OCPBUGS-59644), [FDP-646](https://issues.redhat.com/browse/FDP-646)); they were not
+read in full and are leads, not a diagnosis.
+
+Consequence: on this cluster the plain-BGP demo's external-curl check and this EVPN experiment are mutually exclusive until that is solved or
+the gateway mode is reverted (`routingViaHost: false`, `ipForwarding: Restricted`; tear this experiment down first, it needs local gateway
+mode).
 
 ## Known limits
 
 - No traffic from outside the segment: without an IP-VRF the pods reach the rest of the network only through the cluster gateway, and replies
   from VLAN 10 would not come back the same way. Test from the CRS (`vlan3000`), not from the workstation.
-- RouterOS has no ARP/ND suppression, and no ESI multihoming; `Managed` VTEP mode does not exist in 4.22; the VXLAN port is fixed at 4789;
+- Keep CRS-sourced traffic at or below 1400 bytes (the pods' MTU); `vlan3000` is 1500 and does not clamp.
+- RouterOS has no ARP/ND suppression, no Type-2 advertisement of its own MAC (it relies on flooded ARP) and no ESI multihoming; `Managed` VTEP mode does not exist in 4.22; the VXLAN port is fixed at 4789;
   EVPN cannot be added to an existing CUDN (create a new one).
 - The CRS must stay out of throughput tests, same as the other demo.
