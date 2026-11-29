@@ -1,0 +1,19 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ipmi-power
+  labels:
+    release: rancher-monitoring
+spec:
+  groups:
+  - name: ipmi-power
+    rules:
+    - alert: IPMINodePoweredOnFor3Days
+      # chassis power state 1 = on. Prometheus keeps `for` state across restarts.
+      expr: ipmi_chassis_power_state{instance=~"sm[123]\\.ipmi\\.marthy\\.xyz"} == 1
+      for: 72h
+      labels:
+        severity: warning
+      annotations:
+        summary: "{{ $labels.instance }} has been powered on for more than 3 days"

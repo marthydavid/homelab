@@ -52,6 +52,11 @@ alertmanager:
         - receiver: "null"
           matchers:
             - alertname =~ "Watchdog|InfoInhibitor"
+        # an always-on state alert: remind once a day instead of every 4h
+        - receiver: ntfy
+          matchers:
+            - alertname = "IPMINodePoweredOnFor3Days"
+          repeat_interval: 24h
         # severity -> ntfy topic/priority is decided in the bridge (critical=page, warning=notify);
         # anything else (info, none) is dropped until the digest exists
         - receiver: ntfy
