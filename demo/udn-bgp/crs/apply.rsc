@@ -3,7 +3,8 @@
 # Applied/removed by scripts/crs.sh; remove.rsc deletes exactly what this file adds.
 #
 # Policy:
-#   from the nodes (AS 65531): accept only 10.100.0.0/16 and anything inside it, at most 64 routes
+#   from the nodes (AS 65531): accept only 10.100.0.0/16 (demoudn) and 10.101.0.0/16 (the three /28
+#                              networks of manifests/subnets28.yaml) and anything inside them, at most 64 routes
 #   to the nodes:              advertise only the connected 192.168.10.0/24 (the client's subnet, so
 #                              pods in the user-defined network can reply)
 #   to everyone else:         nothing. The accepted routes get the well-known community no-advertise.
@@ -14,6 +15,7 @@
 
 /routing/filter/rule
 add chain=udn-bgp-in rule="if (dst in 10.100.0.0/16) { set bgp-communities no-advertise; accept }" comment=udn-bgp-demo
+add chain=udn-bgp-in rule="if (dst in 10.101.0.0/16) { set bgp-communities no-advertise; accept }" comment=udn-bgp-demo
 add chain=udn-bgp-in rule="reject" comment=udn-bgp-demo
 add chain=udn-bgp-out rule="if (afi ipv4 && dst in 192.168.10.0/24 && dst-len ==24) { accept }" comment=udn-bgp-demo
 add chain=udn-bgp-out rule="reject" comment=udn-bgp-demo

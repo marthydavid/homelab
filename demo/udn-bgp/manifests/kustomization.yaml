@@ -4,4 +4,5 @@ resources:
 - frrconfiguration.yaml
 - routeadvertisements.yaml
 - web.yaml
+- subnets28.yaml
 - control.yaml

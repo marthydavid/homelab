@@ -13,6 +13,8 @@ CUDN=demoudn
 RA=udn-bgp-demo
 PEER_IP=192.168.11.1                 # CRS354 on VLAN 11
 UDN_CIDR=10.100.0.0/16
+SMALL_CIDR=10.101.0.0/16             # parent range of the three /28 networks (manifests/subnets28.yaml)
+SMALL_SEL=homelab/udn-bgp-demo-subnet=28
 WEB_PORT=8080
 
 CRS_USER=${CRS_USER:-admin}

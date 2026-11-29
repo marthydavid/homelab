@@ -18,8 +18,12 @@ for ns in "$DEMO_NS" "$CTRL_NS"; do
   mk wait --for=delete "ns/$ns" --timeout=300s 2>/dev/null || true
 done
 mk wait --for=delete "clusteruserdefinednetworks.k8s.ovn.org/$CUDN" --timeout=120s 2>/dev/null || true
+# the /28 networks (manifests/subnets28.yaml), found by label
+mk wait --for=delete ns -l "$SMALL_SEL" --timeout=300s 2>/dev/null || true
+mk wait --for=delete clusteruserdefinednetworks.k8s.ovn.org -l "$SMALL_SEL" --timeout=120s 2>/dev/null || true
 
 left=$(mk get ns "$DEMO_NS" "$CTRL_NS" --ignore-not-found -o name; mk get clusteruserdefinednetworks.k8s.ovn.org "$CUDN" --ignore-not-found -o name; \
+  mk get ns,clusteruserdefinednetworks.k8s.ovn.org -l "$SMALL_SEL" --ignore-not-found -o name; \
   mk get routeadvertisements.k8s.ovn.org "$RA" --ignore-not-found -o name; mk -n openshift-frr-k8s get frrconfigurations.frrk8s.metallb.io udn-bgp-demo-crs --ignore-not-found -o name)
 [[ -z "$left" ]] || die "leftovers on $CLUSTER_CTX:"$'\n'"$left"
 echo "== down. CRS peering is still configured: scripts/crs.sh remove"

@@ -1,0 +1,233 @@
+# Three small networks: one namespace, one primary Layer 2 ClusterUserDefinedNetwork on a /28 and one nginx
+# pod each. They carry homelab/udn-bgp-demo: "true", so the existing RouteAdvertisements/udn-bgp-demo
+# advertises each /28 as its own route over the same BGP sessions.
+#
+# The CRS only imports 10.100.0.0/16 until `scripts/crs.sh widen` has added 10.101.0.0/16. Until then the
+# /28s exist in the cluster and are advertised, but the CRS drops them.
+# Subnets are 10.101.0.0/28, .16/28, .32/28. To add one: copy a block and bump the letter and the subnet.
+# OVN-Kubernetes reserves the first address of each /28 for the gateway, so a pod gets .2 or higher.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demoudn28-a
+  labels:
+    k8s.ovn.org/primary-user-defined-network: ""   # must be set when the namespace is created
+    homelab/udn-bgp-demo: "true"
+    homelab/udn-bgp-demo-subnet: "28"
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+---
+apiVersion: k8s.ovn.org/v1
+kind: ClusterUserDefinedNetwork
+metadata:
+  name: demoudn28-a
+  labels:
+    homelab/udn-bgp-demo: "true"          # selected by RouteAdvertisements/udn-bgp-demo
+    homelab/udn-bgp-demo-subnet: "28"
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  namespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: demoudn28-a
+  network:
+    topology: Layer2
+    layer2:
+      role: Primary
+      ipam:
+        lifecycle: Persistent
+      subnets:
+      - 10.101.0.0/28
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: demoudn28-a
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: nginx
+        image: docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine
+        ports:
+        - containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          periodSeconds: 5
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demoudn28-b
+  labels:
+    k8s.ovn.org/primary-user-defined-network: ""   # must be set when the namespace is created
+    homelab/udn-bgp-demo: "true"
+    homelab/udn-bgp-demo-subnet: "28"
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+---
+apiVersion: k8s.ovn.org/v1
+kind: ClusterUserDefinedNetwork
+metadata:
+  name: demoudn28-b
+  labels:
+    homelab/udn-bgp-demo: "true"          # selected by RouteAdvertisements/udn-bgp-demo
+    homelab/udn-bgp-demo-subnet: "28"
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  namespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: demoudn28-b
+  network:
+    topology: Layer2
+    layer2:
+      role: Primary
+      ipam:
+        lifecycle: Persistent
+      subnets:
+      - 10.101.0.16/28
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: demoudn28-b
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: nginx
+        image: docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine
+        ports:
+        - containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          periodSeconds: 5
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demoudn28-c
+  labels:
+    k8s.ovn.org/primary-user-defined-network: ""   # must be set when the namespace is created
+    homelab/udn-bgp-demo: "true"
+    homelab/udn-bgp-demo-subnet: "28"
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+---
+apiVersion: k8s.ovn.org/v1
+kind: ClusterUserDefinedNetwork
+metadata:
+  name: demoudn28-c
+  labels:
+    homelab/udn-bgp-demo: "true"          # selected by RouteAdvertisements/udn-bgp-demo
+    homelab/udn-bgp-demo-subnet: "28"
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  namespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: demoudn28-c
+  network:
+    topology: Layer2
+    layer2:
+      role: Primary
+      ipam:
+        lifecycle: Persistent
+      subnets:
+      - 10.101.0.32/28
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: demoudn28-c
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: nginx
+        image: docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine
+        ports:
+        - containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          periodSeconds: 5
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
