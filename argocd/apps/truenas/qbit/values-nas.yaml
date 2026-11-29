@@ -1,8 +1,5 @@
 controllers:
   main:
-    # Held at 0 after the 2026-11-29 incident (malicious torrent auto-run, web UI was public).
-    # Set back to 1 once the config on the host is cleaned and the web UI password is rotated.
-    replicas: 0
     strategy: Recreate
     annotations:
       reloader.stakater.com/auto: "true"
