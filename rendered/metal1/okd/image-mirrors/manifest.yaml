@@ -1,0 +1,49 @@
+apiVersion: config.openshift.io/v1
+kind: ImageDigestMirrorSet
+metadata:
+  name: image-digest-mirror
+spec:
+  imageDigestMirrors:
+    - mirrors:
+        - quay-io.nexus.marthy.xyz
+      source: quay.io
+    - mirrors:
+        - docker-io.nexus.marthy.xyz
+      source: docker.io
+    - mirrors:
+        - ghcr-io.nexus.marthy.xyz
+      source: ghcr.io
+    - mirrors:
+        - mirror-gcr-io.nexus.marthy.xyz
+      source: mirror.gcr.io
+    - mirrors:
+        - access-redhat-com.nexus.marthy.xyz
+      source: registry.access.redhat.com
+    - mirrors:
+        - registry-redhat-io.nexus.marthy.xyz
+      source: registry.redhat.io
+---
+apiVersion: config.openshift.io/v1
+kind: ImageTagMirrorSet
+metadata:
+  name: image-tag-mirror
+spec:
+  imageTagMirrors:
+    - mirrors:
+        - quay-io.nexus.marthy.xyz
+      source: quay.io
+    - mirrors:
+        - docker-io.nexus.marthy.xyz
+      source: docker.io
+    - mirrors:
+        - ghcr-io.nexus.marthy.xyz
+      source: ghcr.io
+    - mirrors:
+        - mirror-gcr-io.nexus.marthy.xyz
+      source: mirror.gcr.io
+    - mirrors:
+        - access-redhat-com.nexus.marthy.xyz
+      source: registry.access.redhat.com
+    - mirrors:
+        - registry-redhat-io.nexus.marthy.xyz
+      source: registry.redhat.io

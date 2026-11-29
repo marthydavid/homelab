@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "f8e733b2b13395fbcee7e7dc0a8e70f6b43cc15a",
-  "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-11-28T17:06:44Z",
-  "subject": "feat(okd): manage the metal1 image mirror sets with ArgoCD",
-  "body": "The ImageDigestMirrorSet and the new ImageTagMirrorSet were applied by hand, so\nArgoCD did not show them. Add them as app okd-image-mirrors-metal1 (picked up by\nthe okd-operators ApplicationSet). Content is identical to what is live: each of\nquay.io, docker.io, ghcr.io, mirror.gcr.io and registry.access.redhat.com maps to\nits own Nexus host. Adopting them does not change the cluster, so no MachineConfig\nrollout.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
+  "drySha": "ae3d75e597b842a1047e79c8b48f536b5f33e356",
+  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+  "date": "2026-11-29T03:38:50Z",
+  "subject": "chore(deps): update docker.io/alpine/k8s docker tag to v1.37.3 (#2082)",
+  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }

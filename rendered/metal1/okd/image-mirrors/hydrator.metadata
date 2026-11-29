@@ -1,0 +1,7 @@
+{
+  "repoURL": "https://github.com/marthydavid/homelab",
+  "drySha": "ae3d75e597b842a1047e79c8b48f536b5f33e356",
+  "commands": [
+    "kustomize build ./argocd/apps/okd/image-mirrors --enable-helm --load-restrictor LoadRestrictionsNone"
+  ]
+}
