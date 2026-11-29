@@ -74,7 +74,8 @@ small=$(mk get clusteruserdefinednetworks.k8s.ovn.org -l "$SMALL_SEL" -o jsonpat
 if [[ -z "$small" ]]; then
   bad "no ClusterUserDefinedNetwork labelled $SMALL_SEL" "is manifests/subnets28.yaml synced?"
 fi
-while read -r name; do
+mapfile -t small_names <<<"$small"   # an array, not 'while read': the ssh inside crs() would eat the rest of stdin
+for name in "${small_names[@]}"; do
   [[ -n "$name" ]] || continue
   cidr=$(mk get clusteruserdefinednetworks.k8s.ovn.org "$name" -o jsonpath='{.spec.network.layer2.subnets[0]}' 2>/dev/null || true)
   [[ "$(cond clusteruserdefinednetworks.k8s.ovn.org "$name" NetworkCreated)" == True ]] && ok "$name ($cidr): NetworkCreated" || bad "$name ($cidr): NetworkCreated"
@@ -97,7 +98,7 @@ while read -r name; do
   else
     ok "$name: default-network pod cannot reach $sip"
   fi
-done <<<"$small"
+done
 
 echo "== $pass passed, $failed failed"
 (( failed == 0 ))
