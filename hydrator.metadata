@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "b1275c861ec0f13ad4da958813e064c2cbb60e78",
+  "drySha": "7e60e5150500e31e301887a4d91685c1c6bda569",
   "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-11-29T08:12:34Z",
-  "subject": "fix(qbit): stop qbittorrent and take its web UI off the public internet (#2090)",
-  "body": "A torrent-completion auto-run was configured to download and execute a remote script.\nHold replicas at 0 until the host config is cleaned, and make the ingress LAN-only\n(no external-dns alias to the WAN address, private source ranges only).\n\nCo-authored-by: Claude <noreply@anthropic.com>\n"
+  "date": "2026-11-29T08:21:33Z",
+  "subject": "fix(qbit): bring qbittorrent back after config cleanup (#2091)",
+  "body": "The host config no longer has the auto-run or the subnet auth bypass (which the ingress\ndefeated, since requests arrive from 10.x pod IPs), and the web UI password is rotated.\n\nCo-authored-by: Claude <noreply@anthropic.com>\n"
 }
