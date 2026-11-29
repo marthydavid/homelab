@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ntfy
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    external-dns.alpha.kubernetes.io/target: pecs.marthy.xyz
+    external-dns.alpha.kubernetes.io/alias: "true"
+    # long-lived subscriptions (stream/websocket) must not be cut by the proxy
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: ntfy.pecs.marthy.xyz
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: ntfy
+            port:
+              name: http
+  tls:
+  - hosts:
+    - ntfy.pecs.marthy.xyz
+    secretName: ntfy-tls
