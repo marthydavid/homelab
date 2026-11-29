@@ -17,3 +17,21 @@ spec:
         - sm2.ipmi.marthy.xyz
         - sm3.ipmi.marthy.xyz
         - sm4.ipmi.marthy.xyz
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  labels:
+    release: rancher-monitoring
+  name: ipmi-power
+spec:
+  groups:
+    - name: ipmi-power
+      rules:
+        - alert: IPMINodePoweredOnFor3Days
+          annotations:
+            summary: '{{ $labels.instance }} has been powered on for more than 3 days'
+          expr: ipmi_chassis_power_state{instance=~"sm[123]\\.ipmi\\.marthy\\.xyz"} == 1
+          for: 72h
+          labels:
+            severity: warning

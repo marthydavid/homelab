@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "1a8222246f6b6e36b7279c926ae6265f65f09670",
-  "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-11-29T10:08:34Z",
-  "subject": "feat(okd): switch metal1 to local gateway mode for EVPN user-defined networks (#2093)",
-  "body": "EVPN on a primary ClusterUserDefinedNetwork needs routingViaHost: true and\nipForwarding: Global. Cluster-wide: ovnkube rolls on all nodes and pod\negress goes through the node's kernel routing instead of staying in OVS.\n\nCo-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
+  "drySha": "55c4d6c7778763c81fba66cbf1d82430533ec29d",
+  "author": "Claude <noreply@anthropic.com>",
+  "date": "2026-11-29T19:41:46Z",
+  "subject": "feat(monitoring): alert when sm1-sm3 stay powered on for more than 3 days",
+  "body": "PrometheusRule on ipmi_chassis_power_state with for: 72h, routed to ntfy (warning ->\nhomelab-notify) with a 24h repeat interval since the state is expected to persist.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
 }
