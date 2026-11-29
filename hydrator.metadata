@@ -1,7 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "5fd26bf88dc590b4a0e3c37c1cf90a054d519ec8",
-  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-11-29T07:25:29Z",
-  "subject": "chore(deps): update docker.io/library/alpine docker tag to v3.24"
+  "drySha": "b1275c861ec0f13ad4da958813e064c2cbb60e78",
+  "author": "David Marthy <marthy.david@gmail.com>",
+  "date": "2026-11-29T08:12:34Z",
+  "subject": "fix(qbit): stop qbittorrent and take its web UI off the public internet (#2090)",
+  "body": "A torrent-completion auto-run was configured to download and execute a remote script.\nHold replicas at 0 until the host config is cleaned, and make the ingress LAN-only\n(no external-dns alias to the WAN address, private source ranges only).\n\nCo-authored-by: Claude <noreply@anthropic.com>\n"
 }
