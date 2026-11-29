@@ -1,0 +1,156 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ntfy
+  namespace: ntfy
+spec:
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+  selector:
+    app.kubernetes.io/name: ntfy
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    reloader.stakater.com/auto: "true"
+  name: ntfy
+  namespace: ntfy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ntfy
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ntfy
+    spec:
+      containers:
+        - args:
+            - serve
+          image: docker.io/binwiederhier/ntfy:v2.38.3
+          livenessProbe:
+            httpGet:
+              path: /v1/health
+              port: http
+            initialDelaySeconds: 10
+          name: ntfy
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /v1/health
+              port: http
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: /etc/ntfy
+              name: config
+              readOnly: true
+            - mountPath: /var/cache/ntfy
+              name: cache
+      securityContext:
+        runAsGroup: 568
+        runAsNonRoot: true
+        runAsUser: 568
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: config
+          secret:
+            secretName: ntfy-server-config
+        - emptyDir: {}
+          name: cache
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: ntfy-server-config
+  namespace: ntfy
+spec:
+  data:
+    - remoteRef:
+        key: secret/ntfy
+        property: publisher_hash
+      secretKey: publisher_hash
+    - remoteRef:
+        key: secret/ntfy
+        property: publisher_token
+      secretKey: publisher_token
+    - remoteRef:
+        key: secret/ntfy
+        property: phone_hash
+      secretKey: phone_hash
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: vault-backend
+  target:
+    name: ntfy-server-config
+    template:
+      data:
+        server.yml: |
+          base-url: "https://ntfy.pecs.marthy.xyz"
+          listen-http: ":8080"
+          behind-proxy: true
+          # iOS cannot hold a socket open: ntfy.sh only relays an APNs wake-up that carries the
+          # message ID, the app then fetches the content from this server.
+          upstream-base-url: "https://ntfy.sh"
+          cache-file: "/var/cache/ntfy/cache.db"
+          cache-duration: "72h"
+          auth-file: "/var/cache/ntfy/user.db"
+          auth-default-access: "deny-all"
+          enable-login: true
+          auth-users:
+            - "publisher:{{ .publisher_hash }}:user"
+            - "phone:{{ .phone_hash }}:user"
+          auth-access:
+            - "publisher:homelab-*:wo"
+            - "phone:homelab-*:ro"
+          auth-tokens:
+            - "publisher:{{ .publisher_token }}:alertmanager-and-arr"
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    external-dns.alpha.kubernetes.io/alias: "true"
+    external-dns.alpha.kubernetes.io/target: pecs.marthy.xyz
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+  name: ntfy
+  namespace: ntfy
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: ntfy.pecs.marthy.xyz
+      http:
+        paths:
+          - backend:
+              service:
+                name: ntfy
+                port:
+                  name: http
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - ntfy.pecs.marthy.xyz
+      secretName: ntfy-tls

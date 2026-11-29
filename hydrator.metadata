@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "68f6ca1e86fdb491cfab2d5b5e7836b2a7822d41",
-  "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-11-29T06:27:17Z",
-  "subject": "docs(hydrator): a new okd app directory needs the same second commit (#2086)",
-  "body": "ovn-kubernetes-config came up Hydrated with sync status Unknown and no output\non rendered, like the converted apps already documented here. Record the case\nand its remedy (any further commit on main once the app has sourceHydrator).\n\nCo-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
+  "drySha": "5c245bfe48c6e1309221211bbcce56c88062b354",
+  "author": "Claude <noreply@anthropic.com>",
+  "date": "2026-11-29T07:35:56Z",
+  "subject": "docs(monitoring): document the ntfy notification pipeline",
+  "body": "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
 }

@@ -1,0 +1,7 @@
+{
+  "repoURL": "https://github.com/marthydavid/homelab",
+  "drySha": "5c245bfe48c6e1309221211bbcce56c88062b354",
+  "commands": [
+    "kustomize build ./argocd/apps/truenas/arr-notifications/overlays/nas --enable-helm --load-restrictor LoadRestrictionsNone"
+  ]
+}

@@ -1,0 +1,123 @@
+apiVersion: v1
+data:
+  sync.sh: |
+    #!/bin/sh
+    # Idempotently upserts a connection named "ntfy" in Sonarr/Radarr/Prowlarr. The *arr apps keep
+    # connections in their own database, so this reconciles it via the API on every sync.
+    # Notify level only (health issues, manual interaction needed). Grabs/imports are left off
+    # until the daily digest exists.
+    set -eu
+    apk add --no-cache -q curl jq >/dev/null
+
+    upsert() {
+      app=$1; port=$2; ver=$3; key=$4
+      base="http://$app:$port/api/$ver"
+      auth="X-Api-Key: $key"
+      echo "== $app"
+      curl -fsS --retry 30 --retry-delay 5 --retry-connrefused -H "$auth" "$base/system/status" >/dev/null
+      body=$(curl -fsS -H "$auth" "$base/notification/schema" | jq \
+        --arg url "$NTFY_URL" --arg tok "$NTFY_TOKEN" --arg app "$app" '
+        [.[] | select(.implementation == "Ntfy")][0]
+        | .name = "ntfy"
+        | .onHealthIssue = true
+        | (if has("onManualInteractionRequired") then .onManualInteractionRequired = true else . end)
+        | .fields |= map(
+            if   .name == "serverUrl"   then .value = $url
+            elif .name == "accessToken" then .value = $tok
+            elif .name == "topics"      then .value = ["homelab-notify"]
+            elif .name == "priority"    then .value = 3
+            elif .name == "tags"        then .value = [$app]
+            else . end)')
+      id=$(curl -fsS -H "$auth" "$base/notification" | jq '[.[] | select(.name == "ntfy")][0].id // empty')
+      if [ -n "$id" ]; then
+        echo "$body" | jq --argjson id "$id" '.id = $id' \
+          | curl -fsS -X PUT -H "$auth" -H 'Content-Type: application/json' -d @- "$base/notification/$id" >/dev/null
+        echo "updated #$id"
+      else
+        echo "$body" | curl -fsS -X POST -H "$auth" -H 'Content-Type: application/json' -d @- "$base/notification" >/dev/null
+        echo created
+      fi
+    }
+
+    upsert sonarr   8989 v3 "$SONARR_API_KEY"
+    upsert radarr   7878 v3 "$RADARR_API_KEY"
+    upsert prowlarr 9696 v1 "$PROWLARR_API_KEY"
+kind: ConfigMap
+metadata:
+  name: arr-ntfy-sync
+  namespace: mediarr
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+  name: arr-ntfy-sync
+  namespace: mediarr
+spec:
+  backoffLimit: 6
+  template:
+    spec:
+      containers:
+        - command:
+            - /bin/sh
+            - /scripts/sync.sh
+          env:
+            - name: NTFY_URL
+              value: http://ntfy.ntfy.svc.cluster.local
+            - name: NTFY_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: token
+                  name: ntfy-publisher-token
+            - name: SONARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: api_key
+                  name: sonarr-secret
+            - name: RADARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: api_key
+                  name: radarr-secret
+            - name: PROWLARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: api_key
+                  name: prowlarr-secret
+          image: docker.io/library/alpine:3.22
+          name: sync
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          volumeMounts:
+            - mountPath: /scripts
+              name: scripts
+      restartPolicy: OnFailure
+      volumes:
+        - configMap:
+            name: arr-ntfy-sync
+          name: scripts
+  ttlSecondsAfterFinished: 3600
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: ntfy-publisher-token
+  namespace: mediarr
+spec:
+  data:
+    - remoteRef:
+        key: secret/ntfy
+        property: publisher_token
+      secretKey: token
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: vault-backend
+  target:
+    name: ntfy-publisher-token
