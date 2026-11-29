@@ -33,14 +33,18 @@ No quiet hours: the iPhone Sleep focus decides what gets through.
 | `phone_hash`      | bcrypt of the password you log in with on the iPhone           |
 | `bridge_password` | random string, Alertmanager -> bridge basic auth               |
 
+Generate the values (bcrypt needs `htpasswd` from apache2-utils, or any bcrypt tool), then write them in one go:
+
 ```bash
 PHONE_PW=$(openssl rand -base64 18); echo "iPhone password: $PHONE_PW"
 vault kv put secret/ntfy \
   publisher_token="tk_$(LC_ALL=C tr -dc 'a-z0-9' </dev/urandom | head -c 29)" \
-  publisher_hash="$(docker run --rm httpd:2 htpasswd -nbBC 10 x "$(openssl rand -hex 16)" | cut -d: -f2)" \
-  phone_hash="$(docker run --rm httpd:2 htpasswd -nbBC 10 x "$PHONE_PW" | cut -d: -f2)" \
+  publisher_hash="$(htpasswd -nbBC 10 x "$(openssl rand -hex 16)" | cut -d: -f2)" \
+  phone_hash="$(htpasswd -nbBC 10 x "$PHONE_PW" | cut -d: -f2)" \
   bridge_password="$(openssl rand -hex 16)"
 ```
+
+After changing the values, ExternalSecrets refresh within an hour and Reloader restarts ntfy and the bridge.
 
 ## iPhone
 
