@@ -1,0 +1,30 @@
+# metal1 cluster network settings that BGP route advertisements for user-defined networks need.
+#
+# `cluster` is created by the installer and owned by the Cluster Network Operator. This manifest is
+# applied server-side (app-level ServerSideApply=true) and only claims the fields below; every other
+# field keeps its owner. Prune=false and Delete=false are mandatory here: with auto-sync + prune on
+# metal1, anything else would let ArgoCD delete the cluster's network config when this app or file
+# goes away.
+#
+# additionalRoutingCapabilities was already set by hand (frr-k8s runs in openshift-frr-k8s); it is
+# repeated so the pair is declarative.
+#
+# routeAdvertisements: Enabled makes the CNO roll ovnkube-node / ovnkube-control-plane on all three
+# nodes (a few minutes of pod-network disruption, the nodes are all control-plane + worker) and
+# installs the RouteAdvertisements CRD. Roll back by setting it to Disabled, not by deleting this file.
+#
+# Used by: demo/udn-bgp (see its README).
+apiVersion: operator.openshift.io/v1
+kind: Network
+metadata:
+  name: cluster
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  additionalRoutingCapabilities:
+    providers:
+    - FRR
+  defaultNetwork:
+    type: OVNKubernetes
+    ovnKubernetesConfig:
+      routeAdvertisements: Enabled
