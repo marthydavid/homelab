@@ -39,15 +39,34 @@ alertmanager:
       - secretName: alertmanager-tls-secret
         hosts:
           - alert.pecs.marthy.xyz
+  alertmanagerSpec:
+    # password for the ntfy-alertmanager bridge, from Vault via the ntfy-alertmanager app
+    secrets:
+      - ntfy-bridge-webhook
   config:
     route:
       receiver: "null"
       group_by: [job, alertname, stage, severity, app]
-    # The slack receiver (api_url_file from the slack-api Secret) is left out until the secrets
-    # backend is back: that Secret cannot be created while vault-backend is down (#1909),
-    # and Alertmanager will not start with a missing secret mount.
+      routes:
+        # always-firing heartbeat and InfoInhibitor are not for humans
+        - receiver: "null"
+          matchers:
+            - alertname =~ "Watchdog|InfoInhibitor"
+        # severity -> ntfy topic/priority is decided in the bridge (critical=page, warning=notify);
+        # anything else (info, none) is dropped until the digest exists
+        - receiver: ntfy
+          matchers:
+            - severity =~ "critical|warning"
     receivers:
       - name: "null"
+      - name: ntfy
+        webhook_configs:
+          - url: http://ntfy-alertmanager.cattle-monitoring-system.svc:8080
+            send_resolved: true
+            http_config:
+              basic_auth:
+                username: alertmanager
+                password_file: /etc/alertmanager/secrets/ntfy-bridge-webhook/password
 
 prometheus:
   ingress:

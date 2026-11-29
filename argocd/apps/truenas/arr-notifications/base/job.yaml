@@ -1,0 +1,45 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: arr-ntfy-sync
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 6
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: sync
+        image: docker.io/library/alpine:3.22
+        command: ["/bin/sh", "/scripts/sync.sh"]
+        env:
+        - name: NTFY_URL
+          value: http://ntfy.ntfy.svc.cluster.local
+        - name: NTFY_TOKEN
+          valueFrom:
+            secretKeyRef: {name: ntfy-publisher-token, key: token}
+        - name: SONARR_API_KEY
+          valueFrom:
+            secretKeyRef: {name: sonarr-secret, key: api_key}
+        - name: RADARR_API_KEY
+          valueFrom:
+            secretKeyRef: {name: radarr-secret, key: api_key}
+        - name: PROWLARR_API_KEY
+          valueFrom:
+            secretKeyRef: {name: prowlarr-secret, key: api_key}
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+        volumeMounts:
+        - name: scripts
+          mountPath: /scripts
+      volumes:
+      - name: scripts
+        configMap:
+          name: arr-ntfy-sync
