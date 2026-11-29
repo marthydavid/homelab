@@ -13,7 +13,17 @@
 # nodes (a few minutes of pod-network disruption, the nodes are all control-plane + worker) and
 # installs the RouteAdvertisements CRD. Roll back by setting it to Disabled, not by deleting this file.
 #
-# Used by: demo/udn-bgp (see its README).
+# gatewayConfig routingViaHost: true + ipForwarding: Global (local gateway mode) is required by EVPN on a
+# primary ClusterUserDefinedNetwork (OpenShift 4.22, "BGP EVPN for user-defined networks"), and by nothing
+# else here. It is CLUSTER-WIDE: ovnkube-node rolls again on all three nodes, and from then on every pod's
+# traffic to the outside goes through the node's kernel routing and firewall instead of staying inside OVS.
+# Global forwarding makes each node route between all of its interfaces (VLAN 11 and the 172.22.0.x
+# management network). Before this, metal1 ran routingViaHost: false, ipForwarding unset (Restricted).
+# Roll back by setting routingViaHost: false and ipForwarding: Restricted, not by deleting the fields.
+# After the rollout re-run demo/udn-bgp/scripts/test.sh: its networks are advertised in the default VRF
+# and their traffic path changes with the gateway mode.
+#
+# Used by: demo/udn-bgp, demo/udn-evpn (see their READMEs).
 apiVersion: operator.openshift.io/v1
 kind: Network
 metadata:
@@ -28,3 +38,6 @@ spec:
     type: OVNKubernetes
     ovnKubernetesConfig:
       routeAdvertisements: Enabled
+      gatewayConfig:
+        routingViaHost: true
+        ipForwarding: Global
