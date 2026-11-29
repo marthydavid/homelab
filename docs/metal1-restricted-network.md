@@ -1,66 +1,55 @@
 # metal1 restricted network
 
-Goal: VLAN 11 (metal1, `192.168.11.0/24`) has no direct internet path. Images come from the Nexus
-mirror on sm4, and a short list of non-registry hosts goes through Squid on sm4. The mirror is not
-air-gapped: Nexus is a pull-through cache and reaches the upstream registries on demand.
+VLAN 11 (metal1, `192.168.11.0/24`) has no direct internet path. Images come from the Nexus mirrors on
+sm4, and a short list of non-registry hosts goes through Squid on sm4. This is not air-gapped: Nexus is a
+pull-through cache and reaches the upstream registries on demand.
 
 ## Why one Nexus host per registry
-Digest pulls are content-addressed and cannot collide, but tag pulls can: a shared `group` repo
-resolves `name:tag` from whichever member answers first. Each upstream therefore gets its own
-Nexus repo, connector and ingress host (`<registry>.nexus.marthy.xyz`), and the `group` repo is not
-used as a mirror target.
+Digest pulls are content-addressed and cannot collide, but tag pulls can: a shared `group` repo resolves
+`name:tag` from whichever member answers first. Each upstream therefore has its own Nexus repo, connector
+and ingress host (`<registry>.nexus.marthy.xyz`), and the `group` repo is not a mirror target.
 
-| Source registry | Nexus host |
-|---|---|
-| quay.io | quay-io.nexus.marthy.xyz |
-| docker.io | docker-io.nexus.marthy.xyz |
-| ghcr.io | ghcr-io.nexus.marthy.xyz |
-| mirror.gcr.io | mirror-gcr-io.nexus.marthy.xyz |
-| registry.access.redhat.com | access-redhat-com.nexus.marthy.xyz |
-| registry.redhat.io | not mirrored yet: needs a Red Hat registry service account added to Nexus |
+| Source registry | Nexus host | Defined in |
+|---|---|---|
+| quay.io | quay-io.nexus.marthy.xyz | `argocd/apps/infra/nexus/values.yaml` |
+| docker.io | docker-io.nexus.marthy.xyz | same |
+| ghcr.io | ghcr-io.nexus.marthy.xyz | same |
+| mirror.gcr.io | mirror-gcr-io.nexus.marthy.xyz | same |
+| registry.access.redhat.com | access-redhat-com.nexus.marthy.xyz | same |
+| registry.redhat.io | registry-redhat-io.nexus.marthy.xyz | `argocd/apps/infra/nexus/nexus-redhat-proxy.yaml` |
 
-## Cutover order (each step reversible)
-1. Merge the Nexus change (new proxies and connectors) and check each host answers `/v2/` with a token.
-2. Apply one `ImageDigestMirrorSet` and one `ImageTagMirrorSet` on metal1 (below). This causes one
-   rolling MachineConfig update of the three masters.
-3. Watch the pulls move: `cdn01.quay.io` traffic from sm4 should drop to cache fills only.
-4. Squid: allow `192.168.11.0/24` only to the allowlist, deny the rest (`conf.d/00-metal1-restricted.conf`
-   must sort before `debian.conf`, which holds `http_access allow localnet`).
-5. hAP: enable the disabled `lab egress: default deny for VLAN 11` rule (Safe Mode).
-6. metal1: drop telemetry and the update graph if no longer wanted.
+`registry.redhat.io` needs authentication. The credential is in Vault (`secret/nexus-redhat`, `username` and
+`password`), read by an ExternalSecret, and a PostSync Job creates the proxy repo through the Nexus REST API
+so the username never lands in this public repo. Kubernetes port names are limited to 15 characters (the
+connector ports are named `access-rh` and `redhat-io`).
 
-## metal1 mirror sets
-```yaml
-apiVersion: config.openshift.io/v1
-kind: ImageDigestMirrorSet
-metadata: {name: image-digest-mirror}
-spec:
-  imageDigestMirrors:
-  - {source: quay.io, mirrors: [quay-io.nexus.marthy.xyz]}
-  - {source: docker.io, mirrors: [docker-io.nexus.marthy.xyz]}
-  - {source: ghcr.io, mirrors: [ghcr-io.nexus.marthy.xyz]}
-  - {source: mirror.gcr.io, mirrors: [mirror-gcr-io.nexus.marthy.xyz]}
-  - {source: registry.access.redhat.com, mirrors: [access-redhat-com.nexus.marthy.xyz]}
----
-apiVersion: config.openshift.io/v1
-kind: ImageTagMirrorSet
-metadata: {name: image-tag-mirror}
-spec:
-  imageTagMirrors:
-  - {source: quay.io, mirrors: [quay-io.nexus.marthy.xyz]}
-  - {source: docker.io, mirrors: [docker-io.nexus.marthy.xyz]}
-  - {source: ghcr.io, mirrors: [ghcr-io.nexus.marthy.xyz]}
-  - {source: mirror.gcr.io, mirrors: [mirror-gcr-io.nexus.marthy.xyz]}
-  - {source: registry.access.redhat.com, mirrors: [access-redhat-com.nexus.marthy.xyz]}
-```
-`mirrorSourcePolicy` stays at the default (`AllowContactingSource`) until Squid blocks the
-registries, so a mirror outage does not stop pulls during the transition.
+## What is where
+- **Nexus** (ArgoCD app `infra-nexus-nas`): the repos, connectors and ingress hosts above, a 30 day cleanup
+  policy for cached images, and the admin password from Vault (`secret/nexus`).
+- **metal1 mirror sets** (ArgoCD app `okd-image-mirrors-metal1`, `argocd/apps/okd/image-mirrors/`): an
+  `ImageDigestMirrorSet` and an `ImageTagMirrorSet` mapping each source above to its Nexus host. Changing
+  them causes one rolling MachineConfig update of the masters (about 9 minutes, no reboot). The default
+  `mirrorSourcePolicy` stays, so the source is contacted if the mirror fails, and Squid decides if that works.
+- **Squid on sm4** (host config, not in git): `/etc/squid/conf.d/00-metal1-restricted.conf` must sort before
+  `debian.conf`, which holds `http_access allow localnet`. It allows `192.168.11.0/24` only to
+  `acme-v02.api.letsencrypt.org`, `login.microsoftonline.com`, `registry.ci.openshift.org` (the CVO image),
+  the OKD update graph and telemetry hosts (`amd64.origin.releases.ci.openshift.org`, `api.openshift.com`,
+  `infogw.api.openshift.com`, `console.redhat.com`, `cloud.openshift.com`), `route53.amazonaws.com`
+  (cert-manager and external-dns), and for the argo-cd#27917 repro vcluster `github.com` and ECR Public.
+  Everything else is `TCP_DENIED`. Undo: delete the file and `systemctl reload squid`.
+- **hAP** (`192.168.0.1`, not in git): the rule `lab egress: default deny for VLAN 11` drops
+  `192.168.11.0/24` to the WAN except the NTP and DNS allows next to it, logged with prefix
+  `vlan11-egress-drop`. The CRS354 only keeps the inter-VLAN allows and the hardware fasttrack rule.
+- **Repro vcluster** (`vcluster-argocd-27917`): its repo-servers need `HTTPS_PROXY=http://192.168.10.20:3128`
+  because pods do not inherit the cluster proxy. That is set live on the Deployments and is lost on a helm
+  upgrade of the repro.
 
-## Squid (sm4) `/etc/squid/conf.d/00-metal1-restricted.conf`
-```
-acl metal1_nodes src 192.168.11.0/24
-acl metal1_allowed dstdomain acme-v02.api.letsencrypt.org login.microsoftonline.com
-http_access allow metal1_nodes metal1_allowed
-http_access deny metal1_nodes
-```
-Add `registry.redhat.io` and its content hosts here until its credentials are in Nexus.
+## Checks
+- Pull an image nothing has cached in a throwaway namespace and look for it in the Nexus repo and for the
+  absence of metal1 requests in `/var/log/squid/access.log`.
+- Squid denies from metal1: `awk '$3 ~ /^192\.168\.11\./ && $4 ~ /TCP_DENIED/'` on the access log.
+- hAP drops: `/log print where message~"vlan11-egress-drop"`.
+
+## Open
+- The OKD update graph and telemetry hosts are still allowed. Disable telemetry and the CVO upstream to drop them.
+- Rotating `secret/nexus` in Vault does not change the running Nexus password; it is only applied on first init.
