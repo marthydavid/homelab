@@ -17,8 +17,7 @@ spec:
         app: control
     spec:
       securityContext:
-        runAsNonRoot: true
-        runAsUser: 65534
+        runAsNonRoot: true   # no runAsUser: restricted-v2 assigns one from the namespace range
         seccompProfile:
           type: RuntimeDefault
       containers:
