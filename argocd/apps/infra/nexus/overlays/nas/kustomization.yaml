@@ -4,7 +4,7 @@ resources:
 helmCharts:
 - name: nexus3
   repo: https://stevehipwell.github.io/helm-charts/
-  version: 5.27.0
+  version: 5.28.0
   releaseName: nexus3
   namespace: nexus
   valuesFile: ../../values.yaml
