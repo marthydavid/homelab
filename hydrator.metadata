@@ -1,8 +1,7 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "55c4d6c7778763c81fba66cbf1d82430533ec29d",
-  "author": "Claude <noreply@anthropic.com>",
-  "date": "2026-11-29T19:41:46Z",
-  "subject": "feat(monitoring): alert when sm1-sm3 stay powered on for more than 3 days",
-  "body": "PrometheusRule on ipmi_chassis_power_state with for: 72h, routed to ntfy (warning ->\nhomelab-notify) with a 24h repeat interval since the state is expected to persist.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
+  "drySha": "c326e4849736febbbee3d9c8d15d908427168131",
+  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+  "date": "2026-11-30T07:23:18Z",
+  "subject": "chore(deps): update helm release vault to 0.35.0"
 }
