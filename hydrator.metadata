@@ -1,7 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "c326e4849736febbbee3d9c8d15d908427168131",
+  "drySha": "67e454655a240ad5973f0a74340da3db05d3278d",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-11-30T07:23:18Z",
-  "subject": "chore(deps): update helm release vault to 0.35.0"
+  "date": "2026-12-02T01:45:31Z",
+  "subject": "chore(deps): update ghcr.io/home-operations/plex:rolling docker digest to afd4533 (#2101)",
+  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }
