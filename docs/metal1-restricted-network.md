@@ -30,7 +30,10 @@ connector ports are named `access-rh` and `redhat-io`).
   `ImageDigestMirrorSet` and an `ImageTagMirrorSet` mapping each source above to its Nexus host. Changing
   them causes one rolling MachineConfig update of the masters (about 9 minutes, no reboot). The default
   `mirrorSourcePolicy` stays, so the source is contacted if the mirror fails, and Squid decides if that works.
-- **Squid on sm4** (host config, not in git): `/etc/squid/conf.d/00-metal1-restricted.conf` must sort before
+- **Squid** runs in the nas k3s cluster (ArgoCD app `infra-squid-nas`, `argocd/apps/infra/squid/`, StatefulSet with a
+  cache volume, LoadBalancer `192.168.20.10:3128`, `externalTrafficPolicy: Local` to keep the client IP). The allowlist
+  is `base/squid.conf`. The text below describes the former host squid on sm4 (`192.168.10.20`), same rules:
+  `/etc/squid/conf.d/00-metal1-restricted.conf` must sort before
   `debian.conf`, which holds `http_access allow localnet`. It allows `192.168.11.0/24` only to
   `acme-v02.api.letsencrypt.org`, `login.microsoftonline.com`, `registry.ci.openshift.org` (the CVO image),
   the OKD update graph and telemetry hosts (`amd64.origin.releases.ci.openshift.org`, `api.openshift.com`,
