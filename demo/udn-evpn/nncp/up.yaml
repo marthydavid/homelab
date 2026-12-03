@@ -1,0 +1,73 @@
+# One dummy interface per node that carries the VTEP IP (10.99.0.x/32, picked up through VTEP/udn-evpn-demo).
+# Applied by scripts/up.sh with kubectl, not by ArgoCD: deleting a NodeNetworkConfigurationPolicy does NOT
+# remove what it configured, so scripts/down.sh applies nncp/down.yaml (state: absent) first and only then
+# deletes these. kubernetes-nmstate rolls a policy back by itself if the node loses connectivity.
+---
+apiVersion: nmstate.io/v1
+kind: NodeNetworkConfigurationPolicy
+metadata:
+  name: udn-evpn-vtep-sm1
+  labels:
+    homelab/udn-evpn-demo: "true"
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: sm1.okd.marthy.xyz
+  desiredState:
+    interfaces:
+    - name: evpn0
+      type: dummy
+      state: up
+      ipv4:
+        enabled: true
+        dhcp: false
+        address:
+        - ip: 10.99.0.1
+          prefix-length: 32
+      ipv6:
+        enabled: false
+---
+apiVersion: nmstate.io/v1
+kind: NodeNetworkConfigurationPolicy
+metadata:
+  name: udn-evpn-vtep-sm2
+  labels:
+    homelab/udn-evpn-demo: "true"
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: sm2.okd.marthy.xyz
+  desiredState:
+    interfaces:
+    - name: evpn0
+      type: dummy
+      state: up
+      ipv4:
+        enabled: true
+        dhcp: false
+        address:
+        - ip: 10.99.0.2
+          prefix-length: 32
+      ipv6:
+        enabled: false
+---
+apiVersion: nmstate.io/v1
+kind: NodeNetworkConfigurationPolicy
+metadata:
+  name: udn-evpn-vtep-sm3
+  labels:
+    homelab/udn-evpn-demo: "true"
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: sm3.okd.marthy.xyz
+  desiredState:
+    interfaces:
+    - name: evpn0
+      type: dummy
+      state: up
+      ipv4:
+        enabled: true
+        dhcp: false
+        address:
+        - ip: 10.99.0.3
+          prefix-length: 32
+      ipv6:
+        enabled: false

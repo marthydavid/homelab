@@ -1,0 +1,17 @@
+# VTEP addresses for the VXLAN data plane. Unmanaged is the only mode supported in 4.22: OVN-Kubernetes
+# allocates nothing, it discovers on each node one IPv4 address from these CIDRs and uses it as that node's
+# VTEP IP. The addresses are the /32s on the dummy interface evpn0 that nncp/up.yaml creates (10.99.0.1-3).
+#
+# Why not the nodes' LAN addresses (192.168.11.0/24): sm3 also carries the API and ingress VIPs
+# (192.168.11.100/.101) on the same interface, so "the" address of that node would be ambiguous.
+# Why a dummy interface at all: a VTEP IP on a physical link would vanish with the link.
+apiVersion: k8s.ovn.org/v1
+kind: VTEP
+metadata:
+  name: udn-evpn-demo
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  mode: Unmanaged
+  cidrs:
+  - 10.99.0.0/24
