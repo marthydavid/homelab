@@ -1,0 +1,170 @@
+apiVersion: v1
+data:
+  squid.conf: |
+    # squid for the lab. Replaces the host squid on sm4 (192.168.10.20:3128).
+    # metal1 (VLAN 11, 192.168.11.0/24) may only reach the hosts below, everything else on the LAN is open like before.
+    # Container images come from the Nexus mirrors (ImageDigestMirrorSet / ImageTagMirrorSet), so this list is short.
+    # Needs externalTrafficPolicy: Local on the Service, otherwise the source IP is lost and the metal1 rules never match.
+
+    acl localnet src 10.0.0.0/8
+    acl localnet src 172.16.0.0/12
+    acl localnet src 192.168.0.0/16
+    acl SSL_ports port 80
+    acl SSL_ports port 443
+    acl SSL_ports port 1025-65535
+    acl Safe_ports port 80
+    acl Safe_ports port 21
+    acl Safe_ports port 443
+    acl Safe_ports port 1025-65535
+    acl Safe_ports port 280
+    acl Safe_ports port 488
+    acl Safe_ports port 591
+    acl Safe_ports port 777
+
+    acl metal1_nodes src 192.168.11.0/24
+    acl metal1_allowed dstdomain acme-v02.api.letsencrypt.org login.microsoftonline.com
+    acl metal1_allowed dstdomain registry.ci.openshift.org
+    # OKD update graph and telemetry
+    acl metal1_allowed dstdomain amd64.origin.releases.ci.openshift.org api.openshift.com infogw.api.openshift.com console.redhat.com cloud.openshift.com
+    # argo-cd#27917 repro vcluster on metal1: git over https from GitHub, Redis images from ECR Public
+    acl metal1_allowed dstdomain github.com
+    acl metal1_allowed dstdomain ecr-public.aws.com public.ecr.aws d2glxqk2uabbnd.cloudfront.net
+    # cert-manager (DNS-01) and external-dns on metal1
+    acl metal1_allowed dstdomain route53.amazonaws.com
+    # the on-cluster build of the patched argo-cd controller downloads Go modules
+    acl metal1_allowed dstdomain proxy.golang.org sum.golang.org storage.googleapis.com
+
+    http_access deny !Safe_ports
+    http_access deny CONNECT !SSL_ports
+    http_access allow localhost manager
+    http_access deny manager
+    http_access allow localhost
+    http_access allow metal1_nodes metal1_allowed
+    http_access deny metal1_nodes
+    http_access allow localnet
+    http_access deny to_localhost
+    http_access deny to_linklocal
+    http_access deny all
+
+    http_port 3128
+    cache_dir ufs /var/spool/squid 20000 16 256
+    maximum_object_size 512 MB
+    coredump_dir /var/spool/squid
+    pid_filename /tmp/squid.pid
+    logfile_rotate 0
+    access_log stdio:/dev/stdout
+    cache_log /dev/stderr
+    cache_store_log none
+    refresh_pattern ^ftp:        1440    20%    10080
+    refresh_pattern -i (/cgi-bin/|\?) 0    0%    0
+    refresh_pattern .        0    20%    4320
+kind: ConfigMap
+metadata:
+  name: squid-config-t7dc6c6kfg
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    metallb.io/loadBalancerIPs: 192.168.20.10
+  labels:
+    app.kubernetes.io/name: squid
+  name: squid
+spec:
+  externalTrafficPolicy: Local
+  ports:
+    - name: proxy
+      port: 3128
+      targetPort: proxy
+  selector:
+    app.kubernetes.io/name: squid
+  type: LoadBalancer
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  labels:
+    app.kubernetes.io/name: squid
+  name: squid
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: squid
+  serviceName: squid
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: squid
+    spec:
+      containers:
+        - command:
+            - squid
+            - -N
+            - -f
+            - /etc/squid/squid.conf
+          image: docker.io/ubuntu/squid:7.2-26.04_stable
+          livenessProbe:
+            initialDelaySeconds: 30
+            tcpSocket:
+              port: proxy
+          name: squid
+          ports:
+            - containerPort: 3128
+              name: proxy
+          readinessProbe:
+            tcpSocket:
+              port: proxy
+          resources:
+            limits:
+              memory: 1Gi
+            requests:
+              cpu: 50m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsGroup: 13
+            runAsUser: 13
+          volumeMounts:
+            - mountPath: /etc/squid/squid.conf
+              name: config
+              subPath: squid.conf
+            - mountPath: /var/spool/squid
+              name: cache
+      initContainers:
+        - command:
+            - squid
+            - -z
+            - -N
+            - -f
+            - /etc/squid/squid.conf
+          image: docker.io/ubuntu/squid:7.2-26.04_stable
+          name: init-cache
+          securityContext:
+            runAsGroup: 13
+            runAsUser: 13
+          volumeMounts:
+            - mountPath: /etc/squid/squid.conf
+              name: config
+              subPath: squid.conf
+            - mountPath: /var/spool/squid
+              name: cache
+      securityContext:
+        fsGroup: 13
+      volumes:
+        - configMap:
+            name: squid-config-t7dc6c6kfg
+          name: config
+  volumeClaimTemplates:
+    - metadata:
+        name: cache
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 25Gi
+        storageClassName: openebs-zfspv

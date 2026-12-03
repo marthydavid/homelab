@@ -1,7 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "a1b721be4f8bdc5646ad9f4d38794e03ecc8f9a3",
-  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-11-25T11:23:08Z",
-  "subject": "chore(deps): update helm release prometheus-blackbox-exporter to 12.0.0"
+  "drySha": "35aff81c14d9e838838a259d37b2e25edb4fca2d",
+  "author": "David Marthy <marthy.david@gmail.com>",
+  "date": "2026-12-03T10:21:30Z",
+  "subject": "docs: squid moved into the nas cluster (#2104)",
+  "body": "Co-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
 }
