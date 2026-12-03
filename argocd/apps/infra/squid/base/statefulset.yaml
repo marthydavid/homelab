@@ -21,7 +21,7 @@ spec:
       # creates the cache directory tree on an empty volume, a no-op afterwards
       - name: init-cache
         image: docker.io/ubuntu/squid:7.2-26.04_stable
-        command: [squid, -z, -N, -f, /etc/squid/squid.conf]
+        command: [/usr/sbin/squid, -z, -N, -f, /etc/squid/squid.conf]
         securityContext:
           runAsUser: 13
           runAsGroup: 13
@@ -31,7 +31,7 @@ spec:
       containers:
       - name: squid
         image: docker.io/ubuntu/squid:7.2-26.04_stable
-        command: [squid, -N, -f, /etc/squid/squid.conf]
+        command: [/usr/sbin/squid, -N, -f, /etc/squid/squid.conf]
         ports:
         - {name: proxy, containerPort: 3128}
         securityContext:
