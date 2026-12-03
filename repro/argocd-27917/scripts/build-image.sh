@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Builds Argo CD v3.6.1 + argo-cd#28066 on the host cluster (see build/buildconfig.yaml) and
-# follows the build log. Result: image-registry.openshift-image-registry.svc:5000/<ns>/argocd-27917-test:v3.6.1-pr28066
+# Builds Argo CD v3.6.4 + argo-cd#28066 on the host cluster (see build/buildconfig.yaml) and
+# follows the build log. Result: image-registry.openshift-image-registry.svc:5000/<ns>/argocd-27917-test:v3.6.4-pr28066
 source "$(dirname "$0")/lib.sh"
 require_host_ctx
 
 FORK_URL="${FORK_URL:-https://github.com/marthydavid/argo-cd.git}"
-FORK_BRANCH="${FORK_BRANCH:-fix/27917-aggregate-missing-on-v3.6.1}"
+FORK_BRANCH="${FORK_BRANCH:-fix/27917-aggregate-missing-on-v3.6.4}"
 
 host_kubectl apply -f "$REPRO_DIR/build/imagestream.yaml" -f "$REPRO_DIR/build/buildconfig.yaml"
 

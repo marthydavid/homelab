@@ -18,11 +18,11 @@ VC_LOCAL_PORT="${VC_LOCAL_PORT:-18443}"
 # Argo CD instances: name -> argo-helm chart version (app version in the comment).
 # `latest` is the chart this repro is about, `v339` is the last known-good version from the issue.
 declare -A ARGOCD_CHART=(
-  [latest]="${ARGOCD_LATEST_CHART:-10.18.0}"   # Argo CD v3.6.1
+  [latest]="${ARGOCD_LATEST_CHART:-10.20.4}"   # Argo CD v3.6.4
   [v339]="${ARGOCD_V339_CHART:-9.5.11}"        # Argo CD v3.3.9
-  # latest chart, but the application-controller is the build of v3.6.1 + argo-cd#28066 (see
+  # latest chart, but the application-controller is the build of v3.6.4 + argo-cd#28066 (see
   # argocd/values-fixed.yaml and scripts/build-image.sh, the image must exist before up.sh)
-  [fixed]="${ARGOCD_FIXED_CHART:-10.18.0}"
+  [fixed]="${ARGOCD_FIXED_CHART:-10.20.4}"
 )
 # Which instance owns the CRDs (only one release may install them).
 CRD_OWNER="latest"

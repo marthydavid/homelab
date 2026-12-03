@@ -1,12 +1,12 @@
-# Builds Argo CD v3.6.1 + argoproj/argo-cd#28066 (fix for #27917) on metal1 and pushes it to the
-# internal registry as argocd-27917-test:v3.6.1-pr28066.
+# Builds Argo CD v3.6.4 + argoproj/argo-cd#28066 (fix for #27917) on metal1 and pushes it to the
+# internal registry as argocd-27917-test:v3.6.4-pr28066.
 #
-# Source: branch fix/27917-aggregate-missing-on-v3.6.1 of github.com/marthydavid/argo-cd, which is
-# the v3.6.1 tag plus the PR commit (health.go unchanged, health_test.go adapted). The Dockerfile
+# Source: branch fix/27917-aggregate-missing-on-v3.6.4 of github.com/marthydavid/argo-cd, which is
+# the v3.6.4 tag plus the PR commit (health.go unchanged, health_test.go adapted). The Dockerfile
 # fetches the exact commit itself (build arg GIT_COMMIT) instead of using a build context: the repo's
 # .dockerignore strips test/, manifests/, hack/ and docs/, and the controller tests need them.
 #
-# What the image is: the official quay.io/argoproj/argocd:v3.6.1 with /usr/local/bin/argocd (one
+# What the image is: the official quay.io/argoproj/argocd:v3.6.4 with /usr/local/bin/argocd (one
 # binary, all components are symlinks to it) replaced by a build of the patched source, made with the
 # project's own `make argocd-all` on the project's pinned Go image. The UI is embedded into that
 # binary at compile time (ui/embed.go); the real UI is a ~10 min webpack build that the patch does not
@@ -56,7 +56,7 @@ spec:
 
       # ui/embed.go embeds dist/app at compile time, stub it (see the header of this file)
       RUN mkdir -p ui/dist/app/assets/images/resources \
-       && echo '<!doctype html><title>stub</title>UI stubbed: controller-only build of argo-cd#28066 on v3.6.1' > ui/dist/app/index.html \
+       && echo '<!doctype html><title>stub</title>UI stubbed: controller-only build of argo-cd#28066 on v3.6.4' > ui/dist/app/index.html \
        && echo stub > ui/dist/app/assets/images/resources/stub.txt
 
       # (1) blocking: the health tests, including the PR's regression test
@@ -72,9 +72,9 @@ spec:
       # (3) informative: the rest of the controller package, a failure here does not fail the build
       RUN (go test ./controller -count=1 -timeout 30m 2>&1 | tee /tmp/controller-tests.log | grep -E '^(--- FAIL|FAIL|ok|panic)') ; true
 
-      FROM quay.io/argoproj/argocd:v3.6.1
+      FROM quay.io/argoproj/argocd:v3.6.4
       LABEL io.homelab.repro="argocd-27917" \
-            io.homelab.patch="argoproj/argo-cd#28066 on v3.6.1" \
+            io.homelab.patch="argoproj/argo-cd#28066 on v3.6.4" \
             io.homelab.scope="application-controller only, UI stubbed"
       USER root
       COPY --from=build /go/src/github.com/argoproj/argo-cd/dist/argocd /usr/local/bin/argocd
@@ -86,4 +86,4 @@ spec:
   output:
     to:
       kind: ImageStreamTag
-      name: argocd-27917-test:v3.6.1-pr28066
+      name: argocd-27917-test:v3.6.4-pr28066
