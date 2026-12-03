@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "dbe788c31dc0f522e8a550a00ab7221f20bce416",
+  "drySha": "f63ebfb98064b00718cb0dfabefea5ad87d0d618",
   "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-03T10:32:10Z",
-  "subject": "fix(squid): the image ships squid-gnutls and an entrypoint that inits the cache, pass args only (#2106)",
+  "date": "2026-12-03T10:36:06Z",
+  "subject": "fix(squid): call /usr/sbin/squid-gnutls directly, the image entrypoint is pebble (#2107)",
   "body": "Co-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
 }

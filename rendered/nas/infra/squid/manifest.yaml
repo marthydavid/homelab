@@ -98,7 +98,8 @@ spec:
         app.kubernetes.io/name: squid
     spec:
       containers:
-        - args:
+        - command:
+            - /usr/sbin/squid-gnutls
             - -N
             - -f
             - /etc/squid/squid.conf
@@ -125,6 +126,24 @@ spec:
             capabilities:
               drop:
                 - ALL
+            runAsGroup: 13
+            runAsUser: 13
+          volumeMounts:
+            - mountPath: /etc/squid/squid.conf
+              name: config
+              subPath: squid.conf
+            - mountPath: /var/spool/squid
+              name: cache
+      initContainers:
+        - command:
+            - /usr/sbin/squid-gnutls
+            - -z
+            - -N
+            - -f
+            - /etc/squid/squid.conf
+          image: docker.io/ubuntu/squid:7.2-26.04_stable
+          name: init-cache
+          securityContext:
             runAsGroup: 13
             runAsUser: 13
           volumeMounts:
