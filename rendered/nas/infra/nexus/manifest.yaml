@@ -7,8 +7,8 @@ metadata:
     app.kubernetes.io/instance: nexus3
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: nexus3
-    app.kubernetes.io/version: 3.97.0
-    helm.sh/chart: nexus3-5.27.0
+    app.kubernetes.io/version: 3.98.3
+    helm.sh/chart: nexus3-5.28.0
   name: nexus3
   namespace: nexus
 ---
@@ -47,8 +47,8 @@ metadata:
     app.kubernetes.io/instance: nexus3
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: nexus3
-    app.kubernetes.io/version: 3.97.0
-    helm.sh/chart: nexus3-5.27.0
+    app.kubernetes.io/version: 3.98.3
+    helm.sh/chart: nexus3-5.28.0
   name: nexus3-conf
   namespace: nexus
 ---
@@ -417,8 +417,8 @@ metadata:
     app.kubernetes.io/instance: nexus3
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: nexus3
-    app.kubernetes.io/version: 3.97.0
-    helm.sh/chart: nexus3-5.27.0
+    app.kubernetes.io/version: 3.98.3
+    helm.sh/chart: nexus3-5.28.0
   name: nexus3-conf-scripts
   namespace: nexus
 ---
@@ -625,8 +625,8 @@ metadata:
     app.kubernetes.io/instance: nexus3
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: nexus3
-    app.kubernetes.io/version: 3.97.0
-    helm.sh/chart: nexus3-5.27.0
+    app.kubernetes.io/version: 3.98.3
+    helm.sh/chart: nexus3-5.28.0
   name: nexus3-logback
   namespace: nexus
 ---
@@ -637,6 +637,7 @@ data:
     nexus.datastore.enabled=true
     nexus.loadAsOSS=true
     nexus.scripts.allowCreation=true
+    nexus.scripts.allowExecution=true
     nexus.blobstore.provisionDefaults=true
     nexus.skipDefaultRepositories=true
 kind: ConfigMap
@@ -646,8 +647,8 @@ metadata:
     app.kubernetes.io/instance: nexus3
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: nexus3
-    app.kubernetes.io/version: 3.97.0
-    helm.sh/chart: nexus3-5.27.0
+    app.kubernetes.io/version: 3.98.3
+    helm.sh/chart: nexus3-5.28.0
   name: nexus3-props
   namespace: nexus
 ---
@@ -699,8 +700,8 @@ metadata:
     app.kubernetes.io/instance: nexus3
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: nexus3
-    app.kubernetes.io/version: 3.97.0
-    helm.sh/chart: nexus3-5.27.0
+    app.kubernetes.io/version: 3.98.3
+    helm.sh/chart: nexus3-5.28.0
   name: nexus3-scripts
   namespace: nexus
 ---
@@ -712,8 +713,8 @@ metadata:
     app.kubernetes.io/instance: nexus3
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: nexus3
-    app.kubernetes.io/version: 3.97.0
-    helm.sh/chart: nexus3-5.27.0
+    app.kubernetes.io/version: 3.98.3
+    helm.sh/chart: nexus3-5.28.0
   name: nexus3
   namespace: nexus
 spec:
@@ -764,8 +765,8 @@ metadata:
     app.kubernetes.io/instance: nexus3
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: nexus3
-    app.kubernetes.io/version: 3.97.0
-    helm.sh/chart: nexus3-5.27.0
+    app.kubernetes.io/version: 3.98.3
+    helm.sh/chart: nexus3-5.28.0
     prometheus.io/service-monitor: "false"
   name: nexus3-hl
   namespace: nexus
@@ -791,8 +792,8 @@ metadata:
     app.kubernetes.io/instance: nexus3
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: nexus3
-    app.kubernetes.io/version: 3.97.0
-    helm.sh/chart: nexus3-5.27.0
+    app.kubernetes.io/version: 3.98.3
+    helm.sh/chart: nexus3-5.28.0
   name: nexus3
   namespace: nexus
 spec:
@@ -809,9 +810,9 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/logback: a644afb182e5ceef2b04812c3bdf669ab3e223cbc87382b48922c7b5a113bc35
-        checksum/properties: d1c4a8804ea29419999988750dca1e98e07bfb3f05dfacca45ad872d14175497
-        checksum/scripts: 704da2082430e9e69dc46d3e1edf8a82f4347bba481c35c316a2ece09ae5fa7d
+        checksum/logback: ba6d4374d8507adf4dd3569fb521b5efb47ac50fd8cbf2fee5a056c15e1a4cf2
+        checksum/properties: c2f605843063e82618fee6fca4132af35ee4cca3c3c034d69caa892968d25ebb
+        checksum/scripts: f804cf7aaa63beed803cfa98a56e8f17429a58f8a75f7cf2d595154a8199cf22
       labels:
         app.kubernetes.io/component: repository
         app.kubernetes.io/instance: nexus3
@@ -828,7 +829,7 @@ spec:
                 secretKeyRef:
                   key: password
                   name: nexus3-root
-          image: docker.io/sonatype/nexus3:3.97.0-ubi
+          image: docker.io/sonatype/nexus3:3.98.3-ubi
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 6
@@ -1138,8 +1139,8 @@ metadata:
     app.kubernetes.io/instance: nexus3
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: nexus3
-    app.kubernetes.io/version: 3.97.0
-    helm.sh/chart: nexus3-5.27.0
+    app.kubernetes.io/version: 3.98.3
+    helm.sh/chart: nexus3-5.28.0
   name: nexus3-config-1
   namespace: nexus
 spec:
@@ -1147,8 +1148,8 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: 8391234eaf737b3b73284b07a31bb38caa804993657b71000f2ce1a71eb86be5
-        checksum/scripts: 704da2082430e9e69dc46d3e1edf8a82f4347bba481c35c316a2ece09ae5fa7d
+        checksum/config: b2e8dae1801f099b664347b2fe836f32ae8f907031ac39f7083f6afb08b7ba87
+        checksum/scripts: f804cf7aaa63beed803cfa98a56e8f17429a58f8a75f7cf2d595154a8199cf22
       labels:
         app.kubernetes.io/component: config-job
         app.kubernetes.io/instance: nexus3
@@ -1270,8 +1271,8 @@ metadata:
     app.kubernetes.io/instance: nexus3
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: nexus3
-    app.kubernetes.io/version: 3.97.0
-    helm.sh/chart: nexus3-5.27.0
+    app.kubernetes.io/version: 3.98.3
+    helm.sh/chart: nexus3-5.28.0
   name: nexus3
   namespace: nexus
 spec:

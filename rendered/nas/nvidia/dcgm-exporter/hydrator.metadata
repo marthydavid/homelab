@@ -1,6 +1,6 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "e7d89c4e883b369a87e7ed0b9f53a33131d92d5f",
+  "drySha": "a1b721be4f8bdc5646ad9f4d38794e03ecc8f9a3",
   "commands": [
     "kustomize build ./argocd/apps/nvidia/dcgm-exporter/overlays/nas --enable-helm --load-restrictor LoadRestrictionsNone"
   ]

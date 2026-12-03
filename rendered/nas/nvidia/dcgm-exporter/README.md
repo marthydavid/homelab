@@ -5,6 +5,6 @@ To hydrate the manifests in this repository, run the following commands:
 ```shell
 git clone https://github.com/marthydavid/homelab
 # cd into the cloned directory
-git checkout e7d89c4e883b369a87e7ed0b9f53a33131d92d5f
+git checkout a1b721be4f8bdc5646ad9f4d38794e03ecc8f9a3
 kustomize build ./argocd/apps/nvidia/dcgm-exporter/overlays/nas --enable-helm --load-restrictor LoadRestrictionsNone
 ```

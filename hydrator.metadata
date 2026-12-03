@@ -1,8 +1,7 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "67e454655a240ad5973f0a74340da3db05d3278d",
+  "drySha": "a1b721be4f8bdc5646ad9f4d38794e03ecc8f9a3",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-02T01:45:31Z",
-  "subject": "chore(deps): update ghcr.io/home-operations/plex:rolling docker digest to afd4533 (#2101)",
-  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
+  "date": "2026-11-25T11:23:08Z",
+  "subject": "chore(deps): update helm release prometheus-blackbox-exporter to 12.0.0"
 }

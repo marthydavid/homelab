@@ -7,8 +7,8 @@ metadata:
     app.kubernetes.io/instance: dcgm-exporter
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: dcgm-exporter
-    app.kubernetes.io/version: 4.9.0
-    helm.sh/chart: dcgm-exporter-4.9.0
+    app.kubernetes.io/version: 4.10.0
+    helm.sh/chart: dcgm-exporter-4.10.0
   name: dcgm-exporter
   namespace: nvidia-device-plugin
 ---
@@ -33,9 +33,14 @@ data:
         schema: dcgm/v1
         type: prometheus
     server:
+      listen_health: :9401
       max_concurrent_scrapes: 16
     sources:
       dcgm:
+        detect_mig_changes:
+          enabled: true
+          every: 10s
+        hostengine_unreachable_timeout: 5m
         watch:
           max_keep_age: 10m
           max_keep_samples: 0
@@ -47,8 +52,8 @@ metadata:
     app.kubernetes.io/instance: dcgm-exporter
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: dcgm-exporter
-    app.kubernetes.io/version: 4.9.0
-    helm.sh/chart: dcgm-exporter-4.9.0
+    app.kubernetes.io/version: 4.10.0
+    helm.sh/chart: dcgm-exporter-4.10.0
   name: dcgm-exporter-config
   namespace: nvidia-device-plugin
 ---
@@ -217,10 +222,10 @@ data:
     # DCGM_FI_PROF_FP64_UTIL_RATIO,    gauge, Ratio of cycles the fp64 pipes are active.
     # DCGM_FI_PROF_FP32_UTIL_RATIO,    gauge, Ratio of cycles the fp32 pipes are active.
     # DCGM_FI_PROF_FP16_UTIL_RATIO,    gauge, Ratio of cycles the fp16 pipes are active.
-    DCGM_FI_PROF_PCIE_TX_BYTES,      gauge, The rate of data transmitted over the PCIe bus - including both protocol headers and data payloads - in bytes per second.
-    DCGM_FI_PROF_PCIE_RX_BYTES,      gauge, The rate of data received over the PCIe bus - including both protocol headers and data payloads - in bytes per second.
-    # DCGM_FI_PROF_NVLINK_TX_BYTES,    gauge, The rate of data transmitted over NVLink in bytes per second.
-    # DCGM_FI_PROF_NVLINK_RX_BYTES,    gauge, The rate of data received over NVLink in bytes per second.
+    DCGM_FI_PROF_PCIE_TX_BYTES_PER_SECOND, gauge, The rate of data transmitted over the PCIe bus - including both protocol headers and data payloads - in bytes per second.
+    DCGM_FI_PROF_PCIE_RX_BYTES_PER_SECOND, gauge, The rate of data received over the PCIe bus - including both protocol headers and data payloads - in bytes per second.
+    # DCGM_FI_PROF_NVLINK_TX_BYTES_PER_SECOND, gauge, The rate of data transmitted over NVLink in bytes per second.
+    # DCGM_FI_PROF_NVLINK_RX_BYTES_PER_SECOND, gauge, The rate of data received over NVLink in bytes per second.
     # DCGM_FI_PROF_SM_CYCLES_ELAPSED_TOTAL, counter, Total elapsed SM cycles.
     # DCGM_FI_PROF_SM_CYCLES_ACTIVE_TOTAL,  counter, Total SM cycles with active warps.
     # DCGM_FI_PROF_MMA_CYCLES_ACTIVE_TOTAL, counter, Total MMA tensor cycles active.
@@ -241,8 +246,8 @@ metadata:
     app.kubernetes.io/instance: dcgm-exporter
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: dcgm-exporter
-    app.kubernetes.io/version: 4.9.0
-    helm.sh/chart: dcgm-exporter-4.9.0
+    app.kubernetes.io/version: 4.10.0
+    helm.sh/chart: dcgm-exporter-4.10.0
   name: dcgm-exporter-metrics
   namespace: nvidia-device-plugin
 ---
@@ -254,8 +259,8 @@ metadata:
     app.kubernetes.io/instance: dcgm-exporter
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: dcgm-exporter
-    app.kubernetes.io/version: 4.9.0
-    helm.sh/chart: dcgm-exporter-4.9.0
+    app.kubernetes.io/version: 4.10.0
+    helm.sh/chart: dcgm-exporter-4.10.0
   name: dcgm-exporter
   namespace: nvidia-device-plugin
 spec:
@@ -279,8 +284,8 @@ metadata:
     app.kubernetes.io/instance: dcgm-exporter
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: dcgm-exporter
-    app.kubernetes.io/version: 4.9.0
-    helm.sh/chart: dcgm-exporter-4.9.0
+    app.kubernetes.io/version: 4.10.0
+    helm.sh/chart: dcgm-exporter-4.10.0
   name: dcgm-exporter
   namespace: nvidia-device-plugin
 spec:
@@ -292,7 +297,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: 9053c86870379c9ffa3c1f049629c6650a13525f72c3a9c41bdff979e1810be5
+        checksum/config: f474d5cbfbb9284875d03472fbfc562ff3f812418530127e9973e7587a50cb7a
       labels:
         app.kubernetes.io/component: dcgm-exporter
         app.kubernetes.io/instance: dcgm-exporter
@@ -307,22 +312,24 @@ spec:
                   fieldPath: spec.nodeName
             - name: DCGM_EXPORTER_CONFIG_FILE
               value: /etc/dcgm-exporter/chart/config/config.yaml
-          image: nvcr.io/nvidia/k8s/dcgm-exporter:4.9.0
+          image: nvcr.io/nvidia/k8s/dcgm-exporter:4.10.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             httpGet:
-              path: /health
-              port: 9400
+              path: /healthz
+              port: health
               scheme: HTTP
             periodSeconds: 5
           name: exporter
           ports:
             - containerPort: 9400
               name: metrics
+            - containerPort: 9401
+              name: health
           readinessProbe:
             httpGet:
-              path: /health
-              port: 9400
+              path: /readyz
+              port: health
               scheme: HTTP
           resources:
             limits:
@@ -344,8 +351,8 @@ spec:
           startupProbe:
             failureThreshold: 60
             httpGet:
-              path: /health
-              port: 9400
+              path: /healthz
+              port: health
               scheme: HTTP
             periodSeconds: 5
           volumeMounts:
@@ -396,8 +403,8 @@ metadata:
     app.kubernetes.io/instance: dcgm-exporter
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: dcgm-exporter
-    app.kubernetes.io/version: 4.9.0
-    helm.sh/chart: dcgm-exporter-4.9.0
+    app.kubernetes.io/version: 4.10.0
+    helm.sh/chart: dcgm-exporter-4.10.0
   name: dcgm-exporter
   namespace: nvidia-device-plugin
 spec:
