@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: squid
+  labels:
+    app.kubernetes.io/name: squid
+spec:
+  serviceName: squid
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: squid
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: squid
+    spec:
+      securityContext:
+        fsGroup: 13
+      initContainers:
+      # creates the cache directory tree on an empty volume, a no-op afterwards
+      - name: init-cache
+        image: docker.io/ubuntu/squid:7.2-26.04_stable
+        command: [squid, -z, -N, -f, /etc/squid/squid.conf]
+        securityContext:
+          runAsUser: 13
+          runAsGroup: 13
+        volumeMounts:
+        - {name: config, mountPath: /etc/squid/squid.conf, subPath: squid.conf}
+        - {name: cache, mountPath: /var/spool/squid}
+      containers:
+      - name: squid
+        image: docker.io/ubuntu/squid:7.2-26.04_stable
+        command: [squid, -N, -f, /etc/squid/squid.conf]
+        ports:
+        - {name: proxy, containerPort: 3128}
+        securityContext:
+          runAsUser: 13
+          runAsGroup: 13
+          allowPrivilegeEscalation: false
+          capabilities: {drop: [ALL]}
+        readinessProbe:
+          tcpSocket: {port: proxy}
+        livenessProbe:
+          tcpSocket: {port: proxy}
+          initialDelaySeconds: 30
+        resources:
+          requests: {cpu: 50m, memory: 256Mi}
+          limits: {memory: 1Gi}
+        volumeMounts:
+        - {name: config, mountPath: /etc/squid/squid.conf, subPath: squid.conf}
+        - {name: cache, mountPath: /var/spool/squid}
+      volumes:
+      - name: config
+        configMap:
+          name: squid-config
+  volumeClaimTemplates:
+  - metadata:
+      name: cache
+    spec:
+      accessModes: [ReadWriteOnce]
+      storageClassName: openebs-zfspv
+      resources:
+        requests:
+          storage: 25Gi
