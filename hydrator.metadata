@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "62c747a3e4e1694c37f2f6ae15934ea1f6395e2e",
+  "drySha": "dbe788c31dc0f522e8a550a00ab7221f20bce416",
   "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-03T10:24:13Z",
-  "subject": "fix(squid): use the absolute squid path, it is not in PATH of the image (#2105)",
+  "date": "2026-12-03T10:32:10Z",
+  "subject": "fix(squid): the image ships squid-gnutls and an entrypoint that inits the cache, pass args only (#2106)",
   "body": "Co-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
 }
