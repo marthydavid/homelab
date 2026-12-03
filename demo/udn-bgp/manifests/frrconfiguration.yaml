@@ -1,0 +1,30 @@
+# BGP peering from every metal1 node to the CRS354 (VLAN 11 address 192.168.11.1, AS 64501).
+# Plain eBGP, no EVPN, no multihop, no BFD. The cluster is AS 65531 (nas uses 65530).
+#
+# Only neighbors live here. The prefixes to advertise (the user-defined network subnet) are generated
+# by OVN-Kubernetes from RouteAdvertisements/udn-bgp-demo. The nodes accept just 192.168.10.0/24
+# back from the CRS: the network's VRF needs a route to the client (the workstation on VLAN 10) so
+# replies leave through the node instead of being dropped.
+# The CRS side of this session is demo/udn-bgp/crs.
+apiVersion: frrk8s.metallb.io/v1beta1
+kind: FRRConfiguration
+metadata:
+  name: udn-bgp-demo-crs
+  namespace: openshift-frr-k8s
+  labels:
+    homelab/udn-bgp-demo: "true"   # selected by RouteAdvertisements/udn-bgp-demo
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  bgp:
+    routers:
+    - asn: 65531
+      neighbors:
+      - address: 192.168.11.1
+        asn: 64501
+        # IPv4 only: dualStackAddressFamily defaults to false (disableMP is deprecated)
+        toReceive:
+          allowed:
+            mode: filtered
+            prefixes:
+            - prefix: 192.168.10.0/24
