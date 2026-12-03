@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: squid
+  labels:
+    app.kubernetes.io/name: squid
+spec:
+  type: LoadBalancer
+  # keep the client source IP, the metal1 allowlist matches on it
+  externalTrafficPolicy: Local
+  selector:
+    app.kubernetes.io/name: squid
+  ports:
+  - {name: proxy, port: 3128, targetPort: proxy}

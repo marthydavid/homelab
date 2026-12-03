@@ -1,0 +1,8 @@
+resources:
+- statefulset.yaml
+- service.yaml
+configMapGenerator:
+# the content hash in the name rolls the pod on every config change
+- name: squid-config
+  files:
+  - squid.conf

@@ -1,0 +1,9 @@
+resources:
+- ../../base
+patches:
+- target: {kind: Service, name: squid}
+  patch: |-
+    - op: add
+      path: /metadata/annotations
+      value:
+        metallb.io/loadBalancerIPs: 192.168.20.10
