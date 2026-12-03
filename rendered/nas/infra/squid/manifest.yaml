@@ -99,7 +99,7 @@ spec:
     spec:
       containers:
         - command:
-            - squid
+            - /usr/sbin/squid
             - -N
             - -f
             - /etc/squid/squid.conf
@@ -136,7 +136,7 @@ spec:
               name: cache
       initContainers:
         - command:
-            - squid
+            - /usr/sbin/squid
             - -z
             - -N
             - -f

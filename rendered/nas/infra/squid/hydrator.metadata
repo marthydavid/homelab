@@ -1,6 +1,6 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "35aff81c14d9e838838a259d37b2e25edb4fca2d",
+  "drySha": "62c747a3e4e1694c37f2f6ae15934ea1f6395e2e",
   "commands": [
     "kustomize build ./argocd/apps/infra/squid/overlays/nas --enable-helm --load-restrictor LoadRestrictionsNone"
   ]
