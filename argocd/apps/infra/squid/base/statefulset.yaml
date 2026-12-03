@@ -17,21 +17,11 @@ spec:
     spec:
       securityContext:
         fsGroup: 13
-      initContainers:
-      # creates the cache directory tree on an empty volume, a no-op afterwards
-      - name: init-cache
-        image: docker.io/ubuntu/squid:7.2-26.04_stable
-        command: [/usr/sbin/squid, -z, -N, -f, /etc/squid/squid.conf]
-        securityContext:
-          runAsUser: 13
-          runAsGroup: 13
-        volumeMounts:
-        - {name: config, mountPath: /etc/squid/squid.conf, subPath: squid.conf}
-        - {name: cache, mountPath: /var/spool/squid}
       containers:
       - name: squid
         image: docker.io/ubuntu/squid:7.2-26.04_stable
-        command: [/usr/sbin/squid, -N, -f, /etc/squid/squid.conf]
+        # the image entrypoint creates the cache directories (squid -z) and then execs squid with these args
+        args: [-N, -f, /etc/squid/squid.conf]
         ports:
         - {name: proxy, containerPort: 3128}
         securityContext:
