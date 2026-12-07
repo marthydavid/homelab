@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "f63ebfb98064b00718cb0dfabefea5ad87d0d618",
-  "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-03T10:36:06Z",
-  "subject": "fix(squid): call /usr/sbin/squid-gnutls directly, the image entrypoint is pebble (#2107)",
-  "body": "Co-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
+  "drySha": "65fcafd93d9e5003b24e7733f520bde59471a934",
+  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+  "date": "2026-12-07T20:10:15Z",
+  "subject": "chore(deps): update ghcr.io/home-operations/sonarr docker tag to v5.0.0.3119 (#2111)",
+  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }
