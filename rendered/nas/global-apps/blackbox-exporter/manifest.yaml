@@ -6,8 +6,8 @@ metadata:
     app.kubernetes.io/instance: prometheus-blackbox-exporter
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: prometheus-blackbox-exporter
-    app.kubernetes.io/version: v0.29.1
-    helm.sh/chart: prometheus-blackbox-exporter-12.0.0
+    app.kubernetes.io/version: v0.30.0
+    helm.sh/chart: prometheus-blackbox-exporter-12.1.1
   name: prometheus-blackbox-exporter
   namespace: cattle-monitoring-system
 ---
@@ -30,8 +30,8 @@ metadata:
     app.kubernetes.io/instance: prometheus-blackbox-exporter
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: prometheus-blackbox-exporter
-    app.kubernetes.io/version: v0.29.1
-    helm.sh/chart: prometheus-blackbox-exporter-12.0.0
+    app.kubernetes.io/version: v0.30.0
+    helm.sh/chart: prometheus-blackbox-exporter-12.1.1
   name: prometheus-blackbox-exporter
   namespace: cattle-monitoring-system
 ---
@@ -42,8 +42,8 @@ metadata:
     app.kubernetes.io/instance: prometheus-blackbox-exporter
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: prometheus-blackbox-exporter
-    app.kubernetes.io/version: v0.29.1
-    helm.sh/chart: prometheus-blackbox-exporter-12.0.0
+    app.kubernetes.io/version: v0.30.0
+    helm.sh/chart: prometheus-blackbox-exporter-12.1.1
   name: prometheus-blackbox-exporter
   namespace: cattle-monitoring-system
 spec:
@@ -64,8 +64,8 @@ metadata:
     app.kubernetes.io/instance: prometheus-blackbox-exporter
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: prometheus-blackbox-exporter
-    app.kubernetes.io/version: v0.29.1
-    helm.sh/chart: prometheus-blackbox-exporter-12.0.0
+    app.kubernetes.io/version: v0.30.0
+    helm.sh/chart: prometheus-blackbox-exporter-12.1.1
   name: prometheus-blackbox-exporter
   namespace: cattle-monitoring-system
 spec:
@@ -88,13 +88,13 @@ spec:
         app.kubernetes.io/instance: prometheus-blackbox-exporter
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: prometheus-blackbox-exporter
-        app.kubernetes.io/version: v0.29.1
+        app.kubernetes.io/version: v0.30.0
     spec:
       automountServiceAccountToken: false
       containers:
         - args:
             - --config.file=/config/blackbox.yaml
-          image: quay.io/prometheus/blackbox-exporter:v0.29.1
+          image: quay.io/prometheus/blackbox-exporter:v0.30.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -145,8 +145,8 @@ metadata:
     app.kubernetes.io/instance: prometheus-blackbox-exporter
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: prometheus-blackbox-exporter
-    app.kubernetes.io/version: v0.29.1
-    helm.sh/chart: prometheus-blackbox-exporter-12.0.0
+    app.kubernetes.io/version: v0.30.0
+    helm.sh/chart: prometheus-blackbox-exporter-12.1.1
   name: prometheus-blackbox-exporter
   namespace: cattle-monitoring-system
 spec:
