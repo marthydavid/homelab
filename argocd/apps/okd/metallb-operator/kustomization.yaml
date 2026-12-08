@@ -3,3 +3,4 @@ resources:
 - operatorgroup.yaml
 - subscription.yaml
 - operand.yaml
+- bgp-gateways.yaml

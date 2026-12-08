@@ -1,0 +1,52 @@
+# Load balancer IPs for the Gateway API gateways on metal1, advertised as /32s over eBGP to the
+# CRS354 (AS 64501, 192.168.11.1) from every node (AS 65531). The CRS accepts 192.168.22.0/24
+# host routes in filter chain udn-bgp-in (tagged with no-advertise) and announces the /24 as a
+# static blackhole to the hAP, like the nas pool 192.168.20.0/24.
+#
+# autoAssign is off: only Services that pin an address with metallb.io/loadBalancerIPs get one,
+# so unrelated LoadBalancer Services (e.g. lbfw-demo) stay pending instead of being exposed.
+#
+# Address plan (see argocd/apps/gateway-api/demo-colors):
+#   192.168.22.10  HAProxy Unified Gateway  blue + yellow
+#   192.168.22.11  HAProxy Unified Gateway  green
+#   192.168.22.20  Traefik                  red + gray
+#   192.168.22.21  Traefik                  brown
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: gateways
+  namespace: metallb-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  addresses:
+  - 192.168.22.0/24
+  autoAssign: false
+  avoidBuggyIPs: true
+---
+apiVersion: metallb.io/v1beta2
+kind: BGPPeer
+metadata:
+  name: crs354
+  namespace: metallb-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  # Same neighbor and ASNs as the udn-bgp demo's FRRConfiguration; frr-k8s merges both.
+  peerAddress: 192.168.11.1
+  peerASN: 64501
+  myASN: 65531
+---
+apiVersion: metallb.io/v1beta1
+kind: BGPAdvertisement
+metadata:
+  name: gateways
+  namespace: metallb-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  ipAddressPools:
+  - gateways
+  aggregationLength: 32
+  peers:
+  - crs354
