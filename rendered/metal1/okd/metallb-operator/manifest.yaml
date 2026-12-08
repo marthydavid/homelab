@@ -4,12 +4,51 @@ metadata:
   name: metallb-system
 ---
 apiVersion: metallb.io/v1beta1
+kind: BGPAdvertisement
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+  name: gateways
+  namespace: metallb-system
+spec:
+  aggregationLength: 32
+  ipAddressPools:
+    - gateways
+  peers:
+    - crs354
+---
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+  name: gateways
+  namespace: metallb-system
+spec:
+  addresses:
+    - 192.168.22.0/24
+  autoAssign: false
+  avoidBuggyIPs: true
+---
+apiVersion: metallb.io/v1beta1
 kind: MetalLB
 metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "2"
   name: metallb
   namespace: metallb-system
+---
+apiVersion: metallb.io/v1beta2
+kind: BGPPeer
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+  name: crs354
+  namespace: metallb-system
+spec:
+  myASN: 65531
+  peerASN: 64501
+  peerAddress: 192.168.11.1
 ---
 apiVersion: operators.coreos.com/v1
 kind: OperatorGroup

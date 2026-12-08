@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "1e275646b64825b287ba6c4cab024c1d1e0ad96a",
-  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-08T18:24:49Z",
-  "subject": "chore(deps): update docker.io/binwiederhier/ntfy docker tag to v2.38.4 (#2115)",
-  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
+  "drySha": "d6ce4ba7525f4ac7987ff991043eb9ec35bdfc8b",
+  "author": "David Marthy <marthy.david@gmail.com>",
+  "date": "2026-12-08T18:23:28Z",
+  "subject": "feat(metal1): MetalLB BGP pool 192.168.22.0/24 for Gateway API gateways",
+  "body": "IPAddressPool \"gateways\" (autoAssign off, IPs pinned per Service),\nBGPPeer to the CRS354 (65531 -> 64501, same neighbor as the frr-k8s\nudn-bgp demo config) and a /32 BGPAdvertisement.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
 }
