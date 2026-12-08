@@ -1,0 +1,85 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: "CI"
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  KUBECONFORM_VERSION: v0.6.7
+
+jobs:
+  yamllint:
+    name: YAML lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Install yamllint
+        run: pip install --user yamllint
+      - name: Lint
+        run: yamllint --strict --format github argocd renovate.json .github
+
+  renovate-config:
+    name: Renovate config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Validate renovate.json
+        run: npx --yes --package renovate -- renovate-config-validator --strict renovate.json
+
+  render:
+    name: Render and validate manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Install kubeconform
+        run: |
+          curl -fsSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
+            | tar -xz -C /usr/local/bin kubeconform
+      - name: Build every kustomization (same flags as ArgoCD)
+        run: |
+          mkdir -p "$RUNNER_TEMP/rendered"
+          fail=0
+          # Skip */base: they are partial templates completed by overlays.
+          while read -r dir; do
+            out="$RUNNER_TEMP/rendered/$(echo "$dir" | tr / _).yaml"
+            echo "::group::kustomize build $dir"
+            if ! kustomize build --enable-helm --load-restrictor LoadRestrictionsNone "$dir" > "$out"; then
+              echo "::error title=kustomize build failed::$dir"
+              fail=1
+            fi
+            echo "::endgroup::"
+          done < <(find argocd -name kustomization.yaml -exec dirname {} \; | grep -v '/base$' | sort)
+          exit $fail
+      - name: Validate rendered manifests against schemas
+        run: |
+          kubeconform -summary -strict -ignore-missing-schemas \
+            -skip CustomResourceDefinition \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            "$RUNNER_TEMP"/rendered/*.yaml
+
+  applicationsets:
+    name: ApplicationSets and Applications
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Install kubeconform
+        run: |
+          curl -fsSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
+            | tar -xz -C /usr/local/bin kubeconform
+      - name: Validate against Argo CD CRD schemas
+        run: |
+          kubeconform -summary -ignore-missing-schemas \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            argocd/applicationsets argocd/bootstrap

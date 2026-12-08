@@ -1,0 +1,16 @@
+---
+# Syntax-level lint only: catches broken YAML and duplicate keys, not style.
+extends: relaxed
+ignore: |
+  **/charts/
+rules:
+  line-length: disable
+  document-start: disable
+  indentation: disable
+  trailing-spaces: disable
+  empty-lines: disable
+  new-line-at-end-of-file: disable
+  comments: disable
+  comments-indentation: disable
+  truthy:
+    check-keys: false
