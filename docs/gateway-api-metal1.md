@@ -1,0 +1,54 @@
+# Gateway API on metal1
+
+Two Gateway API implementations on metal1, both on Gateway API **v1.7.0 (experimental channel)**:
+
+| GatewayClass | Implementation | Version | App |
+|----|----|----|----|
+| `traefik` | Traefik Proxy | v3.8.1 (chart 43.1.0) | `gateway-api-traefik-metal1` |
+| `haproxy` | HAProxy Unified Gateway | 1.1.3 (chart 1.4.2) | `gateway-api-haproxy-unified-gateway-metal1` |
+
+CRDs and the ingress operator switch: `gateway-api-crds-metal1`. Demo: `gateway-api-demo-colors-metal1`.
+
+## Why OKD 5.1 and `managementMode: Unmanaged`
+
+On OKD the cluster ingress operator owns the Gateway API CRDs (4.22: v1.4.1 standard, 5.0: v1.5.1, 5.1: v1.6.3) and a
+ValidatingAdmissionPolicy (`openshift-ingress-operator-gatewayapi-crd-admission`) rejects any other change to them, even
+creating a missing CRD. Neither implementation runs on those:
+
+- Traefik v3.8 builds TLSRoute, ListenerSet and TCPRoute v1 informers unconditionally and waits for them to sync.
+- HUG 1.1.x supports only Gateway API v1.7.0 and watches TLSRoute **v1alpha2**, which only the experimental channel
+  serves (HUG 1.0.x does the same).
+
+`Ingress.operator.openshift.io/cluster` `spec.gatewayAPI.managementMode: Unmanaged` hands the CRDs to the admin: the
+operator deletes its admission policy, stops ensuring CRDs and stops the OpenShift (Istio) Gateway implementation. The
+`GatewayAPIManagementMode` feature gate is on by default (and in OKD) only from 5.1; in 5.0 it is TechPreviewNoUpgrade.
+With the gate on, unmanaged CRDs raise the `GatewayAPIUnmanagedCRDsFound` alert instead of degrading the ingress
+ClusterOperator.
+
+## Addresses
+
+MetalLB pool `gateways` (192.168.22.0/24, `autoAssign: false`, BGP /32s to the CRS354, app
+`okd-metallb-operator-metal1`). One Service, hence one IP, per Gateway:
+
+| Gateway (`color-gateways/`) | Class | IP | Colors |
+|----|----|----|----|
+| `blue-yellow` | haproxy | 192.168.22.10 | blue, yellow |
+| `green` | haproxy | 192.168.22.11 | green |
+| `red-gray` | traefik | 192.168.22.20 | red, gray |
+| `brown` | traefik | 192.168.22.21 | brown |
+
+- Traefik: one instance, one entrypoint per Gateway (listener port = entrypoint port: 8000, 8001), one LoadBalancer
+  Service per entrypoint. Traefik writes the main Service's address (192.168.22.20) into every Gateway's status.
+- HUG: one release per Gateway (`--gateway-ns-name`, `--hug-service-label`), as HUG adds all listeners of the Gateways
+  it serves to a single Service. Chart hook Jobs are off; HUG CRDs come from the `v1.1.3` source tag.
+- Routes attach by namespace label `gateway.marthy.xyz/gateway=<gateway>`; hosts are `<color>.gw.metal1.okd.marthy.xyz`.
+
+```bash
+curl -H 'Host: yellow.gw.metal1.okd.marthy.xyz' http://192.168.22.10/
+```
+
+## Upgrading
+
+Gateway API CRDs, Traefik and HUG move together: HUG releases pin exactly one Gateway API version. The CRD URL in
+`argocd/apps/gateway-api/crds/kustomization.yaml` and the HUG CRD tag in
+`argocd/apps/gateway-api/haproxy-unified-gateway/kustomization.yaml` are not tracked by Renovate.

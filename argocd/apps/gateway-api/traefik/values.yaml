@@ -1,0 +1,58 @@
+image:
+  registry: docker.io
+  repository: traefik
+  tag: v3.8.1
+
+deployment:
+  replicas: 2
+
+providers:
+  kubernetesGateway:
+    enabled: true
+  # The OKD router serves Ingress/Routes; Traefik only does Gateway API here.
+  kubernetesIngress:
+    enabled: false
+  kubernetesCRD:
+    enabled: false
+
+gatewayClass:
+  enabled: true
+  name: traefik
+# Gateways live in argocd/apps/gateway-api/demo-colors.
+gateway:
+  enabled: false
+
+ports:
+  web:
+    port: 8000
+    exposedPort: 80
+    expose:
+      default: true
+  brown:
+    port: 8001
+    exposedPort: 80
+    protocol: TCP
+    expose:
+      default: false
+      brown: true
+  websecure:
+    enabled: false
+
+service:
+  annotations:
+    metallb.io/loadBalancerIPs: 192.168.22.20
+  additionalServices:
+    brown:
+      spec:
+        type: LoadBalancer
+      annotations:
+        metallb.io/loadBalancerIPs: 192.168.22.21
+
+# OKD restricted-v2 assigns the UID from the namespace range; a fixed runAsUser is rejected.
+podSecurityContext:
+  runAsUser: null
+  runAsGroup: null
+
+# Ingress provider is off, so no IngressClass either.
+ingressClass:
+  enabled: false

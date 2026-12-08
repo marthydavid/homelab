@@ -1,0 +1,67 @@
+# Gateway API on metal1 (OKD 5.1+): one app per directory under argocd/apps/gateway-api.
+#   crds                     Ingress operator managementMode Unmanaged + Gateway API v1.7.0 experimental CRDs
+#   traefik                  Traefik Proxy (GatewayClass traefik)
+#   haproxy-unified-gateway  HAProxy Unified Gateway (GatewayClass haproxy), one controller per Gateway
+#   demo-colors              colored nginx namespaces, Gateways and HTTPRoutes
+# Order between the apps is not enforced; SkipDryRunOnMissingResource + retry cover the CRDs.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: gateway-api
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions:
+  - missingkey=error
+  generators:
+  - matrix:
+      generators:
+      - clusters:
+          selector:
+            matchExpressions:
+            - key: homelab/cluster
+              operator: In
+              values:
+              - metal1
+      - git:
+          repoURL: https://github.com/marthydavid/homelab
+          revision: main
+          directories:
+          - path: argocd/apps/gateway-api/*
+  template:
+    metadata:
+      name: gateway-api-{{ .path.basename }}-{{ .name }}
+    spec:
+      project: default
+      sourceHydrator:
+        drySource:
+          repoURL: https://github.com/marthydavid/homelab
+          targetRevision: main
+          path: '{{ .path.path }}'
+        syncSource:
+          targetBranch: rendered
+          path: rendered/{{ .name }}/gateway-api/{{ .path.basename }}
+      destination:
+        server: '{{ .server }}'
+        # every manifest sets its own namespace; this is only the fallback
+        namespace: default
+      syncPolicy:
+        syncOptions:
+        - ServerSideApply=true
+        - SkipDryRunOnMissingResource=true
+        retry:
+          limit: 10
+          backoff:
+            duration: 30s
+            factor: 2
+            maxDuration: 10m
+  templatePatch: |
+    {{- if eq (index .metadata.labels "homelab/auto-sync") "true" }}
+    spec:
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+    {{- end }}

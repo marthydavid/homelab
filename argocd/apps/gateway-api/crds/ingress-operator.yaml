@@ -1,0 +1,17 @@
+# OKD 5.1+: take Gateway API CRD management away from the cluster ingress operator, so this repo
+# can install Gateway API v1.7.0 (experimental channel, needed by HAProxy Unified Gateway and
+# Traefik v3.8). Unmanaged also removes the operator's CRD admission policy and stops the
+# OpenShift (Istio) Gateway implementation; unmanaged CRDs only raise the
+# GatewayAPIUnmanagedCRDsFound alert, they do not degrade the ingress ClusterOperator.
+# Rollback: set managementMode Managed; the operator re-takes the CRDs (blocked while
+# experimental-only CRDs exist).
+apiVersion: operator.openshift.io/v1
+kind: Ingress
+metadata:
+  name: cluster
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  gatewayAPI:
+    managementMode: Unmanaged
