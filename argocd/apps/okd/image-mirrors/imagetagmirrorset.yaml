@@ -17,3 +17,5 @@ spec:
     mirrors: [access-redhat-com.nexus.marthy.xyz]
   - source: registry.redhat.io
     mirrors: [registry-redhat-io.nexus.marthy.xyz]
+  - source: registry.ci.openshift.org
+    mirrors: [registry-ci-openshift-org.nexus.marthy.xyz]

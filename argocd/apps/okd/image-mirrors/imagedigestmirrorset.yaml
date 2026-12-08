@@ -20,3 +20,6 @@ spec:
     mirrors: [access-redhat-com.nexus.marthy.xyz]
   - source: registry.redhat.io
     mirrors: [registry-redhat-io.nexus.marthy.xyz]
+  # OKD release images (the payload itself; its component images are on quay.io/okd/scos-content)
+  - source: registry.ci.openshift.org
+    mirrors: [registry-ci-openshift-org.nexus.marthy.xyz]

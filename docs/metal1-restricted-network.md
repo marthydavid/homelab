@@ -17,6 +17,7 @@ and ingress host (`<registry>.nexus.marthy.xyz`), and the `group` repo is not a 
 | mirror.gcr.io | mirror-gcr-io.nexus.marthy.xyz | same |
 | registry.access.redhat.com | access-redhat-com.nexus.marthy.xyz | same |
 | registry.redhat.io | registry-redhat-io.nexus.marthy.xyz | `argocd/apps/infra/nexus/nexus-redhat-proxy.yaml` |
+| registry.ci.openshift.org | registry-ci-openshift-org.nexus.marthy.xyz | `argocd/apps/infra/nexus/values.yaml` (connector port name `registry-ci`) |
 
 `registry.redhat.io` needs authentication. The credential is in Vault (`secret/nexus-redhat`, `username` and
 `password`), read by an ExternalSecret, and a PostSync Job creates the proxy repo through the Nexus REST API
