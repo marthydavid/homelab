@@ -43,6 +43,7 @@ ingress:
     - mirror-gcr-io.nexus.marthy.xyz
     - access-redhat-com.nexus.marthy.xyz
     - registry-redhat-io.nexus.marthy.xyz
+    - registry-ci-openshift-org.nexus.marthy.xyz
     secretName: nexus-tls
 
 service:
@@ -84,6 +85,11 @@ service:
     # the repo itself is created by nexus-redhat-proxy.yaml (credentials come from Vault)
     name: redhat-io
     port: 8088
+  - containerPort: 8089
+    hosts:
+    - registry-ci-openshift-org.nexus.marthy.xyz
+    name: registry-ci
+    port: 8089
 
 config:
   enabled: true
@@ -234,6 +240,33 @@ config:
       v1Enabled: false
       forceBasicAuth: false
       httpPort: 8087
+    dockerProxy:
+      indexType: REGISTRY
+  - name: registry-ci-openshift-org
+    format: docker
+    type: proxy
+    online: true
+    storage:
+      blobStoreName: default
+      strictContentTypeValidation: true
+    cleanup:
+      policyNames:
+      - docker-stale-30d
+    # OKD release images (origin/release-*-scos*); anonymous pulls, blobs are served from a Cloudflare R2 bucket
+    proxy:
+      remoteUrl: https://registry.ci.openshift.org
+      contentMaxAge: 1440
+      metadataMaxAge: 1440
+    negativeCache:
+      enabled: true
+      timeToLive: 1440
+    httpClient:
+      blocked: false
+      autoBlock: true
+    docker:
+      v1Enabled: false
+      forceBasicAuth: false
+      httpPort: 8089
     dockerProxy:
       indexType: REGISTRY
   - name: group
