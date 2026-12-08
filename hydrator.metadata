@@ -1,7 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "febf2644f815a6c03d166439b1d6a0118bff2a65",
-  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-08T20:18:00Z",
-  "subject": "chore(deps): update helm release open-webui to 19.0.0"
+  "drySha": "c31e1097f89794915d644bbdc813108b644c0e90",
+  "author": "David Marthy <marthy.david@gmail.com>",
+  "date": "2026-12-08T20:23:04Z",
+  "subject": "feat(ddns-route53): manage credentials secret with ExternalSecret",
+  "body": "Reads aws_ak, aws_sk and hosted_zone_id from Vault secret/ddns-route53\nand emits the v3 DDNSR53_HOSTEDZONES_0_ID key.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
 }

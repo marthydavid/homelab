@@ -1,11 +1,11 @@
 apiVersion: v1
 data:
-  DDNSR53_ROUTE53_RECORDSSET_0_NAME: pecs.marthy.xyz.
-  DDNSR53_ROUTE53_RECORDSSET_0_TTL: "300"
-  DDNSR53_ROUTE53_RECORDSSET_0_TYPE: A
-  DDNSR53_ROUTE53_RECORDSSET_1_NAME: marthy.xyz.
-  DDNSR53_ROUTE53_RECORDSSET_1_TTL: "300"
-  DDNSR53_ROUTE53_RECORDSSET_1_TYPE: A
+  DDNSR53_HOSTEDZONES_0_RECORDS_0_NAME: pecs.marthy.xyz.
+  DDNSR53_HOSTEDZONES_0_RECORDS_0_TTL: "300"
+  DDNSR53_HOSTEDZONES_0_RECORDS_0_TYPE: A
+  DDNSR53_HOSTEDZONES_0_RECORDS_1_NAME: marthy.xyz.
+  DDNSR53_HOSTEDZONES_0_RECORDS_1_TTL: "300"
+  DDNSR53_HOSTEDZONES_0_RECORDS_1_TYPE: A
 kind: ConfigMap
 metadata:
   labels:
@@ -36,7 +36,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: 04f039f8eb9c956b828ba28192a9314f40db9faa33de4157a5a614e1ce10f9c0
+        checksum/config: 8d90c443002a4eca50330f2a0ea5cbcb73650047cc330705fbbf90e956651228
       labels:
         app.kubernetes.io/instance: ddns-route53
         app.kubernetes.io/name: kah-common-chart
@@ -59,7 +59,7 @@ spec:
                 name: ddns-route53-credentials
             - configMapRef:
                 name: ddns-route53-config
-          image: crazymax/ddns-route53:2.16.1
+          image: crazymax/ddns-route53:3.0.0
           imagePullPolicy: null
           livenessProbe: null
           name: ddns-route53
@@ -69,3 +69,28 @@ spec:
       dnsPolicy: ClusterFirst
       enableServiceLinks: true
       serviceAccountName: default
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: ddns-route53-credentials
+  namespace: ddns-route53
+spec:
+  data:
+    - remoteRef:
+        key: secret/ddns-route53
+        property: aws_ak
+      secretKey: DDNSR53_CREDENTIALS_ACCESSKEYID
+    - remoteRef:
+        key: secret/ddns-route53
+        property: aws_sk
+      secretKey: DDNSR53_CREDENTIALS_SECRETACCESSKEY
+    - remoteRef:
+        key: secret/ddns-route53
+        property: hosted_zone_id
+      secretKey: DDNSR53_HOSTEDZONES_0_ID
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: vault-backend
+  target:
+    name: ddns-route53-credentials
