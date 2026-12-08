@@ -33,7 +33,7 @@ spec:
       containers:
         - args:
             - serve
-          image: docker.io/binwiederhier/ntfy:v2.38.3
+          image: docker.io/binwiederhier/ntfy:v2.38.4
           livenessProbe:
             httpGet:
               path: /v1/health
