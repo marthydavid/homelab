@@ -7,7 +7,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/home-operations/tautulli
-          tag: 2.19.1
+          tag: 2.19.2
         probes:
           liveness: &probe
             enabled: true
