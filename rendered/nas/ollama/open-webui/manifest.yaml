@@ -34,8 +34,8 @@ metadata:
     app.kubernetes.io/instance: open-webui
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: open-webui
-    app.kubernetes.io/version: 0.13.5
-    helm.sh/chart: open-webui-18.5.0
+    app.kubernetes.io/version: 0.14.0
+    helm.sh/chart: open-webui-19.0.0
   name: open-webui-sa
   namespace: ollama
 ---
@@ -47,8 +47,8 @@ metadata:
     app.kubernetes.io/instance: open-webui
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: open-webui
-    app.kubernetes.io/version: 0.13.5
-    helm.sh/chart: open-webui-18.5.0
+    app.kubernetes.io/version: 0.14.0
+    helm.sh/chart: open-webui-19.0.0
   name: open-webui
   namespace: ollama
 spec:
@@ -116,8 +116,8 @@ metadata:
     app.kubernetes.io/instance: open-webui
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: open-webui
-    app.kubernetes.io/version: 0.13.5
-    helm.sh/chart: open-webui-18.5.0
+    app.kubernetes.io/version: 0.14.0
+    helm.sh/chart: open-webui-19.0.0
   name: open-webui-redis
   namespace: ollama
 spec:
@@ -139,8 +139,8 @@ metadata:
     app.kubernetes.io/instance: open-webui
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: open-webui
-    app.kubernetes.io/version: 0.13.5
-    helm.sh/chart: open-webui-18.5.0
+    app.kubernetes.io/version: 0.14.0
+    helm.sh/chart: open-webui-19.0.0
   name: open-webui
   namespace: ollama
 spec:
@@ -348,8 +348,8 @@ metadata:
     app.kubernetes.io/instance: open-webui
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: open-webui
-    app.kubernetes.io/version: 0.13.5
-    helm.sh/chart: open-webui-18.5.0
+    app.kubernetes.io/version: 0.14.0
+    helm.sh/chart: open-webui-19.0.0
   name: open-webui-redis
   namespace: ollama
 spec:
@@ -365,8 +365,8 @@ spec:
         app.kubernetes.io/instance: open-webui
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: open-webui
-        app.kubernetes.io/version: 0.13.5
-        helm.sh/chart: open-webui-18.5.0
+        app.kubernetes.io/version: 0.14.0
+        helm.sh/chart: open-webui-19.0.0
     spec:
       containers:
         - image: redis:7.4.2-alpine3.21
@@ -384,8 +384,8 @@ metadata:
     app.kubernetes.io/instance: open-webui
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: open-webui
-    app.kubernetes.io/version: 0.13.5
-    helm.sh/chart: open-webui-18.5.0
+    app.kubernetes.io/version: 0.14.0
+    helm.sh/chart: open-webui-19.0.0
   name: open-webui
   namespace: ollama
 spec:
@@ -402,8 +402,8 @@ spec:
         app.kubernetes.io/instance: open-webui
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: open-webui
-        app.kubernetes.io/version: 0.13.5
-        helm.sh/chart: open-webui-18.5.0
+        app.kubernetes.io/version: 0.14.0
+        helm.sh/chart: open-webui-19.0.0
     spec:
       automountServiceAccountToken: false
       containers:
@@ -426,7 +426,7 @@ spec:
               value: 0p3n-w3bu!
             - name: ENABLE_FORWARD_USER_INFO_HEADERS
               value: "True"
-          image: ghcr.io/open-webui/open-webui:0.13.5
+          image: ghcr.io/open-webui/open-webui:0.14.0
           imagePullPolicy: IfNotPresent
           name: open-webui
           ports:
@@ -442,7 +442,7 @@ spec:
             - sh
             - -c
             - cp -R -n /app/backend/data/* /tmp/app-data/
-          image: ghcr.io/open-webui/open-webui:0.13.5
+          image: ghcr.io/open-webui/open-webui:0.14.0
           imagePullPolicy: IfNotPresent
           name: copy-app-data
           volumeMounts:
@@ -466,8 +466,8 @@ metadata:
     app.kubernetes.io/instance: open-webui
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: open-webui
-    app.kubernetes.io/version: 0.13.5
-    helm.sh/chart: open-webui-18.5.0
+    app.kubernetes.io/version: 0.14.0
+    helm.sh/chart: open-webui-19.0.0
   name: open-webui
   namespace: ollama
 spec:

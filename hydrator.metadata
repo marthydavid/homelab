@@ -1,8 +1,7 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "7230b2cfec9faf4682344b58ee2d20066fd294d7",
-  "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-08T20:16:23Z",
-  "subject": "ci: validate yaml, kustomize builds, manifests and renovate config",
-  "body": "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
+  "drySha": "febf2644f815a6c03d166439b1d6a0118bff2a65",
+  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+  "date": "2026-12-08T20:18:00Z",
+  "subject": "chore(deps): update helm release open-webui to 19.0.0"
 }
