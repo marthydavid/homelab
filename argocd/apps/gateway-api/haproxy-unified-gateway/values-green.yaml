@@ -1,0 +1,9 @@
+controller:
+  service:
+    annotations:
+      metallb.io/loadBalancerIPs: 192.168.22.11
+    labels:
+      hug.marthy.xyz/gateway: green
+  extraArgs:
+  - --gateway-ns-name=color-gateways/green
+  - --hug-service-label=hug.marthy.xyz/gateway:green

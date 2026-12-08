@@ -1,0 +1,35 @@
+# HAProxy Unified Gateway (GatewayClass "haproxy"). HUG adds every listener of the Gateways it
+# serves to ONE Service, so one IP per Gateway means one HUG release per Gateway (the pattern of
+# HUG's own conformance deployer): --gateway-ns-name pins the Gateway, --hug-service-label the
+# Service.
+#   hug-blue-yellow  192.168.22.10  Gateway color-gateways/blue-yellow
+#   hug-green        192.168.22.11  Gateway color-gateways/green
+# The chart's Helm-hook Jobs are off (ArgoCD would run them as Pre/PostSync hooks before the CRDs
+# exist): Gateway API CRDs come from ../crds, HUG CRDs from the tag below, no HugConf.
+resources:
+- namespace.yaml
+- scc.yaml
+- gatewayclass.yaml
+# HUG CRDs, keep the tag equal to the chart's appVersion.
+- https://raw.githubusercontent.com/haproxytech/haproxy-unified-gateway/v1.1.3/api/definition/gate.v3.haproxy.org_backends.yaml
+- https://raw.githubusercontent.com/haproxytech/haproxy-unified-gateway/v1.1.3/api/definition/gate.v3.haproxy.org_defaults.yaml
+- https://raw.githubusercontent.com/haproxytech/haproxy-unified-gateway/v1.1.3/api/definition/gate.v3.haproxy.org_globals.yaml
+- https://raw.githubusercontent.com/haproxytech/haproxy-unified-gateway/v1.1.3/api/definition/gate.v3.haproxy.org_huggates.yaml
+- https://raw.githubusercontent.com/haproxytech/haproxy-unified-gateway/v1.1.3/api/definition/gate.v3.haproxy.org_hugconfs.yaml
+helmCharts:
+- name: haproxy-unified-gateway
+  repo: https://haproxytech.github.io/helm-charts
+  version: 1.4.2
+  releaseName: hug-blue-yellow
+  namespace: hug-blue-yellow
+  valuesFile: values.yaml
+  additionalValuesFiles:
+  - values-blue-yellow.yaml
+- name: haproxy-unified-gateway
+  repo: https://haproxytech.github.io/helm-charts
+  version: 1.4.2
+  releaseName: hug-green
+  namespace: hug-green
+  valuesFile: values.yaml
+  additionalValuesFiles:
+  - values-green.yaml

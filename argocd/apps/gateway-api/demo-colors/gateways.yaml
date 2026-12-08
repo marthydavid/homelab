@@ -1,0 +1,83 @@
+# One Gateway per IP. Colors sharing an IP share a Gateway and are told apart by hostname
+# (<color>.gw.metal1.okd.marthy.xyz). A listener admits routes only from namespaces labelled
+# gateway.marthy.xyz/gateway=<gateway name>.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: color-gateways
+---
+# HAProxy Unified Gateway, 192.168.22.10 (release hug-blue-yellow)
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: blue-yellow
+  namespace: color-gateways
+spec:
+  gatewayClassName: haproxy
+  listeners:
+  - name: http
+    port: 80
+    protocol: HTTP
+    allowedRoutes:
+      namespaces:
+        from: Selector
+        selector:
+          matchLabels:
+            gateway.marthy.xyz/gateway: blue-yellow
+---
+# HAProxy Unified Gateway, 192.168.22.11 (release hug-green)
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: green
+  namespace: color-gateways
+spec:
+  gatewayClassName: haproxy
+  listeners:
+  - name: http
+    port: 80
+    protocol: HTTP
+    allowedRoutes:
+      namespaces:
+        from: Selector
+        selector:
+          matchLabels:
+            gateway.marthy.xyz/gateway: green
+---
+# Traefik, 192.168.22.20 (Service traefik, entrypoint web :8000)
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: red-gray
+  namespace: color-gateways
+spec:
+  gatewayClassName: traefik
+  listeners:
+  - name: http
+    port: 8000
+    protocol: HTTP
+    allowedRoutes:
+      namespaces:
+        from: Selector
+        selector:
+          matchLabels:
+            gateway.marthy.xyz/gateway: red-gray
+---
+# Traefik, 192.168.22.21 (Service traefik-brown, entrypoint brown :8001)
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: brown
+  namespace: color-gateways
+spec:
+  gatewayClassName: traefik
+  listeners:
+  - name: http
+    port: 8001
+    protocol: HTTP
+    allowedRoutes:
+      namespaces:
+        from: Selector
+        selector:
+          matchLabels:
+            gateway.marthy.xyz/gateway: brown

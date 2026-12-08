@@ -1,0 +1,98 @@
+# brown -> Gateway brown (Traefik, 192.168.22.21).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: brown
+  labels:
+    gateway.marthy.xyz/gateway: brown
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-html
+  namespace: brown
+data:
+  index.html: |
+    <!doctype html>
+    <html><head><meta charset="utf-8"><title>brown</title></head>
+    <body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:brown;color:white;font-family:sans-serif">
+    <div style="text-align:center"><h1 style="font-size:5rem;margin:0">brown</h1>
+    <p>Gateway <b>color-gateways/brown</b> &middot; Traefik &middot; 192.168.22.21</p></div>
+    </body></html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx
+  namespace: brown
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine
+        ports:
+        - name: http
+          containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /
+            port: http
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: html
+          mountPath: /usr/share/nginx/html
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+      - name: html
+        configMap:
+          name: nginx-html
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx
+  namespace: brown
+spec:
+  selector:
+    app: nginx
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: brown
+  namespace: brown
+spec:
+  parentRefs:
+  - name: brown
+    namespace: color-gateways
+  hostnames:
+  - brown.gw.metal1.okd.marthy.xyz
+  rules:
+  - backendRefs:
+    - name: nginx
+      port: 80

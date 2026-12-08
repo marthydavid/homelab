@@ -1,0 +1,18 @@
+# Colored nginx demo for Gateway API on metal1. Each color has its own namespace, nginx and
+# HTTPRoute (host <color>.gw.metal1.okd.marthy.xyz). IP per Gateway (MetalLB pool "gateways"):
+#
+#   Gateway      class    IP              colors
+#   blue-yellow  haproxy  192.168.22.10   blue, yellow
+#   green        haproxy  192.168.22.11   green
+#   red-gray     traefik  192.168.22.20   red, gray
+#   brown        traefik  192.168.22.21   brown
+#
+# Test: curl -H 'Host: yellow.gw.metal1.okd.marthy.xyz' http://192.168.22.10/
+resources:
+- gateways.yaml
+- color-blue.yaml
+- color-yellow.yaml
+- color-green.yaml
+- color-red.yaml
+- color-gray.yaml
+- color-brown.yaml

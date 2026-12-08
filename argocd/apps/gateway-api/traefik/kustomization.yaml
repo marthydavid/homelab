@@ -1,0 +1,16 @@
+# Traefik Proxy as a Gateway API implementation (GatewayClass "traefik"). One Traefik instance,
+# one entrypoint per Gateway, one LoadBalancer Service (= one MetalLB IP) per entrypoint:
+#   web   :8000 -> Service traefik        192.168.22.20  Gateway color-gateways/red-gray
+#   brown :8001 -> Service traefik-brown  192.168.22.21  Gateway color-gateways/brown
+# A Gateway listener port must equal its entrypoint port.
+resources:
+- namespace.yaml
+helmCharts:
+- name: traefik
+  repo: https://traefik.github.io/charts
+  version: 43.1.0
+  releaseName: traefik
+  namespace: traefik
+  # Gateway API CRDs come from ../crds; the Traefik CRD/Ingress providers are off.
+  includeCRDs: false
+  valuesFile: values.yaml
