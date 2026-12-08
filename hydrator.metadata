@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "c31e1097f89794915d644bbdc813108b644c0e90",
-  "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-08T20:23:04Z",
-  "subject": "feat(ddns-route53): manage credentials secret with ExternalSecret",
-  "body": "Reads aws_ak, aws_sk and hosted_zone_id from Vault secret/ddns-route53\nand emits the v3 DDNSR53_HOSTEDZONES_0_ID key.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
+  "drySha": "09eaaefe138ec9a60583e4b3c00a2193e63fb044",
+  "author": "Claude <noreply@anthropic.com>",
+  "date": "2026-11-29T08:42:12Z",
+  "subject": "feat(arr): send grabs, imports and upgrades to ntfy instead of Slack",
+  "body": "Add an ntfy-activity connection (homelab-digest, low priority) next to the existing\nhealth/manual-interaction one, and parametrize the sync script per connection.\nThe Slack connections were removed by hand.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
 }
