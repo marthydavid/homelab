@@ -5,6 +5,6 @@ To hydrate the manifests in this repository, run the following commands:
 ```shell
 git clone https://github.com/marthydavid/homelab
 # cd into the cloned directory
-git checkout ae3d75e597b842a1047e79c8b48f536b5f33e356
+git checkout 626e5b08ecf8ca55fdd935a9b94827b24d6dc106
 kustomize build ./argocd/apps/okd/image-mirrors --enable-helm --load-restrictor LoadRestrictionsNone
 ```

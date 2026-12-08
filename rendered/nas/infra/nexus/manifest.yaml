@@ -31,6 +31,8 @@ data:
   004-repo.json: |
     {"cleanup":{"policyNames":["docker-stale-30d"]},"docker":{"forceBasicAuth":false,"httpPort":8087,"v1Enabled":false},"dockerProxy":{"indexType":"REGISTRY"},"format":"docker","httpClient":{"autoBlock":true,"blocked":false},"name":"access-redhat-com","negativeCache":{"enabled":true,"timeToLive":1440},"online":true,"proxy":{"contentMaxAge":1440,"metadataMaxAge":1440,"remoteUrl":"https://registry.access.redhat.com"},"storage":{"blobStoreName":"default","strictContentTypeValidation":true},"type":"proxy"}
   005-repo.json: |
+    {"cleanup":{"policyNames":["docker-stale-30d"]},"docker":{"forceBasicAuth":false,"httpPort":8089,"v1Enabled":false},"dockerProxy":{"indexType":"REGISTRY"},"format":"docker","httpClient":{"autoBlock":true,"blocked":false},"name":"registry-ci-openshift-org","negativeCache":{"enabled":true,"timeToLive":1440},"online":true,"proxy":{"contentMaxAge":1440,"metadataMaxAge":1440,"remoteUrl":"https://registry.ci.openshift.org"},"storage":{"blobStoreName":"default","strictContentTypeValidation":true},"type":"proxy"}
+  006-repo.json: |
     {"docker":{"forceBasicAuth":false,"httpPort":8084,"v1Enabled":false},"format":"docker","group":{"memberNames":["quay-io","ghcr-io","docker-io"]},"name":"group","online":true,"storage":{"blobStoreName":"default","strictContentTypeValidation":true},"type":"group"}
   anonymous-user.json: |
     {"userId":"anonymous","firstName":"Anonymous","lastName":"User","emailAddress":"anonymous@example.org","source":"default","status":"active","roles":["nx-anonymous","nx-metrics"],"externalRoles":[]}
@@ -751,6 +753,10 @@ spec:
       port: 8088
       protocol: TCP
       targetPort: redhat-io
+    - name: registry-ci
+      port: 8089
+      protocol: TCP
+      targetPort: registry-ci
   selector:
     app.kubernetes.io/component: repository
     app.kubernetes.io/instance: nexus3
@@ -865,6 +871,9 @@ spec:
               protocol: TCP
             - containerPort: 8088
               name: redhat-io
+              protocol: TCP
+            - containerPort: 8089
+              name: registry-ci
               protocol: TCP
           readinessProbe:
             failureThreshold: 6
@@ -1148,7 +1157,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: b2e8dae1801f099b664347b2fe836f32ae8f907031ac39f7083f6afb08b7ba87
+        checksum/config: e332c770c754c600569dd72a3bba11a53e0d75828df1a2593804e061e574713d
         checksum/scripts: f804cf7aaa63beed803cfa98a56e8f17429a58f8a75f7cf2d595154a8199cf22
       labels:
         app.kubernetes.io/component: config-job
@@ -1358,6 +1367,16 @@ spec:
                   name: redhat-io
             path: /
             pathType: Prefix
+    - host: registry-ci-openshift-org.nexus.marthy.xyz
+      http:
+        paths:
+          - backend:
+              service:
+                name: nexus3
+                port:
+                  name: registry-ci
+            path: /
+            pathType: Prefix
   tls:
     - hosts:
         - nexus.marthy.xyz
@@ -1368,4 +1387,5 @@ spec:
         - mirror-gcr-io.nexus.marthy.xyz
         - access-redhat-com.nexus.marthy.xyz
         - registry-redhat-io.nexus.marthy.xyz
+        - registry-ci-openshift-org.nexus.marthy.xyz
       secretName: nexus-tls

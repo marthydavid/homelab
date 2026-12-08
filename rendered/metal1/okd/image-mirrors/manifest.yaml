@@ -22,6 +22,9 @@ spec:
     - mirrors:
         - registry-redhat-io.nexus.marthy.xyz
       source: registry.redhat.io
+    - mirrors:
+        - registry-ci-openshift-org.nexus.marthy.xyz
+      source: registry.ci.openshift.org
 ---
 apiVersion: config.openshift.io/v1
 kind: ImageTagMirrorSet
@@ -47,3 +50,6 @@ spec:
     - mirrors:
         - registry-redhat-io.nexus.marthy.xyz
       source: registry.redhat.io
+    - mirrors:
+        - registry-ci-openshift-org.nexus.marthy.xyz
+      source: registry.ci.openshift.org

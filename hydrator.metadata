@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "f2132776196300b7c4d9e7c92cec42d7da677c56",
-  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-08T18:45:29Z",
-  "subject": "chore(deps): update ghcr.io/home-operations/tautulli docker tag to v2.19.2 (#2119)",
-  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
+  "drySha": "626e5b08ecf8ca55fdd935a9b94827b24d6dc106",
+  "author": "David Marthy <marthy.david@gmail.com>",
+  "date": "2026-12-08T18:45:20Z",
+  "subject": "feat(nexus): proxy registry.ci.openshift.org for metal1 OKD release images",
+  "body": "New Nexus docker proxy registry-ci-openshift-org (port 8089, host\nregistry-ci-openshift-org.nexus.marthy.xyz) and matching IDMS/ITMS\nentries on metal1. The OKD release image is pulled from\nregistry.ci.openshift.org, which redirects blobs to a Cloudflare R2\nbucket that the metal1 squid allowlist blocks; Nexus (on nas) follows\nthe redirect instead, like the other per-registry mirrors.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
 }
