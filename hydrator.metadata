@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "626e5b08ecf8ca55fdd935a9b94827b24d6dc106",
+  "drySha": "8b92e65da287b4e7467e3c2f4930eb6918ef99e4",
   "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-08T18:45:20Z",
-  "subject": "feat(nexus): proxy registry.ci.openshift.org for metal1 OKD release images",
-  "body": "New Nexus docker proxy registry-ci-openshift-org (port 8089, host\nregistry-ci-openshift-org.nexus.marthy.xyz) and matching IDMS/ITMS\nentries on metal1. The OKD release image is pulled from\nregistry.ci.openshift.org, which redirects blobs to a Cloudflare R2\nbucket that the metal1 squid allowlist blocks; Nexus (on nas) follows\nthe redirect instead, like the other per-registry mirrors.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
+  "date": "2026-12-08T18:46:28Z",
+  "subject": "revert: fix(squid): allow registry.ci.openshift.org's R2 blob host for metal1",
+  "body": "This reverts commit 1933e07c3fc769c1b1ed07b93fe4a379397862e6 (#2117). The OKD release images go through the\nNexus proxy for registry.ci.openshift.org instead (#2118), so the R2\nbucket does not need to be on the metal1 squid allowlist.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
 }
