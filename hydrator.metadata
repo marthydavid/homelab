@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "d6ce4ba7525f4ac7987ff991043eb9ec35bdfc8b",
-  "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-08T18:23:28Z",
-  "subject": "feat(metal1): MetalLB BGP pool 192.168.22.0/24 for Gateway API gateways",
-  "body": "IPAddressPool \"gateways\" (autoAssign off, IPs pinned per Service),\nBGPPeer to the CRS354 (65531 -> 64501, same neighbor as the frr-k8s\nudn-bgp demo config) and a /32 BGPAdvertisement.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
+  "drySha": "f2132776196300b7c4d9e7c92cec42d7da677c56",
+  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+  "date": "2026-12-08T18:45:29Z",
+  "subject": "chore(deps): update ghcr.io/home-operations/tautulli docker tag to v2.19.2 (#2119)",
+  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }

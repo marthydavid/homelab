@@ -64,7 +64,7 @@ spec:
     spec:
       automountServiceAccountToken: false
       containers:
-        - image: ghcr.io/home-operations/tautulli:2.19.1
+        - image: ghcr.io/home-operations/tautulli:2.19.2
           livenessProbe:
             failureThreshold: 3
             initialDelaySeconds: 0
