@@ -1,8 +1,7 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "09eaaefe138ec9a60583e4b3c00a2193e63fb044",
-  "author": "Claude <noreply@anthropic.com>",
-  "date": "2026-11-29T08:42:12Z",
-  "subject": "feat(arr): send grabs, imports and upgrades to ntfy instead of Slack",
-  "body": "Add an ntfy-activity connection (homelab-digest, low priority) next to the existing\nhealth/manual-interaction one, and parametrize the sync script per connection.\nThe Slack connections were removed by hand.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
+  "drySha": "f0ad39d9f630a45a47893dbc7ac22b8d0e2792e3",
+  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+  "date": "2026-12-05T19:41:35Z",
+  "subject": "chore(deps): update docker.io/library/alpine docker tag to v3.25"
 }
