@@ -1,6 +1,6 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "71cd431858c3d1a1fb544236b208c5fab17c96ee",
+  "drySha": "22199c7adf54692efdfe2d9cf32d6abcec8fb519",
   "commands": [
     "kustomize build ./argocd/apps/gateway-api/traefik --enable-helm --load-restrictor LoadRestrictionsNone"
   ]

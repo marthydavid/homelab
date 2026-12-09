@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "70618698dec4449482573b3b4c180b279c44f7d7",
+  "drySha": "22199c7adf54692efdfe2d9cf32d6abcec8fb519",
   "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-09T08:03:51Z",
-  "subject": "docs(gateway-api): note where the ingress operator switch lives",
-  "body": "Follow-up commit on main so the source hydrator renders the new\nokd-ingress-operator-metal1 app.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
+  "date": "2026-12-09T14:20:33Z",
+  "subject": "feat(metal1): publish gw.metal1.okd.marthy.xyz with ExternalDNS",
+  "body": "ExternalDNS instance 'gateways' from the OLM operator writes A records for the\ngateway LoadBalancer Services (label external-dns.marthy.xyz/publish=true,\nhostname annotation) into Route53, limited to gw.metal1.okd.marthy.xyz.\nRoute53 keys come from Vault via ExternalSecret.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
 }

@@ -3,6 +3,59 @@ kind: Namespace
 metadata:
   name: external-dns-operator
 ---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  name: route53-credentials
+  namespace: external-dns-operator
+spec:
+  data:
+    - remoteRef:
+        key: secret/cert-manager-pecs
+        property: aws_ak
+      secretKey: aws_access_key_id
+    - remoteRef:
+        key: secret/cert-manager-pecs
+        property: aws_sk
+      secretKey: aws_secret_access_key
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: vault-backend
+  target:
+    name: route53-credentials
+---
+apiVersion: externaldns.olm.openshift.io/v1beta1
+kind: ExternalDNS
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+    argocd.argoproj.io/sync-wave: "3"
+  name: gateways
+spec:
+  domains:
+    - filterType: Include
+      matchType: Exact
+      name: gw.metal1.okd.marthy.xyz
+  provider:
+    aws:
+      credentials:
+        name: route53-credentials
+    type: AWS
+  source:
+    hostnameAnnotation: Allow
+    labelFilter:
+      matchLabels:
+        external-dns.marthy.xyz/publish: "true"
+    service:
+      serviceType:
+        - LoadBalancer
+    type: Service
+  zones:
+    - ZZMVV0CZ1LNBX
+---
 apiVersion: operators.coreos.com/v1
 kind: OperatorGroup
 metadata:
