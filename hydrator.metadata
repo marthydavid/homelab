@@ -1,7 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "f0ad39d9f630a45a47893dbc7ac22b8d0e2792e3",
-  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-05T19:41:35Z",
-  "subject": "chore(deps): update docker.io/library/alpine docker tag to v3.25"
+  "drySha": "71cd431858c3d1a1fb544236b208c5fab17c96ee",
+  "author": "David Marthy <marthy.david@gmail.com>",
+  "date": "2026-12-09T04:38:12Z",
+  "subject": "docs(gateway-api): record the metal1 OKD 5.1 upgrade path",
+  "body": "Also the follow-up commit the Source Hydrator needs to render the new\ngateway-api-* apps (they exist on the hub since d5186f9).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
 }

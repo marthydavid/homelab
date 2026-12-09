@@ -1,0 +1,7 @@
+{
+  "repoURL": "https://github.com/marthydavid/homelab",
+  "drySha": "71cd431858c3d1a1fb544236b208c5fab17c96ee",
+  "commands": [
+    "kustomize build ./argocd/apps/gateway-api/demo-colors --enable-helm --load-restrictor LoadRestrictionsNone"
+  ]
+}
