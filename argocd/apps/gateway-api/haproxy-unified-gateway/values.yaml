@@ -10,7 +10,7 @@ controller:
       memory: 512Mi
     limits:
       memory: 1Gi
-  # Listeners use port 80; let the non-root HAProxy bind it without file capabilities.
+  # Listeners use ports 80/443; let the non-root HAProxy bind it without file capabilities.
   podSecurityContext:
     sysctls:
     - name: net.ipv4.ip_unprivileged_port_start

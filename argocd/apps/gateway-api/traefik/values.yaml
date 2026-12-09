@@ -35,8 +35,19 @@ ports:
     expose:
       default: false
       brown: true
+  # TLS certificates come from the Gateway https listeners (certificateRefs).
   websecure:
-    enabled: false
+    port: 8443
+    exposedPort: 443
+    expose:
+      default: true
+  brownsecure:
+    port: 8444
+    exposedPort: 443
+    protocol: TCP
+    expose:
+      default: false
+      brown: true
 
 # external-dns hostnames must match the HTTPRoutes in demo-colors (see argocd/apps/okd/external-dns-operator).
 service:

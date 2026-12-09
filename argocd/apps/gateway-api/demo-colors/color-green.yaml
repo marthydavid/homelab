@@ -90,9 +90,31 @@ spec:
   parentRefs:
   - name: green
     namespace: color-gateways
+    sectionName: https
   hostnames:
   - green.gw.metal1.okd.marthy.xyz
   rules:
   - backendRefs:
     - name: nginx
       port: 80
+---
+# Plain HTTP only redirects to https.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: green-https-redirect
+  namespace: green
+spec:
+  parentRefs:
+  - name: green
+    namespace: color-gateways
+    sectionName: http
+  hostnames:
+  - green.gw.metal1.okd.marthy.xyz
+  rules:
+  - filters:
+    - type: RequestRedirect
+      requestRedirect:
+        scheme: https
+        port: 443
+        statusCode: 301
