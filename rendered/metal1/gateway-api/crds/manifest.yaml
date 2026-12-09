@@ -3,8 +3,8 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     api-approved.kubernetes.io: https://github.com/kubernetes-sigs/gateway-api/pull/5371
+    argocd.argoproj.io/compare-options: ServerSideDiff=false
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
-    argocd.argoproj.io/sync-wave: "1"
     gateway.networking.k8s.io/bundle-version: v1.7.0
     gateway.networking.k8s.io/channel: experimental
   labels:
@@ -1391,8 +1391,8 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     api-approved.kubernetes.io: https://github.com/kubernetes-sigs/gateway-api/pull/5371
+    argocd.argoproj.io/compare-options: ServerSideDiff=false
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
-    argocd.argoproj.io/sync-wave: "1"
     gateway.networking.k8s.io/bundle-version: v1.7.0
     gateway.networking.k8s.io/channel: experimental
   name: gatewayclasses.gateway.networking.k8s.io
@@ -1904,8 +1904,8 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     api-approved.kubernetes.io: https://github.com/kubernetes-sigs/gateway-api/pull/5371
+    argocd.argoproj.io/compare-options: ServerSideDiff=false
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
-    argocd.argoproj.io/sync-wave: "1"
     gateway.networking.k8s.io/bundle-version: v1.7.0
     gateway.networking.k8s.io/channel: experimental
   name: gateways.gateway.networking.k8s.io
@@ -5986,8 +5986,8 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     api-approved.kubernetes.io: https://github.com/kubernetes-sigs/gateway-api/pull/5371
+    argocd.argoproj.io/compare-options: ServerSideDiff=false
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
-    argocd.argoproj.io/sync-wave: "1"
     gateway.networking.k8s.io/bundle-version: v1.7.0
     gateway.networking.k8s.io/channel: experimental
   name: grpcroutes.gateway.networking.k8s.io
@@ -8227,8 +8227,8 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     api-approved.kubernetes.io: https://github.com/kubernetes-sigs/gateway-api/pull/5371
+    argocd.argoproj.io/compare-options: ServerSideDiff=false
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
-    argocd.argoproj.io/sync-wave: "1"
     gateway.networking.k8s.io/bundle-version: v1.7.0
     gateway.networking.k8s.io/channel: experimental
   name: httproutes.gateway.networking.k8s.io
@@ -16489,8 +16489,8 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     api-approved.kubernetes.io: https://github.com/kubernetes-sigs/gateway-api/pull/5371
+    argocd.argoproj.io/compare-options: ServerSideDiff=false
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
-    argocd.argoproj.io/sync-wave: "1"
     gateway.networking.k8s.io/bundle-version: v1.7.0
     gateway.networking.k8s.io/channel: experimental
   name: listenersets.gateway.networking.k8s.io
@@ -17599,8 +17599,8 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     api-approved.kubernetes.io: https://github.com/kubernetes-sigs/gateway-api/pull/5371
+    argocd.argoproj.io/compare-options: ServerSideDiff=false
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
-    argocd.argoproj.io/sync-wave: "1"
     gateway.networking.k8s.io/bundle-version: v1.7.0
     gateway.networking.k8s.io/channel: experimental
   name: referencegrants.gateway.networking.k8s.io
@@ -17951,8 +17951,8 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     api-approved.kubernetes.io: https://github.com/kubernetes-sigs/gateway-api/pull/5371
+    argocd.argoproj.io/compare-options: ServerSideDiff=false
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
-    argocd.argoproj.io/sync-wave: "1"
     gateway.networking.k8s.io/bundle-version: v1.7.0
     gateway.networking.k8s.io/channel: experimental
   name: tcproutes.gateway.networking.k8s.io
@@ -19376,8 +19376,8 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     api-approved.kubernetes.io: https://github.com/kubernetes-sigs/gateway-api/pull/5371
+    argocd.argoproj.io/compare-options: ServerSideDiff=false
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
-    argocd.argoproj.io/sync-wave: "1"
     gateway.networking.k8s.io/bundle-version: v1.7.0
     gateway.networking.k8s.io/channel: experimental
   name: tlsroutes.gateway.networking.k8s.io
@@ -21725,8 +21725,8 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     api-approved.kubernetes.io: https://github.com/kubernetes-sigs/gateway-api/pull/5371
+    argocd.argoproj.io/compare-options: ServerSideDiff=false
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
-    argocd.argoproj.io/sync-wave: "1"
     gateway.networking.k8s.io/bundle-version: v1.7.0
     gateway.networking.k8s.io/channel: experimental
   name: udproutes.gateway.networking.k8s.io
@@ -23150,8 +23150,8 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     api-approved.kubernetes.io: https://github.com/kubernetes-sigs/gateway-api/pull/5371
+    argocd.argoproj.io/compare-options: ServerSideDiff=false
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
-    argocd.argoproj.io/sync-wave: "1"
     gateway.networking.k8s.io/bundle-version: v1.7.0
     gateway.networking.k8s.io/channel: experimental
   name: xbackends.gateway.networking.x-k8s.io
@@ -23985,8 +23985,8 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     api-approved.kubernetes.io: https://github.com/kubernetes-sigs/gateway-api/pull/5371
+    argocd.argoproj.io/compare-options: ServerSideDiff=false
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
-    argocd.argoproj.io/sync-wave: "1"
     gateway.networking.k8s.io/bundle-version: v1.7.0
     gateway.networking.k8s.io/channel: experimental
   labels:
@@ -24615,8 +24615,8 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     api-approved.kubernetes.io: https://github.com/kubernetes-sigs/gateway-api/pull/5371
+    argocd.argoproj.io/compare-options: ServerSideDiff=false
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
-    argocd.argoproj.io/sync-wave: "1"
     gateway.networking.k8s.io/bundle-version: v1.7.0
     gateway.networking.k8s.io/channel: experimental
   name: xmeshes.gateway.networking.x-k8s.io
@@ -24857,8 +24857,8 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     api-approved.kubernetes.io: https://github.com/kubernetes-sigs/gateway-api/pull/5371
+    argocd.argoproj.io/compare-options: ServerSideDiff=false
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
-    argocd.argoproj.io/sync-wave: "1"
     gateway.networking.k8s.io/bundle-version: v1.7.0
     gateway.networking.k8s.io/channel: experimental
   labels:
@@ -25723,14 +25723,3 @@ spec:
   policyName: safe-upgrades.gateway.networking.k8s.io
   validationActions:
     - Deny
----
-apiVersion: operator.openshift.io/v1
-kind: Ingress
-metadata:
-  annotations:
-    argocd.argoproj.io/sync-options: Prune=false,Delete=false
-    argocd.argoproj.io/sync-wave: "0"
-  name: cluster
-spec:
-  gatewayAPI:
-    managementMode: Unmanaged
