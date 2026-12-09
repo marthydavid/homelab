@@ -7,7 +7,10 @@ Two Gateway API implementations on metal1, both on Gateway API **v1.7.0 (experim
 | `traefik` | Traefik Proxy | v3.8.1 (chart 43.1.0) | `gateway-api-traefik-metal1` |
 | `haproxy` | HAProxy Unified Gateway | 1.1.3 (chart 1.4.2) | `gateway-api-haproxy-unified-gateway-metal1` |
 
-CRDs and the ingress operator switch: `gateway-api-crds-metal1`. Demo: `gateway-api-demo-colors-metal1`.
+CRDs: `gateway-api-crds-metal1`. The ingress operator switch (`managementMode: Unmanaged`) is its own app,
+`okd-ingress-operator-metal1` (`argocd/apps/okd/ingress-operator`): ArgoCD dry-runs all of an app's resources before
+any sync wave, and the operator's admission policy rejects the CRD dry-runs until the switch is applied. Demo:
+`gateway-api-demo-colors-metal1`.
 
 ## Cluster state
 

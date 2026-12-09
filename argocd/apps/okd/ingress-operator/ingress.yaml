@@ -3,6 +3,10 @@
 # Traefik v3.8). Unmanaged also removes the operator's CRD admission policy and stops the
 # OpenShift (Istio) Gateway implementation; unmanaged CRDs only raise the
 # GatewayAPIUnmanagedCRDsFound alert, they do not degrade the ingress ClusterOperator.
+# Its own app (okd-ingress-operator-metal1), not part of gateway-api-crds: ArgoCD dry-runs every resource of an
+# app before any sync wave, and the operator's admission policy rejects the CRD dry-runs until this switch is in,
+# so in the same app it could never be applied. The field's current manager is cluster-version-operator (the
+# object is create-only); ArgoCD's server-side apply forces the conflict.
 # Rollback: set managementMode Managed; the operator re-takes the CRDs (blocked while
 # experimental-only CRDs exist).
 apiVersion: operator.openshift.io/v1
@@ -10,7 +14,6 @@ kind: Ingress
 metadata:
   name: cluster
   annotations:
-    argocd.argoproj.io/sync-wave: "0"
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
 spec:
   gatewayAPI:
