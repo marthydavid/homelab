@@ -2,8 +2,10 @@ controller:
   service:
     annotations:
       metallb.io/loadBalancerIPs: 192.168.22.10
+      external-dns.alpha.kubernetes.io/hostname: blue.gw.metal1.okd.marthy.xyz,yellow.gw.metal1.okd.marthy.xyz
     labels:
       hug.marthy.xyz/gateway: blue-yellow
+      external-dns.marthy.xyz/publish: "true"
   extraArgs:
   - --gateway-ns-name=color-gateways/blue-yellow
   - --hug-service-label=hug.marthy.xyz/gateway:blue-yellow

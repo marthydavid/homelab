@@ -1,0 +1,38 @@
+# Publishes the Gateway API demo hostnames (*.gw.metal1.okd.marthy.xyz) to the Route53 zone marthy.xyz.
+#
+# The operator has no Gateway API source (only Service, OpenShiftRoute, CRD), so records come from the
+# gateway LoadBalancer Services: each carries the label external-dns.marthy.xyz/publish=true and an
+# external-dns.alpha.kubernetes.io/hostname annotation listing the HTTPRoute hostnames it serves
+# (argocd/apps/gateway-api/{traefik,haproxy-unified-gateway}). Keep those annotations in step with the
+# HTTPRoutes in argocd/apps/gateway-api/demo-colors.
+#
+# Only names under gw.metal1.okd.marthy.xyz are written. The nas external-dns manages the same zone with
+# policy sync; TXT ownership records keep the two from deleting each other's records.
+apiVersion: externaldns.olm.openshift.io/v1beta1
+kind: ExternalDNS
+metadata:
+  name: gateways
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  provider:
+    type: AWS
+    aws:
+      credentials:
+        name: route53-credentials
+  zones:
+  - ZZMVV0CZ1LNBX
+  domains:
+  - filterType: Include
+    matchType: Exact
+    name: gw.metal1.okd.marthy.xyz
+  source:
+    type: Service
+    service:
+      serviceType:
+      - LoadBalancer
+    labelFilter:
+      matchLabels:
+        external-dns.marthy.xyz/publish: "true"
+    hostnameAnnotation: Allow

@@ -66,3 +66,7 @@ Gateway API CRDs, Traefik and HUG move together: HUG releases pin exactly one Ga
 `argocd/apps/gateway-api/haproxy-unified-gateway/kustomization.yaml` are not tracked by Renovate.
 
 The `Unmanaged` switch lives in `argocd/apps/okd/ingress-operator` (app `okd-ingress-operator-metal1`), separate from the CRDs app, so it can sync before ArgoCD dry-runs the v1.7.0 CRDs against the ingress operator's admission policy.
+
+## DNS
+
+ExternalDNS `gateways` (OLM operator, `argocd/apps/okd/external-dns-operator`) publishes the colour hostnames to Route53 (zone marthy.xyz), restricted to `gw.metal1.okd.marthy.xyz`. The operator cannot read HTTPRoutes, so it reads the gateway LoadBalancer Services labelled `external-dns.marthy.xyz/publish=true`; their `external-dns.alpha.kubernetes.io/hostname` annotation lists the hostnames by hand. When an HTTPRoute hostname changes, update that annotation in the Traefik or HUG values too.
