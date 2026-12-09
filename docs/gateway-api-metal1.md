@@ -9,6 +9,15 @@ Two Gateway API implementations on metal1, both on Gateway API **v1.7.0 (experim
 
 CRDs and the ingress operator switch: `gateway-api-crds-metal1`. Demo: `gateway-api-demo-colors-metal1`.
 
+## Cluster state
+
+metal1 was upgraded for this on 2026-12-08: 4.22.0-okd-scos.10 -> 5.0.0-okd-scos.9 (graph edge, channel
+`stable-scos-5`) -> **5.1.0-okd-scos.ec.7** (engineering candidate, explicit `--to-image`, no graph edge; it may
+have no update path to 5.1 GA). The unused local-storage-operator was removed first (#2113): its v4.21 CSV capped
+the cluster at 4.22. Release images come from registry.ci.openshift.org through the Nexus proxy
+`registry-ci-openshift-org` (#2118). etcd backups from before each step are on sm1 in `/home/core/backup-pre-okd5-*`
+and `/home/core/backup-pre-okd51-*`.
+
 ## Why OKD 5.1 and `managementMode: Unmanaged`
 
 On OKD the cluster ingress operator owns the Gateway API CRDs (4.22: v1.4.1 standard, 5.0: v1.5.1, 5.1: v1.6.3) and a
