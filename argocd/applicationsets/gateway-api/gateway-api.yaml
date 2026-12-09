@@ -1,5 +1,5 @@
 # Gateway API on metal1 (OKD 5.1+): one app per directory under argocd/apps/gateway-api.
-#   crds                     Ingress operator managementMode Unmanaged + Gateway API v1.7.0 experimental CRDs
+#   crds                     Gateway API v1.7.0 experimental CRDs (after okd-ingress-operator sets managementMode Unmanaged)
 #   traefik                  Traefik Proxy (GatewayClass traefik)
 #   haproxy-unified-gateway  HAProxy Unified Gateway (GatewayClass haproxy), one controller per Gateway
 #   demo-colors              colored nginx namespaces, Gateways and HTTPRoutes
