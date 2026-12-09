@@ -7,7 +7,8 @@
 #   red-gray     traefik  192.168.22.20   red, gray
 #   brown        traefik  192.168.22.21   brown
 #
-# Test: curl -H 'Host: yellow.gw.metal1.okd.marthy.xyz' http://192.168.22.10/
+# TLS: wildcard Let's Encrypt certificate gw-wildcard (color-gateways); http answers 301 -> https.
+# Test: curl --resolve yellow.gw.metal1.okd.marthy.xyz:443:192.168.22.10 https://yellow.gw.metal1.okd.marthy.xyz/
 resources:
 - gateways.yaml
 - color-blue.yaml
