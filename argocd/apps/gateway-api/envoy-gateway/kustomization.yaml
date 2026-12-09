@@ -1,0 +1,31 @@
+# Envoy Gateway as a Gateway API implementation (GatewayClass "envoy"). The controller runs in
+# envoy-gateway-system and creates one Envoy Deployment + LoadBalancer Service per Gateway there.
+# Per-Gateway Service settings (MetalLB IP, ExternalDNS hostnames) come from the EnvoyProxy objects next
+# to the Gateways in ../demo-colors:
+#   Gateway color-gateways/purple-orange  192.168.22.30
+#   Gateway color-gateways/pink           192.168.22.31
+resources:
+- namespace.yaml
+- scc.yaml
+- gatewayclass.yaml
+helmCharts:
+- name: gateway-helm
+  repo: oci://docker.io/envoyproxy
+  version: v1.10.0
+  releaseName: envoy-gateway
+  namespace: envoy-gateway-system
+  # Needed for the gateway.envoyproxy.io CRDs (EnvoyProxy, policies); the bundled Gateway API CRDs
+  # are removed below.
+  includeCRDs: true
+  valuesFile: values.yaml
+patches:
+- target:
+    group: apiextensions.k8s.io
+    kind: CustomResourceDefinition
+    name: .*\.gateway\.networking\.(k8s|x-k8s)\.io
+  patch: |-
+    $patch: delete
+    apiVersion: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    metadata:
+      name: any

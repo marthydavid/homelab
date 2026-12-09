@@ -165,3 +165,117 @@ spec:
         selector:
           matchLabels:
             gateway.marthy.xyz/gateway: brown
+---
+# Envoy Gateway, 192.168.22.30. Envoy Gateway generates the Envoy Deployment and LoadBalancer Service in
+# envoy-gateway-system; the EnvoyProxy below sets that Service's MetalLB IP and ExternalDNS hostnames.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: purple-orange
+  namespace: color-gateways
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyService:
+        type: LoadBalancer
+        annotations:
+          metallb.io/loadBalancerIPs: 192.168.22.30
+          external-dns.alpha.kubernetes.io/hostname: purple.gw.metal1.okd.marthy.xyz,orange.gw.metal1.okd.marthy.xyz
+        labels:
+          external-dns.marthy.xyz/publish: "true"
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: purple-orange
+  namespace: color-gateways
+spec:
+  gatewayClassName: envoy
+  infrastructure:
+    parametersRef:
+      group: gateway.envoyproxy.io
+      kind: EnvoyProxy
+      name: purple-orange
+  listeners:
+  - name: http
+    port: 80
+    protocol: HTTP
+    allowedRoutes:
+      namespaces:
+        from: Selector
+        selector:
+          matchLabels:
+            gateway.marthy.xyz/gateway: purple-orange
+  - name: https
+    port: 443
+    protocol: HTTPS
+    hostname: '*.gw.metal1.okd.marthy.xyz'
+    tls:
+      mode: Terminate
+      certificateRefs:
+      - kind: Secret
+        name: gw-wildcard-tls
+    allowedRoutes:
+      namespaces:
+        from: Selector
+        selector:
+          matchLabels:
+            gateway.marthy.xyz/gateway: purple-orange
+---
+# Envoy Gateway, 192.168.22.31. Envoy Gateway generates the Envoy Deployment and LoadBalancer Service in
+# envoy-gateway-system; the EnvoyProxy below sets that Service's MetalLB IP and ExternalDNS hostnames.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: pink
+  namespace: color-gateways
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyService:
+        type: LoadBalancer
+        annotations:
+          metallb.io/loadBalancerIPs: 192.168.22.31
+          external-dns.alpha.kubernetes.io/hostname: pink.gw.metal1.okd.marthy.xyz
+        labels:
+          external-dns.marthy.xyz/publish: "true"
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: pink
+  namespace: color-gateways
+spec:
+  gatewayClassName: envoy
+  infrastructure:
+    parametersRef:
+      group: gateway.envoyproxy.io
+      kind: EnvoyProxy
+      name: pink
+  listeners:
+  - name: http
+    port: 80
+    protocol: HTTP
+    allowedRoutes:
+      namespaces:
+        from: Selector
+        selector:
+          matchLabels:
+            gateway.marthy.xyz/gateway: pink
+  - name: https
+    port: 443
+    protocol: HTTPS
+    hostname: '*.gw.metal1.okd.marthy.xyz'
+    tls:
+      mode: Terminate
+      certificateRefs:
+      - kind: Secret
+        name: gw-wildcard-tls
+    allowedRoutes:
+      namespaces:
+        from: Selector
+        selector:
+          matchLabels:
+            gateway.marthy.xyz/gateway: pink

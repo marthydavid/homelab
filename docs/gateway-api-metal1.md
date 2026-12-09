@@ -70,3 +70,14 @@ The `Unmanaged` switch lives in `argocd/apps/okd/ingress-operator` (app `okd-ing
 ## DNS
 
 ExternalDNS `gateways` (OLM operator, `argocd/apps/okd/external-dns-operator`) publishes the colour hostnames to Route53 (zone marthy.xyz), restricted to `gw.metal1.okd.marthy.xyz`. The operator cannot read HTTPRoutes, so it reads the gateway LoadBalancer Services labelled `external-dns.marthy.xyz/publish=true`; their `external-dns.alpha.kubernetes.io/hostname` annotation lists the hostnames by hand. When an HTTPRoute hostname changes, update that annotation in the Traefik or HUG values too.
+
+## Envoy Gateway
+
+Third implementation, `argocd/apps/gateway-api/envoy-gateway` (chart `oci://docker.io/envoyproxy/gateway-helm` v1.10.0, GatewayClass `envoy`). The chart bundles Gateway API v1.6.1 CRDs and the upstream safe-upgrades ValidatingAdmissionPolicy; both are removed (kustomize `$patch: delete`, `crds.gatewayAPI.safeUpgradePolicy.enabled: false`) so the v1.7.0 experimental CRDs from `crds/` stay in charge. Only the `gateway.envoyproxy.io` CRDs are installed. Envoy Gateway is built against Gateway API 1.6, so the 1.7 fields it does not know about are ignored.
+
+Envoy Gateway creates one Envoy Deployment and LoadBalancer Service per Gateway in `envoy-gateway-system`. Their UID 65532 needs the `nonroot-v2` SCC (RoleBinding for all service accounts in the namespace). Per-Gateway Service settings (MetalLB IP, ExternalDNS label and hostnames) are set in the `EnvoyProxy` objects next to the Gateways (`infrastructure.parametersRef`).
+
+| Gateway | IP | Colours |
+|---|---|---|
+| purple-orange | 192.168.22.30 | purple, orange |
+| pink | 192.168.22.31 | pink |
