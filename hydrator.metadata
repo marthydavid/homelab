@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "ea05030e0b822f9eead54eba0c1369419e57e67f",
+  "drySha": "70618698dec4449482573b3b4c180b279c44f7d7",
   "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-09T05:39:08Z",
-  "subject": "fix(gateway-api): apply the ingress operator switch from its own app",
-  "body": "gateway-api-crds-metal1 never synced: ArgoCD dry-runs every resource of\nan app (server-side diff and sync) before any sync wave runs, and the\ningress operator's admission policy rejects the Gateway API CRD dry-runs\nwhile managementMode is still Managed, so the wave-0 switch to Unmanaged\nin the same app could never be applied.\n\nMove Ingress/cluster to argocd/apps/okd/ingress-operator (app\nokd-ingress-operator-metal1). The CRDs app retries until the policy is\ngone, and its CRDs skip the server-side diff so it reports OutOfSync\ninstead of a ComparisonError meanwhile.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
+  "date": "2026-12-09T08:03:51Z",
+  "subject": "docs(gateway-api): note where the ingress operator switch lives",
+  "body": "Follow-up commit on main so the source hydrator renders the new\nokd-ingress-operator-metal1 app.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
 }

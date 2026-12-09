@@ -1,0 +1,7 @@
+{
+  "repoURL": "https://github.com/marthydavid/homelab",
+  "drySha": "70618698dec4449482573b3b4c180b279c44f7d7",
+  "commands": [
+    "kustomize build ./argocd/apps/okd/ingress-operator --enable-helm --load-restrictor LoadRestrictionsNone"
+  ]
+}

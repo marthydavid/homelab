@@ -1,0 +1,9 @@
+apiVersion: operator.openshift.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+  name: cluster
+spec:
+  gatewayAPI:
+    managementMode: Unmanaged
