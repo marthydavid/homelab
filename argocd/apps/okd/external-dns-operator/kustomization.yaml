@@ -2,3 +2,5 @@ resources:
 - namespace.yaml
 - operatorgroup.yaml
 - subscription.yaml
+- route53-credentials.yaml
+- externaldns-gateways.yaml

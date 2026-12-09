@@ -38,15 +38,22 @@ ports:
   websecure:
     enabled: false
 
+# external-dns hostnames must match the HTTPRoutes in demo-colors (see argocd/apps/okd/external-dns-operator).
 service:
   annotations:
     metallb.io/loadBalancerIPs: 192.168.22.20
+    external-dns.alpha.kubernetes.io/hostname: red.gw.metal1.okd.marthy.xyz,gray.gw.metal1.okd.marthy.xyz
+  labels:
+    external-dns.marthy.xyz/publish: "true"
   additionalServices:
     brown:
       spec:
         type: LoadBalancer
       annotations:
         metallb.io/loadBalancerIPs: 192.168.22.21
+        external-dns.alpha.kubernetes.io/hostname: brown.gw.metal1.okd.marthy.xyz
+      labels:
+        external-dns.marthy.xyz/publish: "true"
 
 # OKD restricted-v2 assigns the UID from the namespace range; a fixed runAsUser is rejected.
 podSecurityContext:
