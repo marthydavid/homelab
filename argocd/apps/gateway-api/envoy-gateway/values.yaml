@@ -1,0 +1,14 @@
+# Gateway API CRDs come from ../crds (v1.7.0 experimental); the chart's own copy (v1.6.1) and its
+# safe-upgrades ValidatingAdmissionPolicy are dropped (see kustomization.yaml).
+crds:
+  gatewayAPI:
+    safeUpgradePolicy:
+      enabled: false
+deployment:
+  envoyGateway:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
