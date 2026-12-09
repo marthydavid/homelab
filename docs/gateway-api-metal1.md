@@ -64,3 +64,5 @@ curl -H 'Host: yellow.gw.metal1.okd.marthy.xyz' http://192.168.22.10/
 Gateway API CRDs, Traefik and HUG move together: HUG releases pin exactly one Gateway API version. The CRD URL in
 `argocd/apps/gateway-api/crds/kustomization.yaml` and the HUG CRD tag in
 `argocd/apps/gateway-api/haproxy-unified-gateway/kustomization.yaml` are not tracked by Renovate.
+
+The `Unmanaged` switch lives in `argocd/apps/okd/ingress-operator` (app `okd-ingress-operator-metal1`), separate from the CRDs app, so it can sync before ArgoCD dry-runs the v1.7.0 CRDs against the ingress operator's admission policy.
