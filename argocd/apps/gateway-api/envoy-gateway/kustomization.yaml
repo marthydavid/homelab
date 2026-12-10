@@ -11,7 +11,7 @@ resources:
 helmCharts:
 - name: gateway-helm
   repo: oci://docker.io/envoyproxy
-  version: v1.10.0
+  version: 1.10.1
   releaseName: envoy-gateway
   namespace: envoy-gateway-system
   # Needed for the gateway.envoyproxy.io CRDs (EnvoyProxy, policies); the bundled Gateway API CRDs
