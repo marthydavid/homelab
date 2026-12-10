@@ -10,6 +10,10 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: color-gateways
+  labels:
+    # trust-manager copies the client CA here as ConfigMap gateway-client-ca
+    # (argocd/apps/okd/cert-manager-operator/gateway-client-ca.yaml).
+    gateway.marthy.xyz/client-ca: "true"
 ---
 # Let's Encrypt (DNS-01 via Route53) wildcard for all colours, shared by the four Gateways.
 apiVersion: cert-manager.io/v1
@@ -27,7 +31,7 @@ spec:
     name: letsencrypt-prod
   privateKey:
     algorithm: ECDSA
-    size: 256
+    size: 384
     rotationPolicy: Always
 ---
 # HAProxy Unified Gateway, 192.168.22.10 (release hug-blue-yellow)
@@ -38,6 +42,15 @@ metadata:
   namespace: color-gateways
 spec:
   gatewayClassName: haproxy
+  tls:
+    frontend:
+      default:
+        validation:
+          mode: AllowValidOnly
+          caCertificateRefs:
+          - group: ""
+            kind: ConfigMap
+            name: gateway-client-ca
   listeners:
   - name: http
     port: 80
@@ -72,6 +85,15 @@ metadata:
   namespace: color-gateways
 spec:
   gatewayClassName: haproxy
+  tls:
+    frontend:
+      default:
+        validation:
+          mode: AllowValidOnly
+          caCertificateRefs:
+          - group: ""
+            kind: ConfigMap
+            name: gateway-client-ca
   listeners:
   - name: http
     port: 80
@@ -106,6 +128,15 @@ metadata:
   namespace: color-gateways
 spec:
   gatewayClassName: traefik
+  tls:
+    frontend:
+      default:
+        validation:
+          mode: AllowValidOnly
+          caCertificateRefs:
+          - group: ""
+            kind: ConfigMap
+            name: gateway-client-ca
   listeners:
   - name: http
     port: 8000
@@ -140,6 +171,15 @@ metadata:
   namespace: color-gateways
 spec:
   gatewayClassName: traefik
+  tls:
+    frontend:
+      default:
+        validation:
+          mode: AllowValidOnly
+          caCertificateRefs:
+          - group: ""
+            kind: ConfigMap
+            name: gateway-client-ca
   listeners:
   - name: http
     port: 8001
@@ -192,6 +232,15 @@ metadata:
   namespace: color-gateways
 spec:
   gatewayClassName: envoy
+  tls:
+    frontend:
+      default:
+        validation:
+          mode: AllowValidOnly
+          caCertificateRefs:
+          - group: ""
+            kind: ConfigMap
+            name: gateway-client-ca
   infrastructure:
     parametersRef:
       group: gateway.envoyproxy.io
@@ -249,6 +298,15 @@ metadata:
   namespace: color-gateways
 spec:
   gatewayClassName: envoy
+  tls:
+    frontend:
+      default:
+        validation:
+          mode: AllowValidOnly
+          caCertificateRefs:
+          - group: ""
+            kind: ConfigMap
+            name: gateway-client-ca
   infrastructure:
     parametersRef:
       group: gateway.envoyproxy.io

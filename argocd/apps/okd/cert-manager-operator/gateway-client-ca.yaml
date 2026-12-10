@@ -1,0 +1,68 @@
+# Private CA for Gateway API client certificate (mTLS) authentication on metal1's colour Gateways.
+#
+#   self-signed Issuer -> Certificate gateway-client-ca (CA, 10y) -> ClusterIssuer gateway-client-ca
+#   Bundle gateway-client-ca -> ConfigMap gateway-client-ca (key ca.crt) in namespaces labelled
+#   gateway.marthy.xyz/client-ca=true (color-gateways); the Gateways' spec.tls.frontend refers to it.
+#
+# Client certificates are cert-manager Certificates with issuerRef ClusterIssuer gateway-client-ca and
+# usage "client auth" (example: argocd/apps/gateway-api/demo-colors/client-certificates.yaml).
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: gateway-client-ca-selfsigned
+  namespace: cert-manager
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: gateway-client-ca
+  namespace: cert-manager
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  isCA: true
+  commonName: metal1 gateway client CA
+  secretName: gateway-client-ca
+  duration: 87600h
+  renewBefore: 720h
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+  issuerRef:
+    group: cert-manager.io
+    kind: Issuer
+    name: gateway-client-ca-selfsigned
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: gateway-client-ca
+  annotations:
+    argocd.argoproj.io/sync-wave: "4"
+spec:
+  ca:
+    secretName: gateway-client-ca
+---
+# Only the public CA certificate (ca.crt of the CA Secret) is copied out.
+apiVersion: trust.cert-manager.io/v1alpha1
+kind: Bundle
+metadata:
+  name: gateway-client-ca
+  annotations:
+    argocd.argoproj.io/sync-wave: "4"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  sources:
+  - secret:
+      name: gateway-client-ca
+      key: ca.crt
+  target:
+    configMap:
+      key: ca.crt
+    namespaceSelector:
+      matchLabels:
+        gateway.marthy.xyz/client-ca: "true"

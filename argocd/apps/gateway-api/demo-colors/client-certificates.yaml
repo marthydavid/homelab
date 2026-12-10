@@ -1,0 +1,25 @@
+# Client certificates for the colour Gateways' mTLS (signed by ClusterIssuer gateway-client-ca).
+# Extract one for curl / a browser:
+#   kubectl -n color-gateways get secret gw-client-demo -o jsonpath='{.data.tls\.crt}' | base64 -d > client.crt
+#   kubectl -n color-gateways get secret gw-client-demo -o jsonpath='{.data.tls\.key}' | base64 -d > client.key
+#   curl --cert client.crt --key client.key https://blue.gw.metal1.okd.marthy.xyz/
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: gw-client-demo
+  namespace: color-gateways
+spec:
+  secretName: gw-client-demo
+  commonName: gw-client-demo
+  duration: 2160h
+  usages:
+  - client auth
+  - digital signature
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: gateway-client-ca
