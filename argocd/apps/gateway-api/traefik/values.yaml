@@ -61,7 +61,11 @@ ports:
       brown: true
 
 # external-dns hostnames must match the HTTPRoutes in demo-colors (see argocd/apps/okd/external-dns-operator).
+# externalTrafficPolicy Local keeps the client source IP (needed by the IP allow/deny lists in
+# demo-colors/ip-access.yaml); MetalLB then only advertises the IPs from nodes running a Traefik pod.
 service:
+  spec:
+    externalTrafficPolicy: Local
   annotations:
     metallb.io/loadBalancerIPs: 192.168.22.20
     external-dns.alpha.kubernetes.io/hostname: red.gw.metal1.okd.marthy.xyz,gray.gw.metal1.okd.marthy.xyz
@@ -71,6 +75,7 @@ service:
     brown:
       spec:
         type: LoadBalancer
+        externalTrafficPolicy: Local
       annotations:
         metallb.io/loadBalancerIPs: 192.168.22.21
         external-dns.alpha.kubernetes.io/hostname: brown.gw.metal1.okd.marthy.xyz
