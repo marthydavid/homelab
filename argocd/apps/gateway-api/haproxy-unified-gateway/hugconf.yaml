@@ -3,6 +3,10 @@
 # global.memmax value (675 MB)', and every HAProxy worker exits. Each release gets its own HugConf
 # (the controller reads it via --hugconf-crd, see values-<gw>.yaml) pointing at a Global that caps maxconn. These are
 # plain resources: the chart's HugConf is a PostSync hook and is disabled in values.yaml.
+#
+# trustedBackendCRNamespaces: HUG applies only tuning fields from Backend CRs in untrusted namespaces; the
+# colour namespaces are trusted so their Backend CRs can carry http-request deny rules
+# (demo-colors/ip-access.yaml). HUG applies changes to this list without a restart.
 ---
 apiVersion: gate.v3.haproxy.org/v3
 kind: Global
@@ -22,6 +26,9 @@ metadata:
 spec:
   logging:
     defaultLevel: Info
+  trustedBackendCRNamespaces:
+  - blue
+  - yellow
   globalRef:
     group: gate.v3.haproxy.org
     kind: Global
@@ -46,6 +53,8 @@ metadata:
 spec:
   logging:
     defaultLevel: Info
+  trustedBackendCRNamespaces:
+  - green
   globalRef:
     group: gate.v3.haproxy.org
     kind: Global

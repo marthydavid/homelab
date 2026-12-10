@@ -15,8 +15,10 @@ controller:
     sysctls:
     - name: net.ipv4.ip_unprivileged_port_start
       value: "0"
+  # externalTrafficPolicy Local keeps the client source IP (IP allow/deny lists, demo-colors/ip-access.yaml).
   service:
     type: LoadBalancer
+    externalTrafficPolicy: Local
   # The controller reads its HugConf (hugconf.yaml, --hugconf-crd in values-<gw>.yaml) only at startup.
   # Bump this when hugconf.yaml or the
   # Global it points to changes, so the pods restart and pick it up.

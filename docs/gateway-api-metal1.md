@@ -102,3 +102,15 @@ curl --cert apple.crt --key apple.key https://red.gw.metal1.okd.marthy.xyz/
 ```
 
 Support per implementation: Traefik v3.8 and Envoy Gateway v1.10 implement `spec.tls.frontend` (ConfigMap with `ca.crt`). HAProxy Unified Gateway 1.1 does not support it: the Gateways accept the field and report the listener Programmed, but blue, yellow and green answer without a client certificate (verified 2026-12-10). Its docs list no frontend client-certificate validation in the conformance features, and list the HAProxy Ingress Controller's mTLS annotations as not carried over. No Subject check is possible there either.
+
+## Source IP allow and deny lists
+
+Every colour allows clients from `192.168.0.0/16` and denies `172.16.0.0/24` (deny wins; anything not on the allowlist is refused). See `demo-colors/ip-access.yaml`. The check runs before the client certificate Subject check.
+
+| Implementation | Colours | How |
+|---|---|---|
+| Envoy Gateway | purple, orange, pink | SecurityPolicy `ip-access` on both Gateways, `defaultAction: Deny`, deny rule then allow rule on `clientCIDRs` (403) |
+| HAProxy Unified Gateway | blue, yellow, green | Backend CR `ip-access` on each HTTPRoute backendRef: `http-request deny` if src 172.16.0.0/24, `deny` unless src 192.168.0.0/16 (403). The colour namespaces are in HugConf `trustedBackendCRNamespaces`, otherwise HUG drops the rule lists |
+| Traefik | red, gray, brown | Middleware `ip-allowlist` (ipAllowList 192.168.0.0/16, 403) as the first ExtensionRef filter. Traefik has no deny-list middleware, so `client-cert-authz` (nginx) refuses 172.16.0.0/24 using the client IP Traefik passes in `X-Forwarded-For` |
+
+The gateway Services use `externalTrafficPolicy: Local` (HUG and Traefik set here, Envoy Gateway by default), so the gateways see the client IP instead of a node IP. With MetalLB BGP, each IP is then only advertised from nodes that run a pod of that gateway. The http listeners (redirect only) are not filtered on HUG and Traefik.

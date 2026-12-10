@@ -12,11 +12,13 @@
 # TLS: wildcard Let's Encrypt certificate gw-wildcard (color-gateways); http answers 301 -> https.
 # mTLS: https requires a client certificate from ClusterIssuer gateway-client-ca (client-certificates.yaml);
 #   only Subject CN=apple reaches nginx on the Traefik and Envoy colours (client-cert-authz.yaml).
+# Source IPs: allow 192.168.0.0/16, deny 172.16.0.0/24 on every colour (ip-access.yaml).
 # Test: curl --cert apple.crt --key apple.key --resolve yellow.gw.metal1.okd.marthy.xyz:443:192.168.22.10 https://yellow.gw.metal1.okd.marthy.xyz/
 resources:
 - gateways.yaml
 - client-certificates.yaml
 - client-cert-authz.yaml
+- ip-access.yaml
 - color-blue.yaml
 - color-yellow.yaml
 - color-green.yaml
