@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "beeaf8b27b6ef45150e8d43e7d9647d7e8ece617",
+  "drySha": "a87438642d34fa4beebc3817c139f46fb4535faa",
   "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-10T10:13:13Z",
-  "subject": "fix(gateway-api): point HUG at its HugConf with --hugconf-crd (#2138)",
-  "body": "HUG only reads a HugConf when --hugconf-crd is set (default '/'), and the\nchart passes it only when its own HugConf hook is enabled. Without it the\nmaxconn Global was ignored and HAProxy kept exiting on the TLS listeners.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>\n"
+  "date": "2026-12-10T10:17:37Z",
+  "subject": "feat(gateway-api): require mTLS on all colour Gateways (#2139)",
+  "body": "* feat(gateway-api): require mTLS on all colour Gateways\n\nPrivate CA from cert-manager (ClusterIssuer gateway-client-ca), published\nas ConfigMap color-gateways/gateway-client-ca by trust-manager and\nreferenced by spec.tls.frontend on all six Gateways (AllowValidOnly).\nAdds a demo certificate.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* chore(gateway-api): use ECDSA P-384 for gateway certificates and the client CA\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>\n"
 }

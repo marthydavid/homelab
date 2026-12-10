@@ -15,6 +15,8 @@ metadata:
 apiVersion: v1
 kind: Namespace
 metadata:
+  labels:
+    gateway.marthy.xyz/client-ca: "true"
   name: color-gateways
 ---
 apiVersion: v1
@@ -744,6 +746,27 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
+  name: gw-client-demo
+  namespace: color-gateways
+spec:
+  commonName: gw-client-demo
+  duration: 2160h
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: gateway-client-ca
+  privateKey:
+    algorithm: ECDSA
+    rotationPolicy: Always
+    size: 384
+  secretName: gw-client-demo
+  usages:
+    - client auth
+    - digital signature
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
   name: gw-wildcard
   namespace: color-gateways
 spec:
@@ -756,7 +779,7 @@ spec:
   privateKey:
     algorithm: ECDSA
     rotationPolicy: Always
-    size: 256
+    size: 384
   secretName: gw-wildcard-tls
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1
@@ -825,6 +848,15 @@ spec:
           - kind: Secret
             name: gw-wildcard-tls
         mode: Terminate
+  tls:
+    frontend:
+      default:
+        validation:
+          caCertificateRefs:
+            - group: ""
+              kind: ConfigMap
+              name: gateway-client-ca
+          mode: AllowValidOnly
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
@@ -858,6 +890,15 @@ spec:
           - kind: Secret
             name: gw-wildcard-tls
         mode: Terminate
+  tls:
+    frontend:
+      default:
+        validation:
+          caCertificateRefs:
+            - group: ""
+              kind: ConfigMap
+              name: gateway-client-ca
+          mode: AllowValidOnly
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
@@ -891,6 +932,15 @@ spec:
           - kind: Secret
             name: gw-wildcard-tls
         mode: Terminate
+  tls:
+    frontend:
+      default:
+        validation:
+          caCertificateRefs:
+            - group: ""
+              kind: ConfigMap
+              name: gateway-client-ca
+          mode: AllowValidOnly
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
@@ -929,6 +979,15 @@ spec:
           - kind: Secret
             name: gw-wildcard-tls
         mode: Terminate
+  tls:
+    frontend:
+      default:
+        validation:
+          caCertificateRefs:
+            - group: ""
+              kind: ConfigMap
+              name: gateway-client-ca
+          mode: AllowValidOnly
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
@@ -967,6 +1026,15 @@ spec:
           - kind: Secret
             name: gw-wildcard-tls
         mode: Terminate
+  tls:
+    frontend:
+      default:
+        validation:
+          caCertificateRefs:
+            - group: ""
+              kind: ConfigMap
+              name: gateway-client-ca
+          mode: AllowValidOnly
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
@@ -1000,6 +1068,15 @@ spec:
           - kind: Secret
             name: gw-wildcard-tls
         mode: Terminate
+  tls:
+    frontend:
+      default:
+        validation:
+          caCertificateRefs:
+            - group: ""
+              kind: ConfigMap
+              name: gateway-client-ca
+          mode: AllowValidOnly
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute

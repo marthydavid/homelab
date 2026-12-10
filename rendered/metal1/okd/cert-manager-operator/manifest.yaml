@@ -8,6 +8,27 @@ kind: Certificate
 metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "3"
+  name: gateway-client-ca
+  namespace: cert-manager
+spec:
+  commonName: metal1 gateway client CA
+  duration: 87600h
+  isCA: true
+  issuerRef:
+    group: cert-manager.io
+    kind: Issuer
+    name: gateway-client-ca-selfsigned
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+  renewBefore: 720h
+  secretName: gateway-client-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
   name: console-routes
   namespace: openshift-config
 spec:
@@ -42,6 +63,16 @@ apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
 metadata:
   annotations:
+    argocd.argoproj.io/sync-wave: "4"
+  name: gateway-client-ca
+spec:
+  ca:
+    secretName: gateway-client-ca
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  annotations:
     argocd.argoproj.io/sync-wave: "3"
   name: letsencrypt-prod
 spec:
@@ -60,6 +91,16 @@ spec:
             secretAccessKeySecretRef:
               key: aws_sk
               name: route53-awssecret
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+  name: gateway-client-ca-selfsigned
+  namespace: cert-manager
+spec:
+  selfSigned: {}
 ---
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
@@ -100,6 +141,17 @@ spec:
   managementState: Managed
   operatorLogLevel: Normal
 ---
+apiVersion: operator.openshift.io/v1alpha1
+kind: TrustManager
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+    argocd.argoproj.io/sync-wave: "2"
+  name: cluster
+spec:
+  trustManagerConfig:
+    trustNamespace: cert-manager
+---
 apiVersion: operators.coreos.com/v1
 kind: OperatorGroup
 metadata:
@@ -123,3 +175,22 @@ spec:
   name: openshift-cert-manager-operator
   source: redhat-operators
   sourceNamespace: openshift-marketplace
+---
+apiVersion: trust.cert-manager.io/v1alpha1
+kind: Bundle
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+    argocd.argoproj.io/sync-wave: "4"
+  name: gateway-client-ca
+spec:
+  sources:
+    - secret:
+        key: ca.crt
+        name: gateway-client-ca
+  target:
+    configMap:
+      key: ca.crt
+    namespaceSelector:
+      matchLabels:
+        gateway.marthy.xyz/client-ca: "true"
