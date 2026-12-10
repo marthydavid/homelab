@@ -495,6 +495,24 @@ spec:
             name: nginx-html
           name: html
 ---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: gw-wildcard
+  namespace: color-gateways
+spec:
+  dnsNames:
+    - '*.gw.metal1.okd.marthy.xyz'
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: letsencrypt-prod
+  privateKey:
+    algorithm: ECDSA
+    rotationPolicy: Always
+    size: 256
+  secretName: gw-wildcard-tls
+---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
@@ -512,6 +530,21 @@ spec:
       name: http
       port: 80
       protocol: HTTP
+    - allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              gateway.marthy.xyz/gateway: blue-yellow
+      hostname: '*.gw.metal1.okd.marthy.xyz'
+      name: https
+      port: 443
+      protocol: HTTPS
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: gw-wildcard-tls
+        mode: Terminate
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
@@ -530,6 +563,21 @@ spec:
       name: http
       port: 8001
       protocol: HTTP
+    - allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              gateway.marthy.xyz/gateway: brown
+      hostname: '*.gw.metal1.okd.marthy.xyz'
+      name: https
+      port: 8444
+      protocol: HTTPS
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: gw-wildcard-tls
+        mode: Terminate
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
@@ -548,6 +596,21 @@ spec:
       name: http
       port: 80
       protocol: HTTP
+    - allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              gateway.marthy.xyz/gateway: green
+      hostname: '*.gw.metal1.okd.marthy.xyz'
+      name: https
+      port: 443
+      protocol: HTTPS
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: gw-wildcard-tls
+        mode: Terminate
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
@@ -566,6 +629,21 @@ spec:
       name: http
       port: 8000
       protocol: HTTP
+    - allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              gateway.marthy.xyz/gateway: red-gray
+      hostname: '*.gw.metal1.okd.marthy.xyz'
+      name: https
+      port: 8443
+      protocol: HTTPS
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: gw-wildcard-tls
+        mode: Terminate
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -578,10 +656,31 @@ spec:
   parentRefs:
     - name: blue-yellow
       namespace: color-gateways
+      sectionName: https
   rules:
     - backendRefs:
         - name: nginx
           port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: blue-https-redirect
+  namespace: blue
+spec:
+  hostnames:
+    - blue.gw.metal1.okd.marthy.xyz
+  parentRefs:
+    - name: blue-yellow
+      namespace: color-gateways
+      sectionName: http
+  rules:
+    - filters:
+        - requestRedirect:
+            port: 443
+            scheme: https
+            statusCode: 301
+          type: RequestRedirect
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -594,10 +693,31 @@ spec:
   parentRefs:
     - name: brown
       namespace: color-gateways
+      sectionName: https
   rules:
     - backendRefs:
         - name: nginx
           port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: brown-https-redirect
+  namespace: brown
+spec:
+  hostnames:
+    - brown.gw.metal1.okd.marthy.xyz
+  parentRefs:
+    - name: brown
+      namespace: color-gateways
+      sectionName: http
+  rules:
+    - filters:
+        - requestRedirect:
+            port: 443
+            scheme: https
+            statusCode: 301
+          type: RequestRedirect
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -610,10 +730,31 @@ spec:
   parentRefs:
     - name: red-gray
       namespace: color-gateways
+      sectionName: https
   rules:
     - backendRefs:
         - name: nginx
           port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: gray-https-redirect
+  namespace: gray
+spec:
+  hostnames:
+    - gray.gw.metal1.okd.marthy.xyz
+  parentRefs:
+    - name: red-gray
+      namespace: color-gateways
+      sectionName: http
+  rules:
+    - filters:
+        - requestRedirect:
+            port: 443
+            scheme: https
+            statusCode: 301
+          type: RequestRedirect
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -626,10 +767,31 @@ spec:
   parentRefs:
     - name: green
       namespace: color-gateways
+      sectionName: https
   rules:
     - backendRefs:
         - name: nginx
           port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: green-https-redirect
+  namespace: green
+spec:
+  hostnames:
+    - green.gw.metal1.okd.marthy.xyz
+  parentRefs:
+    - name: green
+      namespace: color-gateways
+      sectionName: http
+  rules:
+    - filters:
+        - requestRedirect:
+            port: 443
+            scheme: https
+            statusCode: 301
+          type: RequestRedirect
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -642,10 +804,31 @@ spec:
   parentRefs:
     - name: red-gray
       namespace: color-gateways
+      sectionName: https
   rules:
     - backendRefs:
         - name: nginx
           port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: red-https-redirect
+  namespace: red
+spec:
+  hostnames:
+    - red.gw.metal1.okd.marthy.xyz
+  parentRefs:
+    - name: red-gray
+      namespace: color-gateways
+      sectionName: http
+  rules:
+    - filters:
+        - requestRedirect:
+            port: 443
+            scheme: https
+            statusCode: 301
+          type: RequestRedirect
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -658,7 +841,28 @@ spec:
   parentRefs:
     - name: blue-yellow
       namespace: color-gateways
+      sectionName: https
   rules:
     - backendRefs:
         - name: nginx
           port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: yellow-https-redirect
+  namespace: yellow
+spec:
+  hostnames:
+    - yellow.gw.metal1.okd.marthy.xyz
+  parentRefs:
+    - name: blue-yellow
+      namespace: color-gateways
+      sectionName: http
+  rules:
+    - filters:
+        - requestRedirect:
+            port: 443
+            scheme: https
+            statusCode: 301
+          type: RequestRedirect

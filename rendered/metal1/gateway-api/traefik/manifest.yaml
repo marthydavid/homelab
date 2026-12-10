@@ -175,6 +175,10 @@ spec:
       port: 80
       protocol: TCP
       targetPort: web
+    - name: websecure
+      port: 443
+      protocol: TCP
+      targetPort: websecure
   selector:
     app.kubernetes.io/instance: traefik-traefik
     app.kubernetes.io/name: traefik
@@ -201,6 +205,10 @@ spec:
       port: 80
       protocol: TCP
       targetPort: brown
+    - name: brownsecure
+      port: 443
+      protocol: TCP
+      targetPort: brownsecure
   selector:
     app.kubernetes.io/instance: traefik-traefik
     app.kubernetes.io/name: traefik
@@ -245,9 +253,11 @@ spec:
       containers:
         - args:
             - --entryPoints.brown.address=:8001/tcp
+            - --entryPoints.brownsecure.address=:8444/tcp
             - --entryPoints.metrics.address=:9100/tcp
             - --entryPoints.traefik.address=:8080/tcp
             - --entryPoints.web.address=:8000/tcp
+            - --entryPoints.websecure.address=:8443/tcp
             - --api.dashboard=true
             - --ping=true
             - --metrics.prometheus=true
@@ -257,6 +267,8 @@ spec:
             - --providers.kubernetesgateway.statusaddress.service.namespace=traefik
             - --providers.kubernetesgateway.gatewayClass=traefik
             - --entryPoints.web.transport.lifeCycle.requestAcceptGraceTimeout=5s
+            - --entryPoints.websecure.http.tls=true
+            - --entryPoints.websecure.transport.lifeCycle.requestAcceptGraceTimeout=5s
             - --log.level=INFO
           env:
             - name: POD_NAME
@@ -287,6 +299,9 @@ spec:
             - containerPort: 8001
               name: brown
               protocol: TCP
+            - containerPort: 8444
+              name: brownsecure
+              protocol: TCP
             - containerPort: 9100
               name: metrics
               protocol: TCP
@@ -295,6 +310,9 @@ spec:
               protocol: TCP
             - containerPort: 8000
               name: web
+              protocol: TCP
+            - containerPort: 8443
+              name: websecure
               protocol: TCP
           readinessProbe:
             failureThreshold: 1
