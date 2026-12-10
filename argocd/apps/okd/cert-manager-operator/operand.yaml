@@ -1,5 +1,9 @@
 # Captured from metal1 (OKD) on 2026-11-12; installed by hand before ArgoCD managed it.
 # Operand: applied after the operator's CRDs exist (wave 2, SkipDryRunOnMissingResource).
+#
+# DNS-01 propagation checks: metal1 cannot reach the Route53 authoritative nameservers on port 53
+# (restricted network), so cert-manager only asks the cluster DNS service, which forwards to the
+# node resolvers.
 apiVersion: operator.openshift.io/v1alpha1
 kind: CertManager
 metadata:
@@ -10,3 +14,7 @@ spec:
   logLevel: Normal
   managementState: Managed
   operatorLogLevel: Normal
+  controllerConfig:
+    overrideArgs:
+    - --dns01-recursive-nameservers-only
+    - --dns01-recursive-nameservers=172.30.0.10:53

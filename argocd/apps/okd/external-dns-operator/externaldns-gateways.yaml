@@ -6,8 +6,11 @@
 # (argocd/apps/gateway-api/{traefik,haproxy-unified-gateway}). Keep those annotations in step with the
 # HTTPRoutes in argocd/apps/gateway-api/demo-colors.
 #
-# Only names under gw.metal1.okd.marthy.xyz are written. The nas external-dns manages the same zone with
-# policy sync; TXT ownership records keep the two from deleting each other's records.
+# Only names under gw.metal1.okd.marthy.xyz are written: the label filter limits the source to the
+# gateway Services, whose hostname annotations are all under that name. The domain filter has to be the
+# zone itself (marthy.xyz): this operand drops a hosted zone that is a parent of the domain filter, so a
+# gw.metal1.okd.marthy.xyz filter matched no zone and wrote nothing. The nas external-dns manages the same
+# zone with policy sync; TXT ownership records keep the two from deleting each other's records.
 apiVersion: externaldns.olm.openshift.io/v1beta1
 kind: ExternalDNS
 metadata:
@@ -26,7 +29,7 @@ spec:
   domains:
   - filterType: Include
     matchType: Exact
-    name: gw.metal1.okd.marthy.xyz
+    name: marthy.xyz
   source:
     type: Service
     service:
