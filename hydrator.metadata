@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "4d27332db76692ed4999364beacc62d41ff6a6fc",
+  "drySha": "beeaf8b27b6ef45150e8d43e7d9647d7e8ece617",
   "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-10T09:41:36Z",
-  "subject": "fix(gateway-api): restart HUG pods so they load the maxconn HugConf",
-  "body": "The HUG controller reads its HugConf only at startup; the HugConf/Global\nfrom the previous change were created after the pods started, so HAProxy\nstill runs with maxconn 32000 and keeps exiting. A pod annotation rolls the\nDeployments; bump it on future HugConf/Global changes.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
+  "date": "2026-12-10T10:13:13Z",
+  "subject": "fix(gateway-api): point HUG at its HugConf with --hugconf-crd (#2138)",
+  "body": "HUG only reads a HugConf when --hugconf-crd is set (default '/'), and the\nchart passes it only when its own HugConf hook is enabled. Without it the\nmaxconn Global was ignored and HAProxy kept exiting on the TLS listeners.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>\n"
 }

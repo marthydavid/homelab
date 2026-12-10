@@ -13485,6 +13485,7 @@ spec:
             - --stats-port=31024
             - --gateway-ns-name=color-gateways/blue-yellow
             - --hug-service-label=hug.marthy.xyz/gateway:blue-yellow
+            - --hugconf-crd=hug-blue-yellow/hugconf
           env:
             - name: POD_NAME
               valueFrom:
@@ -13571,6 +13572,7 @@ spec:
             - --stats-port=31024
             - --gateway-ns-name=color-gateways/green
             - --hug-service-label=hug.marthy.xyz/gateway:green
+            - --hugconf-crd=hug-green/hugconf
           env:
             - name: POD_NAME
               valueFrom:
