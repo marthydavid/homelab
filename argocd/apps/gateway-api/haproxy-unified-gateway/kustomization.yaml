@@ -9,6 +9,7 @@
 resources:
 - namespace.yaml
 - scc.yaml
+- hugconf.yaml
 - gatewayclass.yaml
 # HUG CRDs, keep the tag equal to the chart's appVersion.
 - https://raw.githubusercontent.com/haproxytech/haproxy-unified-gateway/v1.1.3/api/definition/gate.v3.haproxy.org_backends.yaml

@@ -1,0 +1,53 @@
+# HAProxy's default global maxconn (32000) does not fit the 1Gi memory limit once a listener uses TLS:
+# 'Cannot compute the automatic maxsslconn because global.maxconn is already too high for the
+# global.memmax value (675 MB)', and every HAProxy worker exits. Each release gets its own HugConf
+# (the controller reads <release namespace>/hugconf) pointing at a Global that caps maxconn. These are
+# plain resources: the chart's HugConf is a PostSync hook and is disabled in values.yaml.
+---
+apiVersion: gate.v3.haproxy.org/v3
+kind: Global
+metadata:
+  name: global
+  namespace: hug-blue-yellow
+spec:
+  merge_strategy: append
+  performance_options:
+    maxconn: 4000
+---
+apiVersion: gate.v3.haproxy.org/v3
+kind: HugConf
+metadata:
+  name: hugconf
+  namespace: hug-blue-yellow
+spec:
+  logging:
+    defaultLevel: Info
+  globalRef:
+    group: gate.v3.haproxy.org
+    kind: Global
+    name: global
+    namespace: hug-blue-yellow
+---
+apiVersion: gate.v3.haproxy.org/v3
+kind: Global
+metadata:
+  name: global
+  namespace: hug-green
+spec:
+  merge_strategy: append
+  performance_options:
+    maxconn: 4000
+---
+apiVersion: gate.v3.haproxy.org/v3
+kind: HugConf
+metadata:
+  name: hugconf
+  namespace: hug-green
+spec:
+  logging:
+    defaultLevel: Info
+  globalRef:
+    group: gate.v3.haproxy.org
+    kind: Global
+    name: global
+    namespace: hug-green
