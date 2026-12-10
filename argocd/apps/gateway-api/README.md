@@ -172,8 +172,8 @@ flowchart LR
 ```
 
 - All keys are ECDSA P-384. TLS 1.3 key exchange negotiates X25519MLKEM768 by default on all three implementations.
-- cert-manager checks DNS-01 propagation only through cluster DNS (`172.30.0.10`), since the restricted metal1 network
-  cannot reach the Route53 nameservers.
+- cert-manager checks DNS-01 propagation against the Route53 authoritative nameservers. The restricted metal1 network
+  allows port 53 to them through the hAP address list `lab-dns-servers` (`docs/metal1-restricted-network.md`).
 - The ExternalDNS operator cannot read HTTPRoutes. It reads the labelled gateway Services, whose
   `external-dns.alpha.kubernetes.io/hostname` annotation lists the hostnames. Change it when you change a route hostname.
 
