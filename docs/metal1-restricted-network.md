@@ -43,7 +43,10 @@ connector ports are named `access-rh` and `redhat-io`).
   Everything else is `TCP_DENIED`. Undo: delete the file and `systemctl reload squid`.
 - **hAP** (`192.168.0.1`, not in git): the rule `lab egress: default deny for VLAN 11` drops
   `192.168.11.0/24` to the WAN except the NTP and DNS allows next to it, logged with prefix
-  `vlan11-egress-drop`. The CRS354 only keeps the inter-VLAN allows and the hardware fasttrack rule.
+  `vlan11-egress-drop`. The DNS allows (udp and tcp 53) go to the address list `lab-dns-servers`: the
+  resolvers `1.1.1.1` and `1.0.0.2`, plus the Route53 nameservers of `marthy.xyz` (`ns-915.awsdns-50.net`,
+  `ns-1028.awsdns-00.org`, `ns-1574.awsdns-04.co.uk`, `ns-186.awsdns-23.com`, as FQDN entries) for
+  cert-manager's DNS-01 propagation check. The CRS354 only keeps the inter-VLAN allows and the hardware fasttrack rule.
 - **Repro vcluster** (`vcluster-argocd-27917`): its repo-servers need `HTTPS_PROXY=http://192.168.10.20:3128`
   because pods do not inherit the cluster proxy. That is set live on the Deployments and is lost on a helm
   upgrade of the repro.

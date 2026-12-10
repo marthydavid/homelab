@@ -71,7 +71,7 @@ The `Unmanaged` switch lives in `argocd/apps/okd/ingress-operator` (app `okd-ing
 
 ExternalDNS `gateways` (OLM operator, `argocd/apps/okd/external-dns-operator`) publishes the colour hostnames to Route53 (zone marthy.xyz). Only gw.metal1.okd.marthy.xyz names are written, because only the labelled gateway Services are read; the domain filter itself is `marthy.xyz`, since this operand ignores a hosted zone that is a parent of the filter. The operator cannot read HTTPRoutes, so it reads the gateway LoadBalancer Services labelled `external-dns.marthy.xyz/publish=true`; their `external-dns.alpha.kubernetes.io/hostname` annotation lists the hostnames by hand. When an HTTPRoute hostname changes, update that annotation in the Traefik or HUG values too.
 
-cert-manager's DNS-01 propagation check asks only the cluster DNS service (`--dns01-recursive-nameservers-only`, `172.30.0.10:53`, set in the CertManager operand): the Route53 authoritative nameservers are not reachable from the restricted metal1 network.
+cert-manager checks DNS-01 propagation against the Route53 authoritative nameservers (its default). The restricted metal1 network allows port 53 to them through the hAP address list `lab-dns-servers` (see `docs/metal1-restricted-network.md`).
 
 ## Envoy Gateway
 
