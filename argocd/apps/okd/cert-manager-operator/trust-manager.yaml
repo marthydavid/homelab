@@ -1,0 +1,13 @@
+# trust-manager (operator-managed, singleton "cluster"). Bundles read their sources from the trust
+# namespace (cert-manager) and copy them into ConfigMaps in other namespaces.
+# Used by: gateway client CA (gateway-client-ca.yaml).
+apiVersion: operator.openshift.io/v1alpha1
+kind: TrustManager
+metadata:
+  name: cluster
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  trustManagerConfig:
+    trustNamespace: cert-manager

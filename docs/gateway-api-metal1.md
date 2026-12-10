@@ -83,3 +83,17 @@ Envoy Gateway creates one Envoy Deployment and LoadBalancer Service per Gateway 
 |---|---|---|
 | purple-orange | 192.168.22.30 | purple, orange |
 | pink | 192.168.22.31 | pink |
+
+## Client certificate authentication (mTLS)
+
+Every Gateway's `https` listener requires a client certificate (Gateway API `spec.tls.frontend.default.validation`, mode `AllowValidOnly`). The CA is a cert-manager self-signed root, `cert-manager/gateway-client-ca` (10 years), exposed as ClusterIssuer `gateway-client-ca` (`argocd/apps/okd/cert-manager-operator/gateway-client-ca.yaml`). trust-manager (`TrustManager/cluster` from the cert-manager operator) copies only its public `ca.crt` into ConfigMap `color-gateways/gateway-client-ca`, which the Gateways reference. Plain `http` still only redirects.
+
+A demo client certificate is issued as `color-gateways/gw-client-demo` (`demo-colors/client-certificates.yaml`):
+
+```bash
+kubectl -n color-gateways get secret gw-client-demo -o jsonpath='{.data.tls\.crt}' | base64 -d > client.crt
+kubectl -n color-gateways get secret gw-client-demo -o jsonpath='{.data.tls\.key}' | base64 -d > client.key
+curl --cert client.crt --key client.key https://blue.gw.metal1.okd.marthy.xyz/
+```
+
+Support per implementation: Traefik v3.8 and Envoy Gateway v1.10 implement `spec.tls.frontend` (ConfigMap with `ca.crt`). HAProxy Unified Gateway v1.1.3 has no documented support; check with a request without a client certificate after changes.
