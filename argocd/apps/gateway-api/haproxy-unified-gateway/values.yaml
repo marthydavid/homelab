@@ -17,7 +17,8 @@ controller:
       value: "0"
   service:
     type: LoadBalancer
-  # The controller reads its HugConf (hugconf.yaml) only at startup. Bump this when hugconf.yaml or the
+  # The controller reads its HugConf (hugconf.yaml, --hugconf-crd in values-<gw>.yaml) only at startup.
+  # Bump this when hugconf.yaml or the
   # Global it points to changes, so the pods restart and pick it up.
   podAnnotations:
     hug.marthy.xyz/hugconf-revision: "1"

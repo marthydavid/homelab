@@ -9,3 +9,5 @@ controller:
   extraArgs:
   - --gateway-ns-name=color-gateways/green
   - --hug-service-label=hug.marthy.xyz/gateway:green
+  # Read hug-green/hugconf (hugconf.yaml); the chart only passes this when its own HugConf hook is on.
+  - --hugconf-crd=hug-green/hugconf
