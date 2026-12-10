@@ -13415,6 +13415,7 @@ metadata:
   name: hug-blue-yellow-haproxy-unified-gateway
   namespace: hug-blue-yellow
 spec:
+  externalTrafficPolicy: Local
   ports:
     - name: stat
       port: 31024
@@ -13442,6 +13443,7 @@ metadata:
   name: hug-green-haproxy-unified-gateway
   namespace: hug-green
 spec:
+  externalTrafficPolicy: Local
   ports:
     - name: stat
       port: 31024
@@ -13659,6 +13661,9 @@ spec:
     namespace: hug-blue-yellow
   logging:
     defaultLevel: Info
+  trustedBackendCRNamespaces:
+    - blue
+    - yellow
 ---
 apiVersion: gate.v3.haproxy.org/v3
 kind: HugConf
@@ -13673,6 +13678,8 @@ spec:
     namespace: hug-green
   logging:
     defaultLevel: Info
+  trustedBackendCRNamespaces:
+    - green
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: GatewayClass

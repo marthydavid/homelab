@@ -106,6 +106,16 @@ data:
   default.conf: |
     # Traefik forwardAuth target. The header is set by Traefik's passTLSClientCert from the verified
     # client certificate (leaf first; ',' separates certificates). nginx ignores header names with '_'.
+    #
+    # Client IP: requests come from Traefik pods (pod network 10.128.0.0/14), which put the client IP in
+    # X-Forwarded-For (Traefik does not trust client-sent X-Forwarded-* headers). The IP denylist
+    # (ip-access.yaml) is checked on it.
+    set_real_ip_from 10.128.0.0/14;
+    real_ip_header X-Forwarded-For;
+    geo $client_ip_denied {
+      default 0;
+      172.16.0.0/24 1;
+    }
     map $http_x_forwarded_tls_client_cert_info $client_cert_allowed {
       default 0;
       "~^Subject%3D%22CN%3Dapple%22(%2C|$)" 1;
@@ -115,6 +125,7 @@ data:
       access_log /dev/stdout;
       location = /healthz { return 200; }
       location / {
+        if ($client_ip_denied) { return 403; }
         if ($client_cert_allowed) { return 204; }
         return 403;
       }
@@ -892,6 +903,54 @@ spec:
     size: 384
   secretName: gw-wildcard-tls
 ---
+apiVersion: gate.v3.haproxy.org/v3
+kind: Backend
+metadata:
+  name: ip-access
+  namespace: blue
+spec:
+  http_request_rule_list:
+    - cond: if
+      cond_test: '{ src 172.16.0.0/24 }'
+      deny_status: 403
+      type: deny
+    - cond: unless
+      cond_test: '{ src 192.168.0.0/16 }'
+      deny_status: 403
+      type: deny
+---
+apiVersion: gate.v3.haproxy.org/v3
+kind: Backend
+metadata:
+  name: ip-access
+  namespace: green
+spec:
+  http_request_rule_list:
+    - cond: if
+      cond_test: '{ src 172.16.0.0/24 }'
+      deny_status: 403
+      type: deny
+    - cond: unless
+      cond_test: '{ src 192.168.0.0/16 }'
+      deny_status: 403
+      type: deny
+---
+apiVersion: gate.v3.haproxy.org/v3
+kind: Backend
+metadata:
+  name: ip-access
+  namespace: yellow
+spec:
+  http_request_rule_list:
+    - cond: if
+      cond_test: '{ src 172.16.0.0/24 }'
+      deny_status: 403
+      type: deny
+    - cond: unless
+      cond_test: '{ src 192.168.0.0/16 }'
+      deny_status: 403
+      type: deny
+---
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: ClientTrafficPolicy
 metadata:
@@ -944,6 +1003,33 @@ spec:
           external-dns.marthy.xyz/publish: "true"
         type: LoadBalancer
     type: Kubernetes
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: ip-access
+  namespace: color-gateways
+spec:
+  authorization:
+    defaultAction: Deny
+    rules:
+      - action: Deny
+        name: denylist
+        principal:
+          clientCIDRs:
+            - 172.16.0.0/24
+      - action: Allow
+        name: allowlist
+        principal:
+          clientCIDRs:
+            - 192.168.0.0/16
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: purple-orange
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: pink
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
@@ -1221,7 +1307,13 @@ spec:
       sectionName: https
   rules:
     - backendRefs:
-        - name: nginx
+        - filters:
+            - extensionRef:
+                group: gate.v3.haproxy.org
+                kind: Backend
+                name: ip-access
+              type: ExtensionRef
+          name: nginx
           port: 80
 ---
 apiVersion: gateway.networking.k8s.io/v1
@@ -1261,6 +1353,11 @@ spec:
         - name: nginx
           port: 80
       filters:
+        - extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: ip-allowlist
+          type: ExtensionRef
         - extensionRef:
             group: traefik.io
             kind: Middleware
@@ -1312,6 +1409,11 @@ spec:
         - extensionRef:
             group: traefik.io
             kind: Middleware
+            name: ip-allowlist
+          type: ExtensionRef
+        - extensionRef:
+            group: traefik.io
+            kind: Middleware
             name: client-cert-info
           type: ExtensionRef
         - extensionRef:
@@ -1354,7 +1456,13 @@ spec:
       sectionName: https
   rules:
     - backendRefs:
-        - name: nginx
+        - filters:
+            - extensionRef:
+                group: gate.v3.haproxy.org
+                kind: Backend
+                name: ip-access
+              type: ExtensionRef
+          name: nginx
           port: 80
 ---
 apiVersion: gateway.networking.k8s.io/v1
@@ -1523,6 +1631,11 @@ spec:
         - extensionRef:
             group: traefik.io
             kind: Middleware
+            name: ip-allowlist
+          type: ExtensionRef
+        - extensionRef:
+            group: traefik.io
+            kind: Middleware
             name: client-cert-info
           type: ExtensionRef
         - extensionRef:
@@ -1565,7 +1678,13 @@ spec:
       sectionName: https
   rules:
     - backendRefs:
-        - name: nginx
+        - filters:
+            - extensionRef:
+                group: gate.v3.haproxy.org
+                kind: Backend
+                name: ip-access
+              type: ExtensionRef
+          name: nginx
           port: 80
 ---
 apiVersion: gateway.networking.k8s.io/v1
@@ -1611,6 +1730,16 @@ spec:
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
+  name: ip-allowlist
+  namespace: brown
+spec:
+  ipAllowList:
+    sourceRange:
+      - 192.168.0.0/16
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
   name: client-cert-authz
   namespace: gray
 spec:
@@ -1631,6 +1760,16 @@ spec:
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
+  name: ip-allowlist
+  namespace: gray
+spec:
+  ipAllowList:
+    sourceRange:
+      - 192.168.0.0/16
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
   name: client-cert-authz
   namespace: red
 spec:
@@ -1647,3 +1786,13 @@ spec:
     info:
       subject:
         commonName: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: ip-allowlist
+  namespace: red
+spec:
+  ipAllowList:
+    sourceRange:
+      - 192.168.0.0/16

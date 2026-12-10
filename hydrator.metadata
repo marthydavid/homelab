@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "47ca1ae3f647fcdf2eeb5c2d1c61e58629e97007",
-  "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-10T10:27:09Z",
-  "subject": "feat(gateway-api): only let CN=apple through to the colour backends",
-  "body": "Certificates gw-client-apple (CN=apple) and gw-client-pear (CN=pear)\nreplace the demo one. Envoy colours: XFCC set from the verified\ncertificate (ClientTrafficPolicy, SanitizeSet) and HTTPRoutes match\nSubject=\"CN=apple\". Traefik colours: passTLSClientCert + forwardAuth to\na small nginx that allows CN=apple only (kubernetesCRD provider limited to\nred, gray, brown; traefik.io CRDs; alias headers dropped).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
+  "drySha": "558a89bdfe10f3dda3615559abc766ff636df7b3",
+  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+  "date": "2026-12-10T11:11:51Z",
+  "subject": "chore(deps): update helm release argo-cd to 10.20.9 (#2142)",
+  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }

@@ -5042,6 +5042,7 @@ metadata:
   name: traefik
   namespace: traefik
 spec:
+  externalTrafficPolicy: Local
   ports:
     - name: web
       port: 80
@@ -5072,6 +5073,7 @@ metadata:
   name: traefik-brown
   namespace: traefik
 spec:
+  externalTrafficPolicy: Local
   ports:
     - name: brown
       port: 80
