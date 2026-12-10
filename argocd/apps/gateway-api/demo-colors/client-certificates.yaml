@@ -1,16 +1,40 @@
 # Client certificates for the colour Gateways' mTLS (signed by ClusterIssuer gateway-client-ca).
+# Both pass the Gateways' CA check; only CN=apple is let through to the nginx pods (client-cert-authz.yaml).
+#   gw-client-apple  Subject CN=apple  -> allowed
+#   gw-client-pear   Subject CN=pear   -> rejected
 # Extract one for curl / a browser:
-#   kubectl -n color-gateways get secret gw-client-demo -o jsonpath='{.data.tls\.crt}' | base64 -d > client.crt
-#   kubectl -n color-gateways get secret gw-client-demo -o jsonpath='{.data.tls\.key}' | base64 -d > client.key
-#   curl --cert client.crt --key client.key https://blue.gw.metal1.okd.marthy.xyz/
+#   kubectl -n color-gateways get secret gw-client-apple -o jsonpath='{.data.tls\.crt}' | base64 -d > apple.crt
+#   kubectl -n color-gateways get secret gw-client-apple -o jsonpath='{.data.tls\.key}' | base64 -d > apple.key
+#   curl --cert apple.crt --key apple.key https://red.gw.metal1.okd.marthy.xyz/
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: gw-client-demo
+  name: gw-client-apple
   namespace: color-gateways
 spec:
-  secretName: gw-client-demo
-  commonName: gw-client-demo
+  secretName: gw-client-apple
+  commonName: apple
+  duration: 2160h
+  usages:
+  - client auth
+  - digital signature
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: gateway-client-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: gw-client-pear
+  namespace: color-gateways
+spec:
+  secretName: gw-client-pear
+  commonName: pear
   duration: 2160h
   usages:
   - client auth

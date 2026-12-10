@@ -90,12 +90,15 @@ Every Gateway's `https` listener requires a client certificate (Gateway API `spe
 
 All keys created here (Let's Encrypt wildcard, client CA, client certificates) are ECDSA P-384.
 
-A demo client certificate is issued as `color-gateways/gw-client-demo` (`demo-colors/client-certificates.yaml`):
+Two client certificates are issued in `color-gateways` (`demo-colors/client-certificates.yaml`): `gw-client-apple` (Subject `CN=apple`) and `gw-client-pear` (Subject `CN=pear`). Both pass the CA check; only `CN=apple` reaches the nginx pods (`demo-colors/client-cert-authz.yaml`):
+
+- Envoy Gateway (purple, orange, pink): ClientTrafficPolicy `client-cert-subject` sets `X-Forwarded-Client-Cert` from the verified certificate (`SanitizeSet`, Subject), and the colour HTTPRoutes only match `Subject="CN=apple"`; anything else gets 404.
+- Traefik (red, gray, brown): Middlewares `client-cert-info` (passTLSClientCert, Subject CN) and `client-cert-authz` (forwardAuth to the nginx in namespace `client-cert-authz`, which answers 204 for CN=apple, 403 otherwise) as ExtensionRef filters. This needs Traefik's kubernetesCRD provider (limited to red, gray, brown) and its `traefik.io` CRDs; `global.aliasHeadersStrategy: delete` stops a second, underscore-spelled copy of the header.
 
 ```bash
-kubectl -n color-gateways get secret gw-client-demo -o jsonpath='{.data.tls\.crt}' | base64 -d > client.crt
-kubectl -n color-gateways get secret gw-client-demo -o jsonpath='{.data.tls\.key}' | base64 -d > client.key
-curl --cert client.crt --key client.key https://blue.gw.metal1.okd.marthy.xyz/
+kubectl -n color-gateways get secret gw-client-apple -o jsonpath='{.data.tls\.crt}' | base64 -d > apple.crt
+kubectl -n color-gateways get secret gw-client-apple -o jsonpath='{.data.tls\.key}' | base64 -d > apple.key
+curl --cert apple.crt --key apple.key https://red.gw.metal1.okd.marthy.xyz/
 ```
 
-Support per implementation: Traefik v3.8 and Envoy Gateway v1.10 implement `spec.tls.frontend` (ConfigMap with `ca.crt`). HAProxy Unified Gateway v1.1.3 has no documented support; check with a request without a client certificate after changes.
+Support per implementation: Traefik v3.8 and Envoy Gateway v1.10 implement `spec.tls.frontend` (ConfigMap with `ca.crt`). HAProxy Unified Gateway 1.1 does not support it: the Gateways accept the field and report the listener Programmed, but blue, yellow and green answer without a client certificate (verified 2026-12-10). Its docs list no frontend client-certificate validation in the conformance features, and list the HAProxy Ingress Controller's mTLS annotations as not carried over. No Subject check is possible there either.

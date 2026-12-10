@@ -94,7 +94,13 @@ spec:
   hostnames:
   - orange.gw.metal1.okd.marthy.xyz
   rules:
-  - backendRefs:
+  # Subject check (client-cert-authz.yaml): only CN=apple matches, everything else gets 404.
+  - matches:
+    - headers:
+      - type: RegularExpression
+        name: X-Forwarded-Client-Cert
+        value: '(.*;)?Subject="CN=apple"(;.*)?'
+    backendRefs:
     - name: nginx
       port: 80
 ---

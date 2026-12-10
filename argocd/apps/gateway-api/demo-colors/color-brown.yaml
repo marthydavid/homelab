@@ -94,7 +94,19 @@ spec:
   hostnames:
   - brown.gw.metal1.okd.marthy.xyz
   rules:
-  - backendRefs:
+  # Subject check (client-cert-authz.yaml): only CN=apple gets through.
+  - filters:
+    - type: ExtensionRef
+      extensionRef:
+        group: traefik.io
+        kind: Middleware
+        name: client-cert-info
+    - type: ExtensionRef
+      extensionRef:
+        group: traefik.io
+        kind: Middleware
+        name: client-cert-authz
+    backendRefs:
     - name: nginx
       port: 80
 ---

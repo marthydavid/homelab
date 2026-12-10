@@ -1,0 +1,185 @@
+# Only client certificates with Subject CN=apple reach the nginx pods. The Gateways' frontend validation
+# (gateways.yaml) only checks that the certificate was signed by the gateway client CA; the Subject is
+# checked per implementation:
+#
+# Envoy Gateway (purple, orange, pink): ClientTrafficPolicy below makes Envoy replace any client-sent
+#   X-Forwarded-Client-Cert header with the verified certificate's details (SanitizeSet), e.g.
+#   Hash=...;Subject="CN=apple". The colour HTTPRoutes only match when that header contains
+#   Subject="CN=apple", so other certificates get 404 (no matching route).
+#
+# Traefik (red, gray, brown): no built-in Subject check. Two Middlewares per colour namespace, used as
+#   ExtensionRef filters on the HTTPRoutes: passTLSClientCert overwrites X-Forwarded-Tls-Client-Cert-Info
+#   with the verified certificate's Subject CN (URL-encoded: Subject%3D%22CN%3Dapple%22), then forwardAuth
+#   asks client-cert-authz (a tiny nginx, below) which answers 204 for CN=apple and 403 otherwise.
+#
+# HAProxy Unified Gateway (blue, yellow, green): 1.1.3 does not enforce client certificates at all, so
+#   there is nothing to check the Subject of.
+#
+# To allow another Subject: add it to the HTTPRoute regex (Envoy colours) and to the nginx map (Traefik).
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: client-cert-subject
+  namespace: color-gateways
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: purple-orange
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: pink
+  headers:
+    xForwardedClientCert:
+      mode: SanitizeSet
+      certDetailsToAdd:
+      - Subject
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: client-cert-authz
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-conf
+  namespace: client-cert-authz
+data:
+  default.conf: |
+    # Traefik forwardAuth target. The header is set by Traefik's passTLSClientCert from the verified
+    # client certificate (leaf first; ',' separates certificates). nginx ignores header names with '_'.
+    map $http_x_forwarded_tls_client_cert_info $client_cert_allowed {
+      default 0;
+      "~^Subject%3D%22CN%3Dapple%22(%2C|$)" 1;
+    }
+    server {
+      listen 8080;
+      access_log /dev/stdout;
+      location = /healthz { return 200; }
+      location / {
+        if ($client_cert_allowed) { return 204; }
+        return 403;
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: client-cert-authz
+  namespace: client-cert-authz
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: client-cert-authz
+  template:
+    metadata:
+      labels:
+        app: client-cert-authz
+    spec:
+      containers:
+      - name: nginx
+        image: docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine
+        ports:
+        - name: http
+          containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: conf
+          mountPath: /etc/nginx/conf.d
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+      - name: conf
+        configMap:
+          name: nginx-conf
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: client-cert-authz
+  namespace: client-cert-authz
+spec:
+  selector:
+    app: client-cert-authz
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: client-cert-info
+  namespace: red
+spec:
+  passTLSClientCert:
+    info:
+      subject:
+        commonName: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: client-cert-authz
+  namespace: red
+spec:
+  forwardAuth:
+    address: http://client-cert-authz.client-cert-authz.svc.cluster.local/
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: client-cert-info
+  namespace: gray
+spec:
+  passTLSClientCert:
+    info:
+      subject:
+        commonName: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: client-cert-authz
+  namespace: gray
+spec:
+  forwardAuth:
+    address: http://client-cert-authz.client-cert-authz.svc.cluster.local/
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: client-cert-info
+  namespace: brown
+spec:
+  passTLSClientCert:
+    info:
+      subject:
+        commonName: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: client-cert-authz
+  namespace: brown
+spec:
+  forwardAuth:
+    address: http://client-cert-authz.client-cert-authz.svc.cluster.local/
