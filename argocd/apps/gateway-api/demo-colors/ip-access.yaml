@@ -1,0 +1,117 @@
+# Source IP access lists for the colour pages: allow 192.168.0.0/16, deny 172.16.0.0/24 (the deny wins;
+# everything else is refused because it is not on the allowlist). Applied before the client certificate
+# Subject check (client-cert-authz.yaml), per implementation:
+#
+#   Envoy Gateway (purple, orange, pink): SecurityPolicy on both Gateways (all their listeners), 403.
+#   HAProxy Unified Gateway (blue, yellow, green): Backend CR on each HTTPRoute backendRef with
+#     http-request deny rules, 403. Needs the namespace in HugConf trustedBackendCRNamespaces.
+#   Traefik (red, gray, brown): Middleware ip-allowlist (ipAllowList, 403) as the first ExtensionRef
+#     filter. Traefik has no deny-list middleware, so 172.16.0.0/24 is refused by client-cert-authz (nginx
+#     geo on the client IP Traefik passes in X-Forwarded-For).
+#
+# All gateway Services use externalTrafficPolicy Local (Envoy Gateway's default), so the gateways see the
+# real client IP instead of a node IP.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: ip-access
+  namespace: color-gateways
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: purple-orange
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: pink
+  authorization:
+    defaultAction: Deny
+    rules:
+    - name: denylist
+      action: Deny
+      principal:
+        clientCIDRs:
+        - 172.16.0.0/24
+    - name: allowlist
+      action: Allow
+      principal:
+        clientCIDRs:
+        - 192.168.0.0/16
+---
+apiVersion: gate.v3.haproxy.org/v3
+kind: Backend
+metadata:
+  name: ip-access
+  namespace: blue
+spec:
+  http_request_rule_list:
+  - type: deny
+    deny_status: 403
+    cond: if
+    cond_test: '{ src 172.16.0.0/24 }'
+  - type: deny
+    deny_status: 403
+    cond: unless
+    cond_test: '{ src 192.168.0.0/16 }'
+---
+apiVersion: gate.v3.haproxy.org/v3
+kind: Backend
+metadata:
+  name: ip-access
+  namespace: yellow
+spec:
+  http_request_rule_list:
+  - type: deny
+    deny_status: 403
+    cond: if
+    cond_test: '{ src 172.16.0.0/24 }'
+  - type: deny
+    deny_status: 403
+    cond: unless
+    cond_test: '{ src 192.168.0.0/16 }'
+---
+apiVersion: gate.v3.haproxy.org/v3
+kind: Backend
+metadata:
+  name: ip-access
+  namespace: green
+spec:
+  http_request_rule_list:
+  - type: deny
+    deny_status: 403
+    cond: if
+    cond_test: '{ src 172.16.0.0/24 }'
+  - type: deny
+    deny_status: 403
+    cond: unless
+    cond_test: '{ src 192.168.0.0/16 }'
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: ip-allowlist
+  namespace: red
+spec:
+  ipAllowList:
+    sourceRange:
+    - 192.168.0.0/16
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: ip-allowlist
+  namespace: gray
+spec:
+  ipAllowList:
+    sourceRange:
+    - 192.168.0.0/16
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: ip-allowlist
+  namespace: brown
+spec:
+  ipAllowList:
+    sourceRange:
+    - 192.168.0.0/16

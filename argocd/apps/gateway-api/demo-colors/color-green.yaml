@@ -97,6 +97,13 @@ spec:
   - backendRefs:
     - name: nginx
       port: 80
+      # Source IP allow/deny list (ip-access.yaml).
+      filters:
+      - type: ExtensionRef
+        extensionRef:
+          group: gate.v3.haproxy.org
+          kind: Backend
+          name: ip-access
 ---
 # Plain HTTP only redirects to https.
 apiVersion: gateway.networking.k8s.io/v1

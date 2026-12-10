@@ -94,8 +94,13 @@ spec:
   hostnames:
   - brown.gw.metal1.okd.marthy.xyz
   rules:
-  # Subject check (client-cert-authz.yaml): only CN=apple gets through.
+  # Source IP allowlist (ip-access.yaml), then the Subject check and IP denylist (client-cert-authz.yaml).
   - filters:
+    - type: ExtensionRef
+      extensionRef:
+        group: traefik.io
+        kind: Middleware
+        name: ip-allowlist
     - type: ExtensionRef
       extensionRef:
         group: traefik.io
