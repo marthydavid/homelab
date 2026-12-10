@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "24f271e84b855a43c769eef210b8b9fcaadbb9f7",
-  "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-09T15:05:15Z",
-  "subject": "feat(gateway-api): serve the colour demo over HTTPS",
-  "body": "Wildcard Let's Encrypt certificate for *.gw.metal1.okd.marthy.xyz in\ncolor-gateways, an https listener on every Gateway (HUG 443, Traefik\nwebsecure 8443 / brownsecure 8444 exposed as 443), colour HTTPRoutes on\nhttps only and a 301 redirect route per colour on http.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
+  "drySha": "97667416947abd19f04510134daee048814b256e",
+  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+  "date": "2026-12-10T08:42:25Z",
+  "subject": "chore(deps): update helm release argo-cd to 10.20.7 (#2134)",
+  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }

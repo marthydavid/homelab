@@ -5,6 +5,6 @@ To hydrate the manifests in this repository, run the following commands:
 ```shell
 git clone https://github.com/marthydavid/homelab
 # cd into the cloned directory
-git checkout 24f271e84b855a43c769eef210b8b9fcaadbb9f7
+git checkout 97667416947abd19f04510134daee048814b256e
 kustomize build ./argocd/apps/gateway-api/demo-colors --enable-helm --load-restrictor LoadRestrictionsNone
 ```

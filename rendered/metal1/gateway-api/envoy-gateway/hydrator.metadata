@@ -1,0 +1,7 @@
+{
+  "repoURL": "https://github.com/marthydavid/homelab",
+  "drySha": "97667416947abd19f04510134daee048814b256e",
+  "commands": [
+    "kustomize build ./argocd/apps/gateway-api/envoy-gateway --enable-helm --load-restrictor LoadRestrictionsNone"
+  ]
+}
