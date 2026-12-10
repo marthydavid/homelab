@@ -13473,6 +13473,8 @@ spec:
     type: RollingUpdate
   template:
     metadata:
+      annotations:
+        hug.marthy.xyz/hugconf-revision: "1"
       labels:
         app.kubernetes.io/instance: hug-blue-yellow
         app.kubernetes.io/name: haproxy-unified-gateway
@@ -13557,6 +13559,8 @@ spec:
     type: RollingUpdate
   template:
     metadata:
+      annotations:
+        hug.marthy.xyz/hugconf-revision: "1"
       labels:
         app.kubernetes.io/instance: hug-green
         app.kubernetes.io/name: haproxy-unified-gateway

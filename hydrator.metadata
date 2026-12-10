@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "56f4f9c420b0052bf6ed0a2fb4c6db9202364872",
+  "drySha": "4d27332db76692ed4999364beacc62d41ff6a6fc",
   "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-10T09:34:05Z",
-  "subject": "fix(gateway-api): cap HAProxy maxconn so HUG survives TLS listeners",
-  "body": "With the https listeners every HAProxy worker exits: global maxconn 32000\nis too high for the 1Gi limit once SSL is in use. Give each HUG release a\nHugConf + Global (merge_strategy append) with maxconn 4000.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
+  "date": "2026-12-10T09:41:36Z",
+  "subject": "fix(gateway-api): restart HUG pods so they load the maxconn HugConf",
+  "body": "The HUG controller reads its HugConf only at startup; the HugConf/Global\nfrom the previous change were created after the pods started, so HAProxy\nstill runs with maxconn 32000 and keeps exiting. A pod annotation rolls the\nDeployments; bump it on future HugConf/Global changes.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
 }
