@@ -15,6 +15,11 @@ metadata:
 apiVersion: v1
 kind: Namespace
 metadata:
+  name: client-cert-authz
+---
+apiVersion: v1
+kind: Namespace
+metadata:
   labels:
     gateway.marthy.xyz/client-ca: "true"
   name: color-gateways
@@ -95,6 +100,29 @@ kind: ConfigMap
 metadata:
   name: nginx-html
   namespace: brown
+---
+apiVersion: v1
+data:
+  default.conf: |
+    # Traefik forwardAuth target. The header is set by Traefik's passTLSClientCert from the verified
+    # client certificate (leaf first; ',' separates certificates). nginx ignores header names with '_'.
+    map $http_x_forwarded_tls_client_cert_info $client_cert_allowed {
+      default 0;
+      "~^Subject%3D%22CN%3Dapple%22(%2C|$)" 1;
+    }
+    server {
+      listen 8080;
+      access_log /dev/stdout;
+      location = /healthz { return 200; }
+      location / {
+        if ($client_cert_allowed) { return 204; }
+        return 403;
+      }
+    }
+kind: ConfigMap
+metadata:
+  name: nginx-conf
+  namespace: client-cert-authz
 ---
 apiVersion: v1
 data:
@@ -223,6 +251,19 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
+  name: client-cert-authz
+  namespace: client-cert-authz
+spec:
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+  selector:
+    app: client-cert-authz
+---
+apiVersion: v1
+kind: Service
+metadata:
   name: nginx
   namespace: gray
 spec:
@@ -410,6 +451,54 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  name: client-cert-authz
+  namespace: client-cert-authz
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: client-cert-authz
+  template:
+    metadata:
+      labels:
+        app: client-cert-authz
+    spec:
+      containers:
+        - image: docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine
+          name: nginx
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            limits:
+              memory: 64Mi
+            requests:
+              cpu: 10m
+              memory: 16Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - mountPath: /etc/nginx/conf.d
+              name: conf
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - configMap:
+            name: nginx-conf
+          name: conf
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
   name: nginx
   namespace: gray
 spec:
@@ -746,10 +835,10 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: gw-client-demo
+  name: gw-client-apple
   namespace: color-gateways
 spec:
-  commonName: gw-client-demo
+  commonName: apple
   duration: 2160h
   issuerRef:
     group: cert-manager.io
@@ -759,7 +848,28 @@ spec:
     algorithm: ECDSA
     rotationPolicy: Always
     size: 384
-  secretName: gw-client-demo
+  secretName: gw-client-apple
+  usages:
+    - client auth
+    - digital signature
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: gw-client-pear
+  namespace: color-gateways
+spec:
+  commonName: pear
+  duration: 2160h
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: gateway-client-ca
+  privateKey:
+    algorithm: ECDSA
+    rotationPolicy: Always
+    size: 384
+  secretName: gw-client-pear
   usages:
     - client auth
     - digital signature
@@ -781,6 +891,25 @@ spec:
     rotationPolicy: Always
     size: 384
   secretName: gw-wildcard-tls
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: client-cert-subject
+  namespace: color-gateways
+spec:
+  headers:
+    xForwardedClientCert:
+      certDetailsToAdd:
+        - Subject
+      mode: SanitizeSet
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: purple-orange
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: pink
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: EnvoyProxy
@@ -1131,6 +1260,17 @@ spec:
     - backendRefs:
         - name: nginx
           port: 80
+      filters:
+        - extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: client-cert-info
+          type: ExtensionRef
+        - extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: client-cert-authz
+          type: ExtensionRef
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -1168,6 +1308,17 @@ spec:
     - backendRefs:
         - name: nginx
           port: 80
+      filters:
+        - extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: client-cert-info
+          type: ExtensionRef
+        - extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: client-cert-authz
+          type: ExtensionRef
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -1242,6 +1393,11 @@ spec:
     - backendRefs:
         - name: nginx
           port: 80
+      matches:
+        - headers:
+            - name: X-Forwarded-Client-Cert
+              type: RegularExpression
+              value: (.*;)?Subject="CN=apple"(;.*)?
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -1279,6 +1435,11 @@ spec:
     - backendRefs:
         - name: nginx
           port: 80
+      matches:
+        - headers:
+            - name: X-Forwarded-Client-Cert
+              type: RegularExpression
+              value: (.*;)?Subject="CN=apple"(;.*)?
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -1316,6 +1477,11 @@ spec:
     - backendRefs:
         - name: nginx
           port: 80
+      matches:
+        - headers:
+            - name: X-Forwarded-Client-Cert
+              type: RegularExpression
+              value: (.*;)?Subject="CN=apple"(;.*)?
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -1353,6 +1519,17 @@ spec:
     - backendRefs:
         - name: nginx
           port: 80
+      filters:
+        - extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: client-cert-info
+          type: ExtensionRef
+        - extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: client-cert-authz
+          type: ExtensionRef
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -1410,3 +1587,63 @@ spec:
             scheme: https
             statusCode: 301
           type: RequestRedirect
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: client-cert-authz
+  namespace: brown
+spec:
+  forwardAuth:
+    address: http://client-cert-authz.client-cert-authz.svc.cluster.local/
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: client-cert-info
+  namespace: brown
+spec:
+  passTLSClientCert:
+    info:
+      subject:
+        commonName: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: client-cert-authz
+  namespace: gray
+spec:
+  forwardAuth:
+    address: http://client-cert-authz.client-cert-authz.svc.cluster.local/
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: client-cert-info
+  namespace: gray
+spec:
+  passTLSClientCert:
+    info:
+      subject:
+        commonName: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: client-cert-authz
+  namespace: red
+spec:
+  forwardAuth:
+    address: http://client-cert-authz.client-cert-authz.svc.cluster.local/
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: client-cert-info
+  namespace: red
+spec:
+  passTLSClientCert:
+    info:
+      subject:
+        commonName: true
