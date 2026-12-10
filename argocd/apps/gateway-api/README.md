@@ -236,6 +236,52 @@ sequenceDiagram
     end
 ```
 
+On Envoy Gateway the IP lists are a SecurityPolicy and the Subject check is plain route matching:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant E as Envoy purple-orange
+    participant P as nginx purple
+
+    C->>E: TLS handshake with client certificate
+    E->>E: verify against gateway-client-ca
+    C->>E: GET / Host purple.gw.metal1.okd.marthy.xyz
+    E->>E: SecurityPolicy ip-access, deny 172.16.0.0/24, allow 192.168.0.0/16
+    alt IP not allowed
+        E-->>C: 403
+    else IP allowed
+        E->>E: ClientTrafficPolicy replaces X-Forwarded-Client-Cert with Subject of the verified cert
+        alt HTTPRoute header match Subject="CN=apple"
+            E->>P: proxy request
+            P-->>C: 200
+        else no route matches
+            E-->>C: 404
+        end
+    end
+```
+
+On HAProxy Unified Gateway only the IP lists apply, as `http-request` rules from the Backend CR:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant H as HAProxy blue-yellow
+    participant B as nginx blue
+
+    C->>H: TLS handshake, no client certificate requested
+    C->>H: GET / Host blue.gw.metal1.okd.marthy.xyz
+    H->>H: Backend CR ip-access, deny if src 172.16.0.0/24, deny unless src 192.168.0.0/16
+    alt IP allowed
+        H->>B: proxy request
+        B-->>C: 200
+    else denied
+        H-->>C: 403
+    end
+```
+
 Both Traefik and Envoy Gateway overwrite the client-supplied certificate header, so a client cannot fake `CN=apple`
 by sending the header itself.
 
