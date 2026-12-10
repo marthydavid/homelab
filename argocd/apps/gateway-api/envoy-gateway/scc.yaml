@@ -14,3 +14,23 @@ subjects:
 - apiGroup: rbac.authorization.k8s.io
   kind: Group
   name: system:serviceaccounts:envoy-gateway-system
+---
+# Same binding as a PreSync hook: the chart's certgen Job is a Helm pre-install hook (an Argo CD PreSync
+# hook), which runs before the normal resources above exist, so its pod was rejected by SCC admission.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: scc-nonroot-v2-presync
+  namespace: envoy-gateway-system
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/sync-wave: "-5"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:openshift:scc:nonroot-v2
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: system:serviceaccounts:envoy-gateway-system
