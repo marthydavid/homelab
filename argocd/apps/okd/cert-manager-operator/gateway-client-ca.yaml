@@ -31,7 +31,7 @@ spec:
   renewBefore: 720h
   privateKey:
     algorithm: ECDSA
-    size: 256
+    size: 384
   issuerRef:
     group: cert-manager.io
     kind: Issuer

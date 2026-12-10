@@ -88,6 +88,8 @@ Envoy Gateway creates one Envoy Deployment and LoadBalancer Service per Gateway 
 
 Every Gateway's `https` listener requires a client certificate (Gateway API `spec.tls.frontend.default.validation`, mode `AllowValidOnly`). The CA is a cert-manager self-signed root, `cert-manager/gateway-client-ca` (10 years), exposed as ClusterIssuer `gateway-client-ca` (`argocd/apps/okd/cert-manager-operator/gateway-client-ca.yaml`). trust-manager (`TrustManager/cluster` from the cert-manager operator) copies only its public `ca.crt` into ConfigMap `color-gateways/gateway-client-ca`, which the Gateways reference. Plain `http` still only redirects.
 
+All keys created here (Let's Encrypt wildcard, client CA, client certificates) are ECDSA P-384.
+
 A demo client certificate is issued as `color-gateways/gw-client-demo` (`demo-colors/client-certificates.yaml`):
 
 ```bash
