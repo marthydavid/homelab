@@ -12,8 +12,14 @@ providers:
   # The OKD router serves Ingress/Routes; Traefik only does Gateway API here.
   kubernetesIngress:
     enabled: false
+  # Only for the Middlewares the colour HTTPRoutes use as ExtensionRef filters (client certificate
+  # Subject check, see demo-colors/client-cert-authz.yaml).
   kubernetesCRD:
-    enabled: false
+    enabled: true
+    namespaces:
+    - red
+    - gray
+    - brown
 
 gatewayClass:
   enabled: true
@@ -21,6 +27,11 @@ gatewayClass:
 # Gateways live in argocd/apps/gateway-api/demo-colors.
 gateway:
   enabled: false
+
+# Drop request headers whose names only differ by '_' / '-' etc. (X_Forwarded_Tls_Client_Cert_Info), so a
+# client cannot smuggle a second copy of the client certificate header past passTLSClientCert.
+global:
+  aliasHeadersStrategy: delete
 
 ports:
   web:

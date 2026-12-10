@@ -11,6 +11,18 @@ helmCharts:
   version: 43.1.0
   releaseName: traefik
   namespace: traefik
-  # Gateway API CRDs come from ../crds; the Traefik CRD/Ingress providers are off.
-  includeCRDs: false
+  # Gateway API CRDs come from ../crds. The chart's traefik.io CRDs are installed for the Middlewares;
+  # its Traefik Hub CRDs are dropped below.
+  includeCRDs: true
   valuesFile: values.yaml
+patches:
+- target:
+    group: apiextensions.k8s.io
+    kind: CustomResourceDefinition
+    name: .*\.hub\.traefik\.io
+  patch: |-
+    $patch: delete
+    apiVersion: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    metadata:
+      name: any
