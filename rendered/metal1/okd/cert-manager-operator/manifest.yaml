@@ -92,6 +92,10 @@ metadata:
     argocd.argoproj.io/sync-wave: "2"
   name: cluster
 spec:
+  controllerConfig:
+    overrideArgs:
+      - --dns01-recursive-nameservers-only
+      - --dns01-recursive-nameservers=172.30.0.10:53
   logLevel: Normal
   managementState: Managed
   operatorLogLevel: Normal

@@ -38,7 +38,7 @@ spec:
   domains:
     - filterType: Include
       matchType: Exact
-      name: gw.metal1.okd.marthy.xyz
+      name: marthy.xyz
   provider:
     aws:
       credentials:

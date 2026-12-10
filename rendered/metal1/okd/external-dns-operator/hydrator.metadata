@@ -1,6 +1,6 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "22199c7adf54692efdfe2d9cf32d6abcec8fb519",
+  "drySha": "b39478c7ddd096931c168841e9dde36c5e64f1bf",
   "commands": [
     "kustomize build ./argocd/apps/okd/external-dns-operator --enable-helm --load-restrictor LoadRestrictionsNone"
   ]
