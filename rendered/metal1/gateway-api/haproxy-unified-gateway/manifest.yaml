@@ -13620,6 +13620,54 @@ spec:
             value: "0"
       serviceAccountName: hug-green-haproxy-unified-gateway
 ---
+apiVersion: gate.v3.haproxy.org/v3
+kind: Global
+metadata:
+  name: global
+  namespace: hug-blue-yellow
+spec:
+  merge_strategy: append
+  performance_options:
+    maxconn: 4000
+---
+apiVersion: gate.v3.haproxy.org/v3
+kind: Global
+metadata:
+  name: global
+  namespace: hug-green
+spec:
+  merge_strategy: append
+  performance_options:
+    maxconn: 4000
+---
+apiVersion: gate.v3.haproxy.org/v3
+kind: HugConf
+metadata:
+  name: hugconf
+  namespace: hug-blue-yellow
+spec:
+  globalRef:
+    group: gate.v3.haproxy.org
+    kind: Global
+    name: global
+    namespace: hug-blue-yellow
+  logging:
+    defaultLevel: Info
+---
+apiVersion: gate.v3.haproxy.org/v3
+kind: HugConf
+metadata:
+  name: hugconf
+  namespace: hug-green
+spec:
+  globalRef:
+    group: gate.v3.haproxy.org
+    kind: Global
+    name: global
+    namespace: hug-green
+  logging:
+    defaultLevel: Info
+---
 apiVersion: gateway.networking.k8s.io/v1
 kind: GatewayClass
 metadata:

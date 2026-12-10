@@ -1,6 +1,6 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "22199c7adf54692efdfe2d9cf32d6abcec8fb519",
+  "drySha": "56f4f9c420b0052bf6ed0a2fb4c6db9202364872",
   "commands": [
     "kustomize build ./argocd/apps/gateway-api/haproxy-unified-gateway --enable-helm --load-restrictor LoadRestrictionsNone"
   ]

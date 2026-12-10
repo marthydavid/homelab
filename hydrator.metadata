@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "b39478c7ddd096931c168841e9dde36c5e64f1bf",
+  "drySha": "56f4f9c420b0052bf6ed0a2fb4c6db9202364872",
   "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-10T08:41:00Z",
-  "subject": "fix(metal1): issue the gateway certificate and write the gateway DNS records",
-  "body": "cert-manager: check DNS-01 propagation through the cluster DNS service only;\nthe Route53 nameservers are not reachable on port 53 from metal1, so the\nwildcard challenge never left pending.\n\nExternalDNS gateways: domain filter marthy.xyz instead of\ngw.metal1.okd.marthy.xyz; the operand drops a hosted zone that is a parent\nof the filter, so no record was written. The label filter still limits it\nto the gateway Services.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
+  "date": "2026-12-10T09:34:05Z",
+  "subject": "fix(gateway-api): cap HAProxy maxconn so HUG survives TLS listeners",
+  "body": "With the https listeners every HAProxy worker exits: global maxconn 32000\nis too high for the 1Gi limit once SSL is in use. Give each HUG release a\nHugConf + Global (merge_strategy append) with maxconn 4000.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
 }
