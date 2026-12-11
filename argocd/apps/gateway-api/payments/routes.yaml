@@ -1,0 +1,259 @@
+# HTTPS: the Gateway checked the CA; Envoy replaces X-Forwarded-Client-Cert with the verified Subject
+# and the route only matches CN=tenant-a-app. Other CNs from the same CA get 404.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: tenant-a-https
+  namespace: pay-gateways
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: tenant-a-https
+  headers:
+    xForwardedClientCert:
+      mode: SanitizeSet
+      certDetailsToAdd:
+      - Subject
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: tenant-a-https
+  namespace: pay-gateways
+spec:
+  parentRefs:
+  - name: tenant-a-https
+    sectionName: https
+  hostnames:
+  - tenant-a.pay.metal1.okd.marthy.xyz
+  rules:
+  - matches:
+    - headers:
+      - type: RegularExpression
+        name: X-Forwarded-Client-Cert
+        value: '(.*;)?Subject="CN=tenant-a-app"(;.*)?'
+    backendRefs:
+    - kind: Service
+      name: echo
+      namespace: pay-tenant-a
+      port: 8443
+---
+# Raw TLS: passed through untouched (the Erlang app checks CA and CN). The gateway only checks the
+# source IP and tells the app the real client address with PROXY protocol v2.
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: tenant-a-raw
+  namespace: pay-gateways
+spec:
+  parentRefs:
+  - name: tenant-a-sm1
+    sectionName: tls-passthrough
+  - name: tenant-a-sm2
+    sectionName: tls-passthrough
+  - name: tenant-a-sm3
+    sectionName: tls-passthrough
+  rules:
+  - backendRefs:
+    - kind: Service
+      name: echo
+      namespace: pay-tenant-a
+      port: 9443
+---
+# Attached to the Gateways, not the TCPRoute: Gateway-level is platform-owned, and with only
+# clientCIDRs it is safe on L4 listeners (envoyproxy/gateway#9868 is about HTTP-only fields).
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: tenant-a-raw-source-ip
+  namespace: pay-gateways
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: tenant-a-sm1
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: tenant-a-sm2
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: tenant-a-sm3
+  authorization:
+    defaultAction: Deny
+    rules:
+    - name: allow-registered-sources
+      action: Allow
+      principal:
+        clientCIDRs:
+        - 192.168.10.0/24
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: tenant-a-raw
+  namespace: pay-gateways
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: tenant-a-sm1
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: tenant-a-sm2
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: tenant-a-sm3
+  proxyProtocol:
+    version: V2
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: tenant-a-raw
+  namespace: pay-gateways
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: tenant-a-sm1
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: tenant-a-sm2
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: tenant-a-sm3
+  tcpKeepalive:
+    idleTime: 60s
+    interval: 10s
+    probes: 3
+---
+# HTTPS: the Gateway checked the CA; Envoy replaces X-Forwarded-Client-Cert with the verified Subject
+# and the route only matches CN=tenant-b-app. Other CNs from the same CA get 404.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: tenant-b-https
+  namespace: pay-gateways
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: tenant-b-https
+  headers:
+    xForwardedClientCert:
+      mode: SanitizeSet
+      certDetailsToAdd:
+      - Subject
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: tenant-b-https
+  namespace: pay-gateways
+spec:
+  parentRefs:
+  - name: tenant-b-https
+    sectionName: https
+  hostnames:
+  - tenant-b.pay.metal1.okd.marthy.xyz
+  rules:
+  - matches:
+    - headers:
+      - type: RegularExpression
+        name: X-Forwarded-Client-Cert
+        value: '(.*;)?Subject="CN=tenant-b-app"(;.*)?'
+    backendRefs:
+    - kind: Service
+      name: echo
+      namespace: pay-tenant-b
+      port: 8443
+---
+# Raw TLS: passed through untouched (the Erlang app checks CA and CN). The gateway only checks the
+# source IP and tells the app the real client address with PROXY protocol v2.
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: tenant-b-raw
+  namespace: pay-gateways
+spec:
+  parentRefs:
+  - name: tenant-b-sm1
+    sectionName: tls-passthrough
+  - name: tenant-b-sm2
+    sectionName: tls-passthrough
+  - name: tenant-b-sm3
+    sectionName: tls-passthrough
+  rules:
+  - backendRefs:
+    - kind: Service
+      name: echo
+      namespace: pay-tenant-b
+      port: 9443
+---
+# Attached to the Gateways, not the TCPRoute: Gateway-level is platform-owned, and with only
+# clientCIDRs it is safe on L4 listeners (envoyproxy/gateway#9868 is about HTTP-only fields).
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: tenant-b-raw-source-ip
+  namespace: pay-gateways
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: tenant-b-sm1
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: tenant-b-sm2
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: tenant-b-sm3
+  authorization:
+    defaultAction: Deny
+    rules:
+    - name: allow-registered-sources
+      action: Allow
+      principal:
+        clientCIDRs:
+        - 192.168.11.0/24
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: tenant-b-raw
+  namespace: pay-gateways
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: tenant-b-sm1
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: tenant-b-sm2
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: tenant-b-sm3
+  proxyProtocol:
+    version: V2
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: tenant-b-raw
+  namespace: pay-gateways
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: tenant-b-sm1
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: tenant-b-sm2
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: tenant-b-sm3
+  tcpKeepalive:
+    idleTime: 60s
+    interval: 10s
+    probes: 3

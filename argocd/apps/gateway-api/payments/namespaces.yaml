@@ -1,0 +1,72 @@
+# Platform namespace: Gateways, routes, EnvoyProxy settings and all Envoy Gateway policies.
+# Only the platform team writes here.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pay-gateways
+  labels:
+    pay.marthy.xyz/internal-ca: "true"
+    pay.marthy.xyz/trust-tenant-a: "true"
+    pay.marthy.xyz/trust-tenant-b: "true"
+---
+# Stands in for the systems outside the cluster (e.g. a web frontend) that own the client
+# certificates. Only the test client certificates live here.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pay-clients
+  labels:
+    pay.marthy.xyz/internal-ca: "true"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pay-tenant-a
+  labels:
+    pay.marthy.xyz/tenant: tenant-a
+    pay.marthy.xyz/internal-ca: "true"
+    pay.marthy.xyz/trust-tenant-a: "true"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pay-tenant-b
+  labels:
+    pay.marthy.xyz/tenant: tenant-b
+    pay.marthy.xyz/internal-ca: "true"
+    pay.marthy.xyz/trust-tenant-b: "true"
+---
+# Tenants own their apps, Services, BackendTLSPolicies and ReferenceGrants, nothing that changes
+# how traffic reaches them: no Gateways or ListenerSets of their own, and no Envoy Gateway policies
+# (a route- or Gateway-level SecurityPolicy could widen the source-IP list).
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: pay-tenant-no-gateway-config
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+      - key: pay.marthy.xyz/tenant
+        operator: Exists
+    resourceRules:
+    - apiGroups: ["gateway.networking.k8s.io"]
+      apiVersions: ["*"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["gateways", "listenersets", "httproutes", "grpcroutes", "tcproutes", "tlsroutes", "udproutes"]
+    - apiGroups: ["gateway.envoyproxy.io"]
+      apiVersions: ["*"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["*"]
+  validations:
+  - expression: "false"
+    message: Gateways, routes and Envoy Gateway policies for payment tenants live in pay-gateways (platform team).
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: pay-tenant-no-gateway-config
+spec:
+  policyName: pay-tenant-no-gateway-config
+  validationActions: ["Deny"]
