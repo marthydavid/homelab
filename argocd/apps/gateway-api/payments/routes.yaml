@@ -1,5 +1,6 @@
 # HTTPS: the Gateway checked the CA; Envoy replaces X-Forwarded-Client-Cert with the verified Subject
-# and the route only matches CN=tenant-a-app. Other CNs from the same CA get 404.
+# and the route only matches the allowed client CNs (mobilebank, internetbank, internal system 123).
+# Other CNs from the same CA get 404.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: ClientTrafficPolicy
 metadata:
@@ -32,7 +33,7 @@ spec:
     - headers:
       - type: RegularExpression
         name: X-Forwarded-Client-Cert
-        value: '(.*;)?Subject="CN=tenant-a-app"(;.*)?'
+        value: '(.*;)?Subject="CN=(mobilebank|internetbank|internal system 123)"(;.*)?'
     backendRefs:
     - kind: Service
       name: echo
@@ -129,7 +130,8 @@ spec:
     probes: 3
 ---
 # HTTPS: the Gateway checked the CA; Envoy replaces X-Forwarded-Client-Cert with the verified Subject
-# and the route only matches CN=tenant-b-app. Other CNs from the same CA get 404.
+# and the route only matches the allowed client CNs (mobilebank, internetbank, internal system 123).
+# Other CNs from the same CA get 404.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: ClientTrafficPolicy
 metadata:
@@ -162,7 +164,7 @@ spec:
     - headers:
       - type: RegularExpression
         name: X-Forwarded-Client-Cert
-        value: '(.*;)?Subject="CN=tenant-b-app"(;.*)?'
+        value: '(.*;)?Subject="CN=(mobilebank|internetbank|internal system 123)"(;.*)?'
     backendRefs:
     - kind: Service
       name: echo

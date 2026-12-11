@@ -143,11 +143,49 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: tenant-a-client
+  name: tenant-a-mobilebank
   namespace: pay-clients
 spec:
-  secretName: tenant-a-client
-  commonName: tenant-a-app
+  secretName: tenant-a-mobilebank
+  commonName: "mobilebank"
+  duration: 2160h
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
+  usages: [digital signature, client auth]
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: pay-tenant-a-client-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: tenant-a-internetbank
+  namespace: pay-clients
+spec:
+  secretName: tenant-a-internetbank
+  commonName: "internetbank"
+  duration: 2160h
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
+  usages: [digital signature, client auth]
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: pay-tenant-a-client-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: tenant-a-internal-system-123
+  namespace: pay-clients
+spec:
+  secretName: tenant-a-internal-system-123
+  commonName: "internal system 123"
   duration: 2160h
   privateKey:
     algorithm: ECDSA
@@ -243,11 +281,49 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: tenant-b-client
+  name: tenant-b-mobilebank
   namespace: pay-clients
 spec:
-  secretName: tenant-b-client
-  commonName: tenant-b-app
+  secretName: tenant-b-mobilebank
+  commonName: "mobilebank"
+  duration: 2160h
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
+  usages: [digital signature, client auth]
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: pay-tenant-b-client-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: tenant-b-internetbank
+  namespace: pay-clients
+spec:
+  secretName: tenant-b-internetbank
+  commonName: "internetbank"
+  duration: 2160h
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
+  usages: [digital signature, client auth]
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: pay-tenant-b-client-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: tenant-b-internal-system-123
+  namespace: pay-clients
+spec:
+  secretName: tenant-b-internal-system-123
+  commonName: "internal system 123"
   duration: 2160h
   privateKey:
     algorithm: ECDSA
