@@ -1,0 +1,41 @@
+# Read credentials for every repository under github.com/marthydavid (ArgoCD credential template),
+# from the same GitHub App as argocd-repo-write. Repositories the App is not installed on stay
+# unreadable. Only the GitHub App values come from Vault (secret/argocd).
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  name: argocd-repo-creds-github
+  namespace: argocd
+spec:
+  secretStoreRef:
+    name: vault-backend
+    kind: ClusterSecretStore
+  target:
+    name: argocd-repo-creds-github
+    creationPolicy: Owner
+    template:
+      type: Opaque
+      metadata:
+        labels:
+          argocd.argoproj.io/secret-type: repo-creds
+      data:
+        type: git
+        url: https://github.com/marthydavid
+        githubAppID: "{{ .githubAppID }}"
+        githubAppInstallationID: "{{ .githubAppInstallationID }}"
+        githubAppPrivateKey: "{{ .githubAppPrivateKey }}"
+  data:
+    - secretKey: githubAppID
+      remoteRef:
+        key: secret/argocd
+        property: githubAppID
+    - secretKey: githubAppInstallationID
+      remoteRef:
+        key: secret/argocd
+        property: githubAppInstallationID
+    - secretKey: githubAppPrivateKey
+      remoteRef:
+        key: secret/argocd
+        property: githubAppPrivateKey
