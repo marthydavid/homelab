@@ -8,7 +8,7 @@ resources:
 helmCharts:
 - name: traefik
   repo: https://traefik.github.io/charts
-  version: 43.1.0
+  version: 43.2.0
   releaseName: traefik
   namespace: traefik
   # Gateway API CRDs come from ../crds. The chart's traefik.io CRDs are installed for the Middlewares;
