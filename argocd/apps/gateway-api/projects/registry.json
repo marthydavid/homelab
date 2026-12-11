@@ -1,0 +1,62 @@
+{
+  "_comment": "Client registry and project entry points. Edit, then run ./generate.py and commit the YAML. Lab values: client CAs are played by cert-manager.",
+  "domain": "prj.metal1.okd.marthy.xyz",
+  "sites": {
+    "sm1": "sm1.okd.marthy.xyz",
+    "sm2": "sm2.okd.marthy.xyz",
+    "sm3": "sm3.okd.marthy.xyz"
+  },
+  "cas": {
+    "channels": {
+      "commonName": "channels client CA",
+      "controlled": true
+    },
+    "backoffice": {
+      "commonName": "backoffice client CA",
+      "controlled": true
+    }
+  },
+  "clients": {
+    "mobilebank": {
+      "ca": "channels",
+      "cn": "mobilebank",
+      "sources": ["192.168.10.0/24"],
+      "requestsPerSecond": 50
+    },
+    "internetbank": {
+      "ca": "channels",
+      "cn": "internetbank",
+      "sources": ["192.168.10.0/24"],
+      "requestsPerSecond": 20
+    },
+    "internal-system-123": {
+      "ca": "backoffice",
+      "cn": "internal system 123",
+      "sources": ["192.168.10.0/24"]
+    }
+  },
+  "projects": {
+    "payments": {
+      "namespaces": ["payments-api", "payments-core"],
+      "priorityClass": "payments-critical",
+      "https": {
+        "ip": "192.168.22.40",
+        "backendNamespace": "payments-api",
+        "clients": ["mobilebank", "internetbank"]
+      },
+      "raw": {
+        "ips": {"sm1": "192.168.22.129", "sm2": "192.168.22.145", "sm3": "192.168.22.161"},
+        "backendNamespace": "payments-core",
+        "clients": ["internal-system-123"]
+      }
+    },
+    "accounts": {
+      "namespaces": ["accounts"],
+      "https": {
+        "ip": "192.168.22.41",
+        "backendNamespace": "accounts",
+        "clients": ["mobilebank"]
+      }
+    }
+  }
+}

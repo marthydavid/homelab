@@ -22,7 +22,7 @@ Every colour is `https://<colour>.gw.metal1.okd.marthy.xyz/`. Background, upgrad
 | [`traefik/`](traefik/) | `gateway-api-traefik-metal1` | One Traefik with an entrypoint pair per Gateway, kubernetesCRD provider for Middlewares |
 | [`envoy-gateway/`](envoy-gateway/) | `gateway-api-envoy-gateway-metal1` | Envoy Gateway controller, GatewayClass, SCC for the Envoy pods |
 | [`demo-colors/`](demo-colors/) | `gateway-api-demo-colors-metal1` | Gateways, wildcard certificate, colour apps, client certificates, auth and IP policies |
-| [`payments/`](payments/) | `gateway-api-payments-metal1` | Payment gateway pattern lab: two tenants on Envoy Gateway, HTTPS with CA + CN at the gateway, raw TLS passthrough with per-site IPs and source-IP lists, Erlang test app |
+| [`projects/`](projects/) | `gateway-api-projects-metal1` | Project gateway pattern lab: client registry (`registry.json` + `generate.py`), one Gateway set per project, HTTPS with CA + CN at the gateway, raw TLS passthrough with per-site IPs, Erlang test app |
 
 Supporting pieces outside this directory, all in `argocd/apps/okd/`:
 

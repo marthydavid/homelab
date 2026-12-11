@@ -3,7 +3,7 @@
 #   traefik                  Traefik Proxy (GatewayClass traefik)
 #   haproxy-unified-gateway  HAProxy Unified Gateway (GatewayClass haproxy), one controller per Gateway
 #   demo-colors              colored nginx namespaces, Gateways and HTTPRoutes
-#   payments                 payment gateway pattern lab: two tenants, HTTPS + raw TLS, per-site IPs (Envoy Gateway)
+#   projects                 project gateway pattern lab: client registry, per-project Gateways, HTTPS + raw TLS (Envoy Gateway)
 # Order between the apps is not enforced; SkipDryRunOnMissingResource + retry cover the CRDs.
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet

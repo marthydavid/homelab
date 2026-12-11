@@ -13,10 +13,10 @@
 #   192.168.22.21  Traefik                  brown
 #   192.168.22.30  Envoy Gateway            purple + orange
 #   192.168.22.31  Envoy Gateway            pink
-#   192.168.22.40  Envoy Gateway            payments tenant-a HTTPS (argocd/apps/gateway-api/payments)
-#   192.168.22.41  Envoy Gateway            payments tenant-b HTTPS
-#   192.168.22.128/25 is not in this pool: per-site pools pay-sm1/2/3 (.128/28, .144/28, .160/28),
-#   announced only from that site, defined in argocd/apps/gateway-api/payments/metallb-sites.yaml.
+#   192.168.22.40  Envoy Gateway            project payments HTTPS (argocd/apps/gateway-api/projects)
+#   192.168.22.41  Envoy Gateway            project accounts HTTPS
+#   192.168.22.128/25 is not in this pool: per-site pools site-sm1/2/3 (.128/28, .144/28, .160/28),
+#   announced only from that site, defined in argocd/apps/gateway-api/projects/metallb-sites.yaml.
 apiVersion: metallb.io/v1beta1
 kind: IPAddressPool
 metadata:

@@ -1,12 +1,12 @@
 # Lives in this app, not okd-metallb-operator: the pools only validate once that app has shrunk pool
 # "gateways" to 192.168.22.0/25, and this app retries until then.
-# Per-site IPs for long-lived raw TCP: an IP from pay-sm1 is only ever
+# Per-site IPs for long-lived raw TCP: an IP from site-sm1 is only ever
 # announced from site sm1, so emptying another site never moves its connections. On metal1 a site is one
 # node; in production the nodeSelector is the site's topology.kubernetes.io/zone.
 apiVersion: metallb.io/v1beta1
 kind: IPAddressPool
 metadata:
-  name: pay-sm1
+  name: site-sm1
   namespace: metallb-system
   annotations:
     argocd.argoproj.io/sync-wave: "3"
@@ -18,13 +18,13 @@ spec:
 apiVersion: metallb.io/v1beta1
 kind: BGPAdvertisement
 metadata:
-  name: pay-sm1
+  name: site-sm1
   namespace: metallb-system
   annotations:
     argocd.argoproj.io/sync-wave: "3"
 spec:
   ipAddressPools:
-  - pay-sm1
+  - site-sm1
   aggregationLength: 32
   peers:
   - crs354
@@ -32,13 +32,13 @@ spec:
   - matchLabels:
       kubernetes.io/hostname: sm1.okd.marthy.xyz
 ---
-# Per-site IPs for long-lived raw TCP: an IP from pay-sm2 is only ever
+# Per-site IPs for long-lived raw TCP: an IP from site-sm2 is only ever
 # announced from site sm2, so emptying another site never moves its connections. On metal1 a site is one
 # node; in production the nodeSelector is the site's topology.kubernetes.io/zone.
 apiVersion: metallb.io/v1beta1
 kind: IPAddressPool
 metadata:
-  name: pay-sm2
+  name: site-sm2
   namespace: metallb-system
   annotations:
     argocd.argoproj.io/sync-wave: "3"
@@ -50,13 +50,13 @@ spec:
 apiVersion: metallb.io/v1beta1
 kind: BGPAdvertisement
 metadata:
-  name: pay-sm2
+  name: site-sm2
   namespace: metallb-system
   annotations:
     argocd.argoproj.io/sync-wave: "3"
 spec:
   ipAddressPools:
-  - pay-sm2
+  - site-sm2
   aggregationLength: 32
   peers:
   - crs354
@@ -64,13 +64,13 @@ spec:
   - matchLabels:
       kubernetes.io/hostname: sm2.okd.marthy.xyz
 ---
-# Per-site IPs for long-lived raw TCP: an IP from pay-sm3 is only ever
+# Per-site IPs for long-lived raw TCP: an IP from site-sm3 is only ever
 # announced from site sm3, so emptying another site never moves its connections. On metal1 a site is one
 # node; in production the nodeSelector is the site's topology.kubernetes.io/zone.
 apiVersion: metallb.io/v1beta1
 kind: IPAddressPool
 metadata:
-  name: pay-sm3
+  name: site-sm3
   namespace: metallb-system
   annotations:
     argocd.argoproj.io/sync-wave: "3"
@@ -82,13 +82,13 @@ spec:
 apiVersion: metallb.io/v1beta1
 kind: BGPAdvertisement
 metadata:
-  name: pay-sm3
+  name: site-sm3
   namespace: metallb-system
   annotations:
     argocd.argoproj.io/sync-wave: "3"
 spec:
   ipAddressPools:
-  - pay-sm3
+  - site-sm3
   aggregationLength: 32
   peers:
   - crs354
