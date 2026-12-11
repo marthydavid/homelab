@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "d28fcaae31629b8ff5aa736a802b8720a747862c",
-  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-11T00:52:34Z",
-  "subject": "chore(deps): update docker.io/traefik docker tag to v3.8.2 (#2145)",
-  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
+  "drySha": "b1e828d6136239a9f614501d8da67c5e68739f06",
+  "author": "David Marthy <marthy.david@gmail.com>",
+  "date": "2026-12-11T20:48:19Z",
+  "subject": "chore(metallb): limit pool gateways on metal1 to 192.168.22.0/25",
+  "body": "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
 }

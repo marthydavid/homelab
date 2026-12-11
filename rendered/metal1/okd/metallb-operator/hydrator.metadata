@@ -1,6 +1,6 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "d6ce4ba7525f4ac7987ff991043eb9ec35bdfc8b",
+  "drySha": "b1e828d6136239a9f614501d8da67c5e68739f06",
   "commands": [
     "kustomize build ./argocd/apps/okd/metallb-operator --enable-helm --load-restrictor LoadRestrictionsNone"
   ]
