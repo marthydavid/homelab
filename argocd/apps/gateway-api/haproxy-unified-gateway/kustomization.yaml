@@ -20,7 +20,7 @@ resources:
 helmCharts:
 - name: haproxy-unified-gateway
   repo: https://haproxytech.github.io/helm-charts
-  version: 1.4.2
+  version: 1.5.0
   releaseName: hug-blue-yellow
   namespace: hug-blue-yellow
   valuesFile: values.yaml
@@ -28,7 +28,7 @@ helmCharts:
   - values-blue-yellow.yaml
 - name: haproxy-unified-gateway
   repo: https://haproxytech.github.io/helm-charts
-  version: 1.4.2
+  version: 1.5.0
   releaseName: hug-green
   namespace: hug-green
   valuesFile: values.yaml
