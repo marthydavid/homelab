@@ -1,0 +1,9 @@
+resources:
+- namespace.yaml
+- cudn.yaml
+- frrconfiguration.yaml
+- routeadvertisements.yaml
+- web.yaml
+- subnets28.yaml
+- demoudn2.yaml
+- control.yaml
