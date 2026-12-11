@@ -34,6 +34,7 @@ This is the repo for my homelab
 |----|----|----|----|----|----|----|
 | HP  | [Z2G4](https://support.hp.com/us-en/product/hp-z2-tower-g4-workstation/20063240/document/c06100744) | Core [G5400](https://ark.intel.com/content/www/us/en/ark/products/129951/intel-pentium-gold-g5400-processor-4m-cache-3-70-ghz.html) | 32GB | 250GB SSD     |                                | 1x1Gig |
 | HP  | [Z2G4](https://support.hp.com/us-en/product/hp-z2-tower-g4-workstation/20063240/document/c06100744) | Core [G5400](https://ark.intel.com/content/www/us/en/ark/products/129951/intel-pentium-gold-g5400-processor-4m-cache-3-70-ghz.html) | 32GB | 250GB SSD     |                                | 1x1Gig |
+| Dell01 | OptiPlex 3050 | Core i3-7100T | 32GB DDR4 | 256GB SSD (PM87) | 1TB NVMe (WD SN580) | 1x1Gig |
 | Dell02 | OptiPlex 3060 (tag J4QTGY2) | Core [i3-8100T](https://ark.intel.com/content/www/us/en/ark/products/129944/intel-core-i38100t-processor-6m-cache-3-10-ghz.html) | 8GB DDR4 | 256GB NVMe (WD SN520) | | 1x1Gig |
 | Dell03 | OptiPlex 3070 (tag B9KG933) | Core i3-9100T | 8GB DDR4 | 256GB NVMe (Samsung PM991) | | 1x1Gig |
 | RPi 1 |  RPi 4b 8GB  | 4core ARMv8 | 8GB | 500GB SSD | -     | 1Gig |
