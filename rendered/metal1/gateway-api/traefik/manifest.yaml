@@ -4857,7 +4857,7 @@ metadata:
     app.kubernetes.io/instance: traefik-traefik
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
-    app.kubernetes.io/version: v3.8.1
+    app.kubernetes.io/version: v3.8.2
     helm.sh/chart: traefik-43.1.0
   name: traefik
   namespace: traefik
@@ -4869,7 +4869,7 @@ metadata:
     app.kubernetes.io/instance: traefik-traefik
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
-    app.kubernetes.io/version: v3.8.1
+    app.kubernetes.io/version: v3.8.2
     helm.sh/chart: traefik-43.1.0
   name: traefik
   namespace: traefik
@@ -4888,7 +4888,7 @@ metadata:
     app.kubernetes.io/instance: traefik-traefik
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
-    app.kubernetes.io/version: v3.8.1
+    app.kubernetes.io/version: v3.8.2
     helm.sh/chart: traefik-43.1.0
   name: traefik-traefik
 rules:
@@ -4994,7 +4994,7 @@ metadata:
     app.kubernetes.io/instance: traefik-traefik
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
-    app.kubernetes.io/version: v3.8.1
+    app.kubernetes.io/version: v3.8.2
     helm.sh/chart: traefik-43.1.0
   name: traefik
   namespace: traefik
@@ -5014,7 +5014,7 @@ metadata:
     app.kubernetes.io/instance: traefik-traefik
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
-    app.kubernetes.io/version: v3.8.1
+    app.kubernetes.io/version: v3.8.2
     helm.sh/chart: traefik-43.1.0
   name: traefik-traefik
 roleRef:
@@ -5036,7 +5036,7 @@ metadata:
     app.kubernetes.io/instance: traefik-traefik
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
-    app.kubernetes.io/version: v3.8.1
+    app.kubernetes.io/version: v3.8.2
     external-dns.marthy.xyz/publish: "true"
     helm.sh/chart: traefik-43.1.0
   name: traefik
@@ -5067,7 +5067,7 @@ metadata:
     app.kubernetes.io/instance: traefik-traefik
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
-    app.kubernetes.io/version: v3.8.1
+    app.kubernetes.io/version: v3.8.2
     external-dns.marthy.xyz/publish: "true"
     helm.sh/chart: traefik-43.1.0
   name: traefik-brown
@@ -5095,7 +5095,7 @@ metadata:
     app.kubernetes.io/instance: traefik-traefik
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
-    app.kubernetes.io/version: v3.8.1
+    app.kubernetes.io/version: v3.8.2
     helm.sh/chart: traefik-43.1.0
   name: traefik
   namespace: traefik
@@ -5121,7 +5121,7 @@ spec:
         app.kubernetes.io/instance: traefik-traefik
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: traefik
-        app.kubernetes.io/version: v3.8.1
+        app.kubernetes.io/version: v3.8.2
     spec:
       automountServiceAccountToken: true
       containers:
@@ -5159,7 +5159,7 @@ spec:
                   fieldPath: metadata.namespace
             - name: USER
               value: traefik
-          image: docker.io/traefik:v3.8.1
+          image: docker.io/traefik:v3.8.2
           imagePullPolicy: IfNotPresent
           lifecycle: null
           livenessProbe:
@@ -5234,7 +5234,7 @@ metadata:
     app.kubernetes.io/instance: traefik-traefik
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
-    app.kubernetes.io/version: v3.8.1
+    app.kubernetes.io/version: v3.8.2
     helm.sh/chart: traefik-43.1.0
   name: traefik
 spec:

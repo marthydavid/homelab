@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "558a89bdfe10f3dda3615559abc766ff636df7b3",
+  "drySha": "d28fcaae31629b8ff5aa736a802b8720a747862c",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-10T11:11:51Z",
-  "subject": "chore(deps): update helm release argo-cd to 10.20.9 (#2142)",
+  "date": "2026-12-11T00:52:34Z",
+  "subject": "chore(deps): update docker.io/traefik docker tag to v3.8.2 (#2145)",
   "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }
