@@ -11,6 +11,10 @@
 #   192.168.22.11  HAProxy Unified Gateway  green
 #   192.168.22.20  Traefik                  red + gray
 #   192.168.22.21  Traefik                  brown
+#   192.168.22.30  Envoy Gateway            purple + orange
+#   192.168.22.31  Envoy Gateway            pink
+#   192.168.22.128/25 is kept out of this pool for per-site pools (an address announced only from
+#   the nodes of one site), which are defined where they are used.
 apiVersion: metallb.io/v1beta1
 kind: IPAddressPool
 metadata:
@@ -20,7 +24,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "3"
 spec:
   addresses:
-  - 192.168.22.0/24
+  - 192.168.22.0/25
   autoAssign: false
   avoidBuggyIPs: true
 ---
