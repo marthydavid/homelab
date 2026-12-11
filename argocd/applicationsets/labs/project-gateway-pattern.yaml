@@ -1,0 +1,54 @@
+# Lab kept in a private repository (github.com/marthydavid/project-gateway-pattern, path lab), deployed
+# to metal1. Read access comes from the argocd-repo-creds-github credential template; the GitHub App
+# must be installed on that repository. Synced directly, not through the Source Hydrator, which would
+# need write access to the private repository.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: project-gateway-pattern
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  goTemplate: true
+  goTemplateOptions:
+  - missingkey=error
+  generators:
+  - clusters:
+      selector:
+        matchExpressions:
+        - key: homelab/cluster
+          operator: In
+          values:
+          - metal1
+  template:
+    metadata:
+      name: project-gateway-pattern-{{ .name }}
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/marthydavid/project-gateway-pattern
+        targetRevision: main
+        path: lab
+      destination:
+        server: '{{ .server }}'
+        # every manifest sets its own namespace
+        namespace: platform-gateways
+      syncPolicy:
+        syncOptions:
+        - ServerSideApply=true
+        - SkipDryRunOnMissingResource=true
+        retry:
+          limit: 10
+          backoff:
+            duration: 30s
+            factor: 2
+            maxDuration: 10m
+  templatePatch: |
+    {{- if eq (index .metadata.labels "homelab/auto-sync") "true" }}
+    spec:
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+    {{- end }}
