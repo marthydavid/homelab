@@ -1,8 +1,7 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "092654ec19f8d52f071a580d1ca9fac381230ce0",
-  "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-10T12:38:33Z",
-  "subject": "fix(cert-manager): check DNS-01 against Route53 authoritative nameservers on metal1",
-  "body": "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
+  "drySha": "5b119560ffb5c850a9d7783bd64ee69506897c9c",
+  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+  "date": "2026-12-09T14:22:39Z",
+  "subject": "chore(deps): update helm release app-template to 5.4.0"
 }

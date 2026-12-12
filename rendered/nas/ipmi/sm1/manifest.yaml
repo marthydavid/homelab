@@ -5,7 +5,7 @@ metadata:
     app.kubernetes.io/instance: sm1-ipmi
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: sm1-ipmi
-    helm.sh/chart: app-template-5.3.0
+    helm.sh/chart: app-template-5.4.0
   name: sm1-ipmi
   namespace: sm-ipmi
 ---
@@ -21,7 +21,7 @@ metadata:
     app.kubernetes.io/instance: sm1-ipmi
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: sm1-ipmi
-    helm.sh/chart: app-template-5.3.0
+    helm.sh/chart: app-template-5.4.0
   name: sm1-ipmi
   namespace: sm-ipmi
 ---
@@ -33,7 +33,7 @@ metadata:
     app.kubernetes.io/instance: sm1-ipmi
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: sm1-ipmi
-    helm.sh/chart: app-template-5.3.0
+    helm.sh/chart: app-template-5.4.0
   name: sm1-ipmi
   namespace: sm-ipmi
 spec:

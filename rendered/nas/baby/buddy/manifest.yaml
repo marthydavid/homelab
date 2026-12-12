@@ -5,7 +5,7 @@ metadata:
     app.kubernetes.io/instance: babybuddy
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: babybuddy
-    helm.sh/chart: app-template-5.3.0
+    helm.sh/chart: app-template-5.4.0
   name: babybuddy
   namespace: baby
 ---
@@ -17,7 +17,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: babybuddy
     app.kubernetes.io/service: babybuddy
-    helm.sh/chart: app-template-5.3.0
+    helm.sh/chart: app-template-5.4.0
   name: babybuddy
   namespace: baby
 spec:
@@ -42,7 +42,7 @@ metadata:
     app.kubernetes.io/instance: babybuddy
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: babybuddy
-    helm.sh/chart: app-template-5.3.0
+    helm.sh/chart: app-template-5.4.0
   name: babybuddy
   namespace: baby
 spec:
@@ -127,7 +127,7 @@ metadata:
     app.kubernetes.io/instance: babybuddy
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: babybuddy
-    helm.sh/chart: app-template-5.3.0
+    helm.sh/chart: app-template-5.4.0
   name: babybuddy
   namespace: baby
 spec:

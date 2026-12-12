@@ -5,7 +5,7 @@ metadata:
     app.kubernetes.io/instance: sonarr
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: sonarr
-    helm.sh/chart: app-template-5.3.0
+    helm.sh/chart: app-template-5.4.0
   name: sonarr
   namespace: mediarr
 ---
@@ -17,7 +17,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: sonarr
     app.kubernetes.io/service: sonarr
-    helm.sh/chart: app-template-5.3.0
+    helm.sh/chart: app-template-5.4.0
   name: sonarr
   namespace: mediarr
 spec:
@@ -42,7 +42,7 @@ metadata:
     app.kubernetes.io/instance: sonarr
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: sonarr
-    helm.sh/chart: app-template-5.3.0
+    helm.sh/chart: app-template-5.4.0
   name: sonarr
   namespace: mediarr
 spec:
@@ -144,7 +144,7 @@ metadata:
     app.kubernetes.io/instance: sonarr
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: sonarr
-    helm.sh/chart: app-template-5.3.0
+    helm.sh/chart: app-template-5.4.0
   name: sonarr
   namespace: mediarr
 spec:

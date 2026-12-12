@@ -1,6 +1,6 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "f2132776196300b7c4d9e7c92cec42d7da677c56",
+  "drySha": "5b119560ffb5c850a9d7783bd64ee69506897c9c",
   "commands": [
     "kustomize build ./argocd/apps/truenas/tautulli/overlays/nas --enable-helm --load-restrictor LoadRestrictionsNone"
   ]

@@ -5,6 +5,6 @@ To hydrate the manifests in this repository, run the following commands:
 ```shell
 git clone https://github.com/marthydavid/homelab
 # cd into the cloned directory
-git checkout 7230b2cfec9faf4682344b58ee2d20066fd294d7
+git checkout 5b119560ffb5c850a9d7783bd64ee69506897c9c
 kustomize build ./argocd/apps/truenas/prowlarr/overlays/nas --enable-helm --load-restrictor LoadRestrictionsNone
 ```

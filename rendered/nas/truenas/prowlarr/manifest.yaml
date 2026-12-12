@@ -5,7 +5,7 @@ metadata:
     app.kubernetes.io/instance: prowlarr
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: prowlarr
-    helm.sh/chart: app-template-5.3.0
+    helm.sh/chart: app-template-5.4.0
   name: prowlarr
   namespace: mediarr
 ---
@@ -17,7 +17,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: prowlarr
     app.kubernetes.io/service: prowlarr
-    helm.sh/chart: app-template-5.3.0
+    helm.sh/chart: app-template-5.4.0
   name: prowlarr
   namespace: mediarr
 spec:
@@ -42,7 +42,7 @@ metadata:
     app.kubernetes.io/instance: prowlarr
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: prowlarr
-    helm.sh/chart: app-template-5.3.0
+    helm.sh/chart: app-template-5.4.0
   name: prowlarr
   namespace: mediarr
 spec:
@@ -137,7 +137,7 @@ metadata:
     app.kubernetes.io/instance: prowlarr
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: prowlarr
-    helm.sh/chart: app-template-5.3.0
+    helm.sh/chart: app-template-5.4.0
   name: prowlarr
   namespace: mediarr
 spec:

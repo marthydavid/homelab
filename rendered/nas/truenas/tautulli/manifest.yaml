@@ -5,7 +5,7 @@ metadata:
     app.kubernetes.io/instance: tautulli
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: tautulli
-    helm.sh/chart: app-template-5.3.0
+    helm.sh/chart: app-template-5.4.0
   name: tautulli
   namespace: mediarr
 ---
@@ -17,7 +17,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: tautulli
     app.kubernetes.io/service: tautulli
-    helm.sh/chart: app-template-5.3.0
+    helm.sh/chart: app-template-5.4.0
   name: tautulli
   namespace: mediarr
 spec:
@@ -42,7 +42,7 @@ metadata:
     app.kubernetes.io/instance: tautulli
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: tautulli
-    helm.sh/chart: app-template-5.3.0
+    helm.sh/chart: app-template-5.4.0
   name: tautulli
   namespace: mediarr
 spec:
@@ -125,7 +125,7 @@ metadata:
     app.kubernetes.io/instance: tautulli
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: tautulli
-    helm.sh/chart: app-template-5.3.0
+    helm.sh/chart: app-template-5.4.0
   name: tautulli
   namespace: mediarr
 spec:
