@@ -1,0 +1,72 @@
+superuser:
+  existingSecret: netbox-superuser
+existingSecret: netbox-config
+
+allowedHosts:
+- netbox.marthy.xyz
+- "*"
+loginRequired: true
+timeZone: Europe/Budapest
+preferIPv4: true
+enforceGlobalUnique: false   # VRFs (metal1 provisioning, UDNs) may overlap
+changelogRetention: 365
+releaseCheck:
+  url: null
+
+externalDatabase:
+  host: netbox-postgres-rw
+  port: 5432
+  database: netbox
+  username: netbox
+  existingSecretName: netbox-postgres-app
+  existingSecretKey: password
+
+postgresql:
+  enabled: false
+valkey:
+  enabled: false
+tasksDatabase:
+  host: netbox-kv
+  port: 6379
+cachingDatabase:
+  host: netbox-kv
+  port: 6379
+
+persistence:
+  enabled: true
+  storageClass: openebs-zfspv
+  size: 2Gi
+
+resourcesPreset: none
+resources:
+  requests:
+    cpu: 50m
+    memory: 512Mi
+  limits:
+    memory: 1536Mi
+
+worker:
+  resourcesPreset: none
+  resources:
+    requests:
+      cpu: 20m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    external-dns.alpha.kubernetes.io/alias: "true"
+    external-dns.alpha.kubernetes.io/target: internal-ing.marthy.xyz
+    nginx.ingress.kubernetes.io/whitelist-source-range: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+  hosts:
+  - host: netbox.marthy.xyz
+    paths:
+    - /
+  tls:
+  - secretName: netbox-tls
+    hosts:
+    - netbox.marthy.xyz

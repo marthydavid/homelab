@@ -1,0 +1,28 @@
+# Dedicated CNPG cluster; the operator creates Secret netbox-postgres-app (user netbox, db netbox)
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  name: netbox-postgres
+  namespace: netbox
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.6
+  primaryUpdateStrategy: unsupervised
+  bootstrap:
+    initdb:
+      database: netbox
+      owner: netbox
+  storage:
+    size: 5Gi
+    storageClass: openebs-zfspv
+  postgresql:
+    parameters:
+      timezone: "Europe/Budapest"
+  resources:
+    requests:
+      cpu: 20m
+      memory: 256Mi
+    limits:
+      memory: 1Gi

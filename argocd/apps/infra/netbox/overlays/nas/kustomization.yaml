@@ -1,0 +1,13 @@
+namespace: netbox
+resources:
+- ../../secrets.yaml
+- ../../postgres.yaml
+- ../../valkey.yaml
+helmCharts:
+- name: netbox
+  repo: https://charts.netbox.oss.netboxlabs.com/
+  version: 8.4.7
+  releaseName: netbox
+  namespace: netbox
+  skipTests: true
+  valuesFile: ../../values.yaml
