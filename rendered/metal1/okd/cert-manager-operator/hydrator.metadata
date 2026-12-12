@@ -1,6 +1,6 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "a87438642d34fa4beebc3817c139f46fb4535faa",
+  "drySha": "092654ec19f8d52f071a580d1ca9fac381230ce0",
   "commands": [
     "kustomize build ./argocd/apps/okd/cert-manager-operator --enable-helm --load-restrictor LoadRestrictionsNone"
   ]

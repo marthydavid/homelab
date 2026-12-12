@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "59b01cae888f709c0dee8f7313231020bbb33386",
+  "drySha": "092654ec19f8d52f071a580d1ca9fac381230ce0",
   "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-11T20:58:32Z",
-  "subject": "feat(argocd): GitHub App read credential template and private lab ApplicationSet",
+  "date": "2026-12-10T12:38:33Z",
+  "subject": "fix(cert-manager): check DNS-01 against Route53 authoritative nameservers on metal1",
   "body": "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
 }
