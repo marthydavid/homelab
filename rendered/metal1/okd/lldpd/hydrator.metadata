@@ -1,0 +1,7 @@
+{
+  "repoURL": "https://github.com/marthydavid/homelab",
+  "drySha": "59b01cae888f709c0dee8f7313231020bbb33386",
+  "commands": [
+    "kustomize build ./argocd/apps/okd/lldpd --enable-helm --load-restrictor LoadRestrictionsNone"
+  ]
+}

@@ -1,0 +1,80 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  labels:
+    pod-security.kubernetes.io/audit: privileged
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/warn: privileged
+    security.openshift.io/scc.podSecurityLabelSync: "false"
+  name: lldpd
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: lldpd
+  namespace: lldpd
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: lldpd-scc-privileged
+  namespace: lldpd
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:openshift:scc:privileged
+subjects:
+  - kind: ServiceAccount
+    name: lldpd
+    namespace: lldpd
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: lldpd
+  namespace: lldpd
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: lldpd
+  template:
+    metadata:
+      annotations:
+        openshift.io/required-scc: privileged
+      labels:
+        app.kubernetes.io/name: lldpd
+    spec:
+      containers:
+        - args:
+            - -I
+            - eno*,enp*
+            - -m
+            - 192.168.11.*
+          image: ghcr.io/lldpd/lldpd:1.0.23@sha256:cec30dd15b04e15605ba03155f4bff217c61e923b9bb9e8e346d432ceba64b4d
+          name: lldpd
+          resources:
+            limits:
+              memory: 64Mi
+            requests:
+              cpu: 5m
+              memory: 16Mi
+          securityContext:
+            capabilities:
+              add:
+                - NET_RAW
+                - NET_ADMIN
+                - SYS_CHROOT
+          volumeMounts:
+            - mountPath: /etc/os-release
+              name: os-release
+              readOnly: true
+      hostNetwork: true
+      priorityClassName: system-node-critical
+      serviceAccountName: lldpd
+      tolerations:
+        - operator: Exists
+      volumes:
+        - hostPath:
+            path: /etc/os-release
+            type: File
+          name: os-release

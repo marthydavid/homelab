@@ -34578,6 +34578,45 @@ kind: ExternalSecret
 metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "2"
+  name: argocd-repo-creds-github
+  namespace: argocd
+spec:
+  data:
+    - remoteRef:
+        key: secret/argocd
+        property: githubAppID
+      secretKey: githubAppID
+    - remoteRef:
+        key: secret/argocd
+        property: githubAppInstallationID
+      secretKey: githubAppInstallationID
+    - remoteRef:
+        key: secret/argocd
+        property: githubAppPrivateKey
+      secretKey: githubAppPrivateKey
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: vault-backend
+  target:
+    creationPolicy: Owner
+    name: argocd-repo-creds-github
+    template:
+      data:
+        githubAppID: '{{ .githubAppID }}'
+        githubAppInstallationID: '{{ .githubAppInstallationID }}'
+        githubAppPrivateKey: '{{ .githubAppPrivateKey }}'
+        type: git
+        url: https://github.com/marthydavid
+      metadata:
+        labels:
+          argocd.argoproj.io/secret-type: repo-creds
+      type: Opaque
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
   name: argocd-repo-write
   namespace: argocd
 spec:
