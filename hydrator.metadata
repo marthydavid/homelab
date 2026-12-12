@@ -1,8 +1,7 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "b1e828d6136239a9f614501d8da67c5e68739f06",
-  "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-11T20:48:19Z",
-  "subject": "chore(metallb): limit pool gateways on metal1 to 192.168.22.0/25",
-  "body": "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
+  "drySha": "1706f5ba6a33d35cb01c84ad721115cf2d7fbf5c",
+  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+  "date": "2026-12-11T07:30:18Z",
+  "subject": "chore(deps): update helm release haproxy-unified-gateway to 1.5.0"
 }
