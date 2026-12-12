@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: lldpd
+  namespace: lldpd
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: lldpd
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: lldpd
+      annotations:
+        openshift.io/required-scc: privileged
+    spec:
+      serviceAccountName: lldpd
+      hostNetwork: true # also gives the host UTS namespace, so the system name is the node name
+      priorityClassName: system-node-critical
+      tolerations:
+      - operator: Exists
+      containers:
+      - name: lldpd
+        image: ghcr.io/lldpd/lldpd:1.0.23@sha256:cec30dd15b04e15605ba03155f4bff217c61e923b9bb9e8e346d432ceba64b4d
+        # -d foreground (image entrypoint); -I physical NICs only (not br-ex, OVN ports or VLAN
+        # subinterfaces); -m advertise the VLAN 11 node IP, not the 172.22 provisioning address
+        args: ["-I", "eno*,enp*", "-m", "192.168.11.*"]
+        securityContext:
+          capabilities:
+            # SYS_CHROOT: lldpd's privsep child chroots; CRI-O's default capability set lacks it
+            add: [NET_RAW, NET_ADMIN, SYS_CHROOT]
+        resources:
+          requests: { cpu: 5m, memory: 16Mi }
+          limits: { memory: 64Mi }
+        volumeMounts:
+        - name: os-release
+          mountPath: /etc/os-release
+          readOnly: true
+      volumes:
+      - name: os-release
+        hostPath:
+          path: /etc/os-release
+          type: File
