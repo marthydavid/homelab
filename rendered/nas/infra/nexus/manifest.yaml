@@ -1114,7 +1114,7 @@ spec:
                 secretKeyRef:
                   key: password
                   name: nexus-redhat-registry
-          image: docker.io/alpine/k8s:1.37.3
+          image: docker.io/alpine/k8s:1.37.4
           name: configure
           securityContext:
             allowPrivilegeEscalation: false

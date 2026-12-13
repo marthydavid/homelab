@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "900afd3dbf2fba2b2c37c74e4e39ca5cf4cd28b0",
-  "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-12T15:41:22Z",
-  "subject": "feat(netbox): add inventory collect + sync scripts",
-  "body": "collect.sh dumps CRS354/GDL-Main addressing, DHCP leases, ARP and the\nclusters' LoadBalancer IPs and UDNs; sync.py upserts sites, VRFs, roles,\nASNs, VLANs, prefixes, IP ranges and IP addresses into NetBox via the REST\nAPI (idempotent, tags synced/discovered, never deletes).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
+  "drySha": "59b3aa2892d07dc5d02d33699da7ea7586691614",
+  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+  "date": "2026-12-13T06:12:50Z",
+  "subject": "chore(deps): update docker.io/alpine/k8s docker tag to v1.37.4 (#2156)",
+  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }
