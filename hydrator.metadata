@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "59b3aa2892d07dc5d02d33699da7ea7586691614",
+  "drySha": "b0d3172a6d80f3db2d2fb95438d88c26db37a566",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-13T06:12:50Z",
-  "subject": "chore(deps): update docker.io/alpine/k8s docker tag to v1.37.4 (#2156)",
+  "date": "2026-12-13T06:13:45Z",
+  "subject": "chore(deps): update docker.io/valkey/valkey docker tag to v8.1.13 (#2157)",
   "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }
