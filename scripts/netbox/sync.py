@@ -143,6 +143,8 @@ class NB:
             raise SystemExit(f"{method} {path} {body} -> {e.code} {e.read().decode()[:500]}")
 
     def find(self, ep, **q):
+        if self.dry and 0 in q.values():  # depends on an object a dry run did not create
+            return None
         qs = "&".join(f"{k}={urllib.parse.quote(str(v))}" for k, v in q.items())
         res = self.req("GET", f"{ep}/?{qs}&limit=2")["results"]
         return res[0] if res else None
@@ -240,7 +242,14 @@ def main():
                   "role": role[r], "status": st, "description": desc, "is_pool": pool, "mark_utilized": util, "tags": T})
 
     # metal1 UDN subnets + nas/metal1 live data
-    udns = json.load(open(os.path.join(d, "metal1-udn.json")))
+    def load(name):
+        path = os.path.join(d, name)
+        if not os.path.exists(path):
+            print(f"WARN: {name} missing, skipped", file=sys.stderr)
+            return []
+        return json.load(open(path))
+
+    udns = load("metal1-udn.json")
     for u in udns:
         net = u["spec"]["network"]
         for sub in (net.get("layer2") or net.get("layer3") or {}).get("subnets", []):
@@ -266,17 +275,7 @@ def main():
         ip(a, vr, st, rl, dns, desc)
         documented.add(a.split("/")[0])
 
-    # Kubernetes LoadBalancer IPs
-    for ctx, cluster in (("metal1", "metal1"), ("sm4", "nas")):
-        for s in json.load(open(os.path.join(d, f"{ctx}-lbsvc.json"))):
-            for a in s["ips"]:
-                if a in documented:
-                    continue
-                pl = 24
-                ip(f"{a}/{pl}", None, "active", "vip", "", f"{cluster} LoadBalancer {s['ns']}/{s['name']}")
-                documented.add(a)
-
-    # RouterOS leases + ARP
+    # mask of the most specific global prefix containing an address
     prefixes = [ipaddress.ip_network(p[0]) for p in PREFIXES if p[3] is None]
     def plen(a):
         best = None
@@ -284,6 +283,17 @@ def main():
             if ipaddress.ip_address(a) in n and (best is None or n.prefixlen > best.prefixlen):
                 best = n
         return best.prefixlen if best else None
+
+    # Kubernetes LoadBalancer IPs
+    for ctx, cluster in (("metal1", "metal1"), ("sm4", "nas")):
+        for s in load(f"{ctx}-lbsvc.json"):
+            for a in s["ips"]:
+                if a in documented:
+                    continue
+                ip(f"{a}/{plen(a) or 32}", None, "active", "vip", "", f"{cluster} LoadBalancer {s['ns']}/{s['name']}")
+                documented.add(a)
+
+    # RouterOS leases + ARP
 
     seen = {}
     for router in ("crs", "gdl"):
