@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: valkey
-        image: docker.io/valkey/valkey:8.1.4-alpine
+        image: docker.io/valkey/valkey:8.1.13-alpine
         args: ["--save", "", "--appendonly", "no"]
         ports:
         - name: valkey
