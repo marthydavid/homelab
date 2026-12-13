@@ -1,0 +1,981 @@
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  labels:
+    app.kubernetes.io/instance: netbox
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: netbox
+    app.kubernetes.io/version: v4.7.7
+    helm.sh/chart: netbox-8.4.7
+  name: netbox
+  namespace: netbox
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  labels:
+    app.kubernetes.io/instance: netbox
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: netbox
+    app.kubernetes.io/version: v4.7.7
+    helm.sh/chart: netbox-8.4.7
+  name: netbox
+  namespace: netbox
+rules:
+  - apiGroups:
+      - apps
+    resources:
+      - statefulsets
+      - deployments
+      - replicasets
+    verbs:
+      - get
+      - list
+      - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  labels:
+    app.kubernetes.io/instance: netbox
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: netbox
+    app.kubernetes.io/version: v4.7.7
+    helm.sh/chart: netbox-8.4.7
+  name: netbox
+  namespace: netbox
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: netbox
+subjects:
+  - kind: ServiceAccount
+    name: netbox
+    namespace: netbox
+---
+apiVersion: v1
+data:
+  configuration.py: |2-
+
+    """
+    This file serves as a base configuration for Netbox
+    https://netboxlabs.com/docs/netbox/en/stable/configuration/
+    """
+
+    import json
+    import os
+    import re
+    from pathlib import Path
+
+    import yaml
+
+
+    def _deep_merge(source, destination):
+        """Inspired by https://stackoverflow.com/a/20666342"""
+        for key, value in source.items():
+            dst_value = destination.get(key)
+
+            if isinstance(value, dict) and isinstance(dst_value, dict):
+                _deep_merge(value, dst_value)
+            else:
+                destination[key] = value
+
+        return destination
+
+
+    def _load_yaml() -> None:
+        """Load YAML from files"""
+        extra_config_base = Path("/run/config/extra")
+        config_files = [Path("/run/config/netbox/netbox.yaml")]
+
+        config_files.extend(sorted(extra_config_base.glob("*/*.yaml")))
+
+        for config_file in config_files:
+            with open(config_file, "r", encoding="utf-8") as f:
+                config = yaml.safe_load(f)
+            _deep_merge(config, globals())
+
+
+    def _read_secret(secret_name: str, secret_key: str, default: str | None = None) -> str | None:
+        """Read secret from file"""
+        try:
+            secret = open(
+                f"/run/secrets/{secret_name}/{secret_key}",
+                "r",
+                encoding="utf-8",
+            )
+        except EnvironmentError:
+            return default
+        with secret:
+            return secret.read().strip()
+
+
+    CORS_ORIGIN_REGEX_WHITELIST = []
+    DATABASES = {}
+    EMAIL = {}
+    REDIS = {}
+
+    _load_yaml()
+
+    provided_secret_name = os.getenv("SECRET_NAME", "netbox")
+
+    DATABASES["default"]["PASSWORD"] = _read_secret(provided_secret_name, "db_password")
+    EMAIL["PASSWORD"] = _read_secret(provided_secret_name, "email_password")
+    REDIS["tasks"]["PASSWORD"] = _read_secret(provided_secret_name, "tasks_password")
+    REDIS["caching"]["PASSWORD"] = _read_secret(provided_secret_name, "cache_password")
+    SECRET_KEY = _read_secret(provided_secret_name, "secret_key")
+
+    # Read API token peppers from secret (JSON with integer or string keys)
+    _peppers_raw = _read_secret(provided_secret_name, "api_token_peppers")
+    if _peppers_raw:
+        try:
+            API_TOKEN_PEPPERS = {int(k): v for k, v in json.loads(_peppers_raw).items()}
+        except (json.JSONDecodeError, ValueError, TypeError) as exc:
+            raise ValueError(
+                f"Invalid api_token_peppers secret: expected a JSON object mapping numeric "
+                f'string keys to string values, e.g. {{"1": "random-string..."}}. '
+                f"Keys are converted to integers at load time. Error: {exc}"
+            ) from exc
+
+    # Post-process certain values
+    CORS_ORIGIN_REGEX_WHITELIST = [re.compile(r) for r in CORS_ORIGIN_REGEX_WHITELIST]
+    if "SENTINELS" in REDIS["tasks"]:
+        REDIS["tasks"]["SENTINELS"] = [tuple(x.split(r":")) for x in REDIS["tasks"]["SENTINELS"]]
+    if "SENTINELS" in REDIS["caching"]:
+        REDIS["caching"]["SENTINELS"] = [tuple(x.split(r":")) for x in REDIS["caching"]["SENTINELS"]]
+    if ALLOWED_HOSTS_INCLUDES_POD_ID:
+        ALLOWED_HOSTS.append(os.getenv("POD_IP"))
+  netbox.yaml: |-
+    ALLOWED_HOSTS: ["netbox.marthy.xyz","*"]
+    ALLOWED_HOSTS_INCLUDES_POD_ID: true
+
+    DATABASES:
+      default:
+        HOST: "netbox-postgres-rw"
+        USER: "netbox"
+        NAME: "netbox"
+        PORT: 5432
+        ENGINE: "django.db.backends.postgresql"
+        OPTIONS:
+          sslmode: prefer
+          target_session_attrs: read-write
+        CONN_MAX_AGE: 300
+        DISABLE_SERVER_SIDE_CURSORS: false
+
+    ADMINS: []
+    ALLOW_TOKEN_RETRIEVAL: false
+    AUTH_PASSWORD_VALIDATORS: []
+    ALLOWED_URL_SCHEMES: ["file","ftp","ftps","http","https","irc","mailto","sftp","ssh","tel","telnet","tftp","vnc","xmpp"]
+    BANNER_BOTTOM: ""
+    BANNER_LOGIN: ""
+    BANNER_TOP: ""
+    BASE_PATH: ""
+    CHANGELOG_RETENTION: 365
+    CUSTOM_VALIDATORS: {}
+    DEFAULT_USER_PREFERENCES: {}
+    CORS_ORIGIN_ALLOW_ALL: false
+    CORS_ORIGIN_WHITELIST: []
+    CORS_ORIGIN_REGEX_WHITELIST: []
+    CSRF_TRUSTED_ORIGINS: []
+    DATA_UPLOAD_MAX_MEMORY_SIZE: 2621440
+    DEBUG: false
+    DEFAULT_LANGUAGE: "en-us"
+
+    EMAIL:
+      SERVER: "localhost"
+      PORT: 25
+      USERNAME: ""
+      USE_SSL: false
+      USE_TLS: false
+      SSL_CERTFILE: ""
+      SSL_KEYFILE: ""
+      TIMEOUT: 10
+      FROM_EMAIL: ""
+
+    ENFORCE_GLOBAL_UNIQUE: false
+    EXEMPT_VIEW_PERMISSIONS: []
+    FIELD_CHOICES: {}
+    FILE_UPLOAD_MAX_MEMORY_SIZE: 2621440
+    GRAPHQL_ENABLED: true
+    HTTP_PROXIES: {}
+    INTERNAL_IPS: ["127.0.0.1","::1"]
+    JOB_RETENTION: 90
+    LOGGING: {}
+    LOGIN_PERSISTENCE: false
+    LOGIN_REQUIRED: true
+    LOGIN_TIMEOUT: 1209600
+    LOGOUT_REDIRECT_URL: "home"
+    MAINTENANCE_MODE: false
+    MAPS_URL: "https://maps.google.com/?q="
+    MAX_PAGE_SIZE: 1000
+    MEDIA_ROOT: /opt/netbox/netbox/media
+    STORAGES: {}
+    METRICS_ENABLED: false
+    PAGINATE_COUNT: 50
+    PLUGINS: []
+    PLUGINS_CONFIG: {}
+    POWERFEED_DEFAULT_AMPERAGE: 15
+    POWERFEED_DEFAULT_MAX_UTILIZATION: 80
+    POWERFEED_DEFAULT_VOLTAGE: 120
+    PREFER_IPV4: true
+    RACK_ELEVATION_DEFAULT_UNIT_HEIGHT: 22
+    RACK_ELEVATION_DEFAULT_UNIT_WIDTH: 220
+    REMOTE_AUTH_ENABLED: false
+    REMOTE_AUTH_BACKEND: ["netbox.authentication.RemoteUserBackend"]
+    REMOTE_AUTH_HEADER: "HTTP_REMOTE_USER"
+    REMOTE_AUTH_USER_FIRST_NAME: "HTTP_REMOTE_USER_FIRST_NAME"
+    REMOTE_AUTH_USER_LAST_NAME: "HTTP_REMOTE_USER_LAST_NAME"
+    REMOTE_AUTH_USER_EMAIL: "HTTP_REMOTE_USER_EMAIL"
+    REMOTE_AUTH_AUTO_CREATE_USER: false
+    REMOTE_AUTH_AUTO_CREATE_GROUPS: false
+    REMOTE_AUTH_DEFAULT_GROUPS: []
+    REMOTE_AUTH_DEFAULT_PERMISSIONS: {}
+    REMOTE_AUTH_GROUP_SYNC_ENABLED: false
+    REMOTE_AUTH_GROUP_HEADER: "HTTP_REMOTE_USER_GROUP"
+    REMOTE_AUTH_SUPERUSER_GROUPS: []
+    REMOTE_AUTH_SUPERUSERS: []
+    REMOTE_AUTH_STAFF_GROUPS: []
+    REMOTE_AUTH_STAFF_USERS: []
+    REMOTE_AUTH_GROUP_SEPARATOR: "|"
+    RELEASE_CHECK_URL: null
+
+    REDIS:
+      tasks:
+        HOST: "netbox-kv"
+        PORT: 6379
+        USERNAME: ""
+        DATABASE: 0
+        SSL: false
+        INSECURE_SKIP_TLS_VERIFY: false
+        CA_CERT_PATH: ""
+      caching:
+        HOST: "netbox-kv"
+        PORT: 6379
+        USERNAME: ""
+        DATABASE: 1
+        SSL: false
+        INSECURE_SKIP_TLS_VERIFY: false
+        CA_CERT_PATH: ""
+
+    REPORTS_ROOT: /opt/netbox/netbox/reports
+    RQ_DEFAULT_TIMEOUT: 300
+    SCRIPTS_ROOT: /opt/netbox/netbox/scripts
+    CSRF_COOKIE_NAME: "csrftoken"
+    SESSION_COOKIE_NAME: sessionid
+    TRANSLATION_ENABLED: true
+    TIME_ZONE: "Europe/Budapest"
+    DATE_FORMAT: "N j, Y"
+    SHORT_DATE_FORMAT: "Y-m-d"
+    TIME_FORMAT: "g:i a"
+    SHORT_TIME_FORMAT: "H:i:s"
+    DATETIME_FORMAT: "N j, Y g:i a"
+    SHORT_DATETIME_FORMAT: "Y-m-d H:i"
+kind: ConfigMap
+metadata:
+  labels:
+    app.kubernetes.io/instance: netbox
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: netbox
+    app.kubernetes.io/version: v4.7.7
+    helm.sh/chart: netbox-8.4.7
+  name: netbox
+  namespace: netbox
+---
+apiVersion: v1
+data:
+  cache_password: ""
+  tasks_password: ""
+kind: Secret
+metadata:
+  labels:
+    app.kubernetes.io/instance: netbox
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: netbox
+    app.kubernetes.io/version: v4.7.7
+    helm.sh/chart: netbox-8.4.7
+  name: netbox-kv
+  namespace: netbox
+type: Opaque
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/instance: netbox
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: netbox
+    app.kubernetes.io/version: v4.7.7
+    helm.sh/chart: netbox-8.4.7
+  name: netbox
+  namespace: netbox
+spec:
+  ports:
+    - name: http
+      nodePort: null
+      port: 80
+      protocol: TCP
+      targetPort: http
+  selector:
+    app.kubernetes.io/component: netbox
+    app.kubernetes.io/instance: netbox
+    app.kubernetes.io/name: netbox
+  sessionAffinity: None
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: netbox-kv
+  namespace: netbox
+spec:
+  ports:
+    - name: valkey
+      port: 6379
+      targetPort: valkey
+  selector:
+    app.kubernetes.io/name: netbox-kv
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  labels:
+    app.kubernetes.io/instance: netbox
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: netbox
+    app.kubernetes.io/version: v4.7.7
+    helm.sh/chart: netbox-8.4.7
+  name: netbox-media
+  namespace: netbox
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+  storageClassName: openebs-zfspv
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/component: netbox
+    app.kubernetes.io/instance: netbox
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: netbox
+    app.kubernetes.io/version: v4.7.7
+    helm.sh/chart: netbox-8.4.7
+  name: netbox
+  namespace: netbox
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: netbox
+      app.kubernetes.io/instance: netbox
+      app.kubernetes.io/name: netbox
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        checksum/config: 69d2b3f7b716e5b96ca69c7d4d83f551d90dc7637641287bfc10469c46eadf99
+      labels:
+        app.kubernetes.io/component: netbox
+        app.kubernetes.io/instance: netbox
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: netbox
+        app.kubernetes.io/version: v4.7.7
+        helm.sh/chart: netbox-8.4.7
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: SUPERUSER_NAME
+              valueFrom:
+                secretKeyRef:
+                  key: username
+                  name: netbox-superuser
+            - name: SUPERUSER_EMAIL
+              valueFrom:
+                secretKeyRef:
+                  key: email
+                  name: netbox-superuser
+            - name: GRANIAN_WORKERS
+              value: "1"
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: status.podIP
+          image: ghcr.io/netbox-community/netbox:v4.7.7
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            successThreshold: 1
+            tcpSocket:
+              port: http
+            timeoutSeconds: 1
+          name: netbox
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              httpHeaders:
+                - name: Host
+                  value: netbox.marthy.xyz
+              path: /login/
+              port: http
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              memory: 1536Mi
+            requests:
+              cpu: 50m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seLinuxOptions: {}
+            seccompProfile:
+              type: RuntimeDefault
+          startupProbe:
+            failureThreshold: 100
+            httpGet:
+              httpHeaders:
+                - name: Host
+                  value: netbox.marthy.xyz
+              path: /login/
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          volumeMounts:
+            - mountPath: /etc/netbox/config/configuration.py
+              name: config
+              readOnly: true
+              subPath: configuration.py
+            - mountPath: /run/config/netbox
+              name: config
+              readOnly: true
+            - mountPath: /run/secrets/netbox
+              name: secrets
+              readOnly: true
+            - mountPath: /tmp
+              name: netbox-tmp
+            - mountPath: /opt/netbox/netbox/media
+              name: media
+              subPath: ""
+            - mountPath: /opt/unit
+              name: optunit
+            - mountPath: /run/secrets/superuser_password
+              name: secrets
+              readOnly: true
+              subPath: superuser_password
+            - mountPath: /run/secrets/superuser_api_token
+              name: secrets
+              readOnly: true
+              subPath: superuser_api_token
+      initContainers:
+        - command:
+            - /bin/sh
+            - -c
+            - mkdir -p /opt/unit/state /opt/unit/tmp
+          image: docker.io/busybox:1.38.0
+          imagePullPolicy: IfNotPresent
+          name: init-dirs
+          resources:
+            limits:
+              cpu: 150m
+              ephemeral-storage: 2Gi
+              memory: 192Mi
+            requests:
+              cpu: 100m
+              ephemeral-storage: 50Mi
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seLinuxOptions: {}
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /opt/unit
+              name: optunit
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: Always
+        supplementalGroups: []
+        sysctls: []
+      serviceAccountName: netbox
+      volumes:
+        - configMap:
+            name: netbox
+          name: config
+        - name: secrets
+          projected:
+            sources:
+              - secret:
+                  items:
+                    - key: secret_key
+                      path: secret_key
+                  name: netbox-config
+              - secret:
+                  items:
+                    - key: api_token_peppers
+                      path: api_token_peppers
+                  name: netbox-config
+                  optional: true
+              - secret:
+                  items:
+                    - key: email_password
+                      path: email_password
+                  name: netbox-config
+              - secret:
+                  items:
+                    - key: password
+                      path: superuser_password
+                    - key: api_token
+                      path: superuser_api_token
+                  name: netbox-superuser
+              - secret:
+                  items:
+                    - key: password
+                      path: db_password
+                  name: netbox-postgres-app
+              - secret:
+                  items:
+                    - key: tasks_password
+                      path: tasks_password
+                  name: netbox-kv
+              - secret:
+                  items:
+                    - key: cache_password
+                      path: cache_password
+                  name: netbox-kv
+        - emptyDir:
+            medium: Memory
+          name: netbox-tmp
+        - emptyDir:
+            medium: Memory
+          name: optunit
+        - name: media
+          persistentVolumeClaim:
+            claimName: netbox-media
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/name: netbox-kv
+  name: netbox-kv
+  namespace: netbox
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: netbox-kv
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: netbox-kv
+    spec:
+      containers:
+        - args:
+            - --save
+            - ""
+            - --appendonly
+            - "no"
+          image: docker.io/valkey/valkey:8.1.4-alpine
+          name: valkey
+          ports:
+            - containerPort: 6379
+              name: valkey
+          readinessProbe:
+            exec:
+              command:
+                - valkey-cli
+                - ping
+            periodSeconds: 10
+          resources:
+            limits:
+              memory: 256Mi
+            requests:
+              cpu: 5m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: /data
+              name: data
+      securityContext:
+        runAsGroup: 999
+        runAsNonRoot: true
+        runAsUser: 999
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - emptyDir: {}
+          name: data
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/component: worker
+    app.kubernetes.io/instance: netbox
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: netbox
+    app.kubernetes.io/version: v4.7.7
+    helm.sh/chart: netbox-8.4.7
+  name: netbox-worker
+  namespace: netbox
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: worker
+      app.kubernetes.io/instance: netbox
+      app.kubernetes.io/name: netbox
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        checksum/config: a2e59ca10929353a661d42d86b428e9fb09d079025ba8eede0b90ed403ad988d
+      labels:
+        app.kubernetes.io/component: worker
+        app.kubernetes.io/instance: netbox
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: netbox
+        app.kubernetes.io/version: v4.7.7
+        helm.sh/chart: netbox-8.4.7
+    spec:
+      automountServiceAccountToken: true
+      containers:
+        - command:
+            - /opt/netbox/venv/bin/python
+            - /opt/netbox/netbox/manage.py
+            - rqworker
+          image: ghcr.io/netbox-community/netbox:v4.7.7
+          imagePullPolicy: IfNotPresent
+          name: netbox-worker
+          resources:
+            limits:
+              memory: 1Gi
+            requests:
+              cpu: 20m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seLinuxOptions: {}
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /etc/netbox/config/configuration.py
+              name: config
+              readOnly: true
+              subPath: configuration.py
+            - mountPath: /run/config/netbox
+              name: config
+              readOnly: true
+            - mountPath: /run/secrets/netbox
+              name: secrets
+              readOnly: true
+            - mountPath: /tmp
+              name: netbox-tmp
+            - mountPath: /opt/netbox/netbox/media
+              name: media
+              readOnly: false
+              subPath: ""
+      initContainers:
+        - args:
+            - rollout
+            - status
+            - deployment
+            - $(DEPLOYMENT_NAME)
+          command:
+            - /bin/kubectl
+          env:
+            - name: DEPLOYMENT_NAME
+              value: netbox
+          image: docker.io/rancher/kubectl:v1.36.2
+          imagePullPolicy: IfNotPresent
+          name: wait-for-backend
+          resources:
+            limits:
+              cpu: 150m
+              ephemeral-storage: 2Gi
+              memory: 192Mi
+            requests:
+              cpu: 100m
+              ephemeral-storage: 50Mi
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsGroup: 1001
+            runAsNonRoot: true
+            runAsUser: 1001
+            seLinuxOptions: {}
+            seccompProfile:
+              type: RuntimeDefault
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: Always
+        supplementalGroups: []
+        sysctls: []
+      serviceAccountName: netbox
+      volumes:
+        - configMap:
+            name: netbox
+          name: config
+        - name: secrets
+          projected:
+            sources:
+              - secret:
+                  items:
+                    - key: secret_key
+                      path: secret_key
+                  name: netbox-config
+              - secret:
+                  items:
+                    - key: api_token_peppers
+                      path: api_token_peppers
+                  name: netbox-config
+                  optional: true
+              - secret:
+                  items:
+                    - key: email_password
+                      path: email_password
+                  name: netbox-config
+              - secret:
+                  items:
+                    - key: password
+                      path: superuser_password
+                    - key: api_token
+                      path: superuser_api_token
+                  name: netbox-superuser
+              - secret:
+                  items:
+                    - key: password
+                      path: db_password
+                  name: netbox-postgres-app
+              - secret:
+                  items:
+                    - key: tasks_password
+                      path: tasks_password
+                  name: netbox-kv
+              - secret:
+                  items:
+                    - key: cache_password
+                      path: cache_password
+                  name: netbox-kv
+        - emptyDir:
+            medium: Memory
+          name: netbox-tmp
+        - name: media
+          persistentVolumeClaim:
+            claimName: netbox-media
+            readOnly: false
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  name: netbox-config
+  namespace: netbox
+spec:
+  dataFrom:
+    - rewrite:
+        - regexp:
+            source: password
+            target: secret_key
+      sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: netbox-long
+    - rewrite:
+        - regexp:
+            source: password
+            target: pepper
+      sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: netbox-long
+  refreshPolicy: CreatedOnce
+  target:
+    creationPolicy: Owner
+    name: netbox-config
+    template:
+      data:
+        api_token_peppers: '{"1": "{{ .pepper }}"}'
+        email_password: ""
+        secret_key: '{{ .secret_key }}'
+      engineVersion: v2
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  name: netbox-superuser
+  namespace: netbox
+spec:
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: netbox-long
+    - rewrite:
+        - regexp:
+            source: password
+            target: api_token
+      sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: netbox-token
+  refreshPolicy: CreatedOnce
+  target:
+    creationPolicy: Owner
+    name: netbox-superuser
+    template:
+      data:
+        api_token: '{{ .api_token }}'
+        email: admin@marthy.xyz
+        password: '{{ .password }}'
+        username: admin
+      engineVersion: v2
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: netbox-long
+  namespace: netbox
+spec:
+  allowRepeat: true
+  digits: 10
+  length: 64
+  noUpper: false
+  symbols: 0
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: netbox-token
+  namespace: netbox
+spec:
+  allowRepeat: true
+  digits: 10
+  length: 40
+  noUpper: true
+  symbols: 0
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    external-dns.alpha.kubernetes.io/alias: "true"
+    external-dns.alpha.kubernetes.io/target: internal-ing.marthy.xyz
+    nginx.ingress.kubernetes.io/whitelist-source-range: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+  labels:
+    app.kubernetes.io/instance: netbox
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: netbox
+    app.kubernetes.io/version: v4.7.7
+    helm.sh/chart: netbox-8.4.7
+  name: netbox
+  namespace: netbox
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: netbox.marthy.xyz
+      http:
+        paths:
+          - backend:
+              service:
+                name: netbox
+                port:
+                  name: http
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - netbox.marthy.xyz
+      secretName: netbox-tls
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  name: netbox-postgres
+  namespace: netbox
+spec:
+  bootstrap:
+    initdb:
+      database: netbox
+      owner: netbox
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.6
+  instances: 1
+  postgresql:
+    parameters:
+      timezone: Europe/Budapest
+  primaryUpdateStrategy: unsupervised
+  resources:
+    limits:
+      memory: 1Gi
+    requests:
+      cpu: 20m
+      memory: 256Mi
+  storage:
+    size: 5Gi
+    storageClass: openebs-zfspv
