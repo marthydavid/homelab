@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "b0d3172a6d80f3db2d2fb95438d88c26db37a566",
+  "drySha": "016b2aedd80e65adb85bca3ae08342f78d07c66e",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-13T06:13:45Z",
-  "subject": "chore(deps): update docker.io/valkey/valkey docker tag to v8.1.13 (#2157)",
+  "date": "2026-12-15T23:45:19Z",
+  "subject": "chore(deps): update ghcr.io/home-operations/radarr docker tag to v7.1.1.11035 (#2163)",
   "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }
