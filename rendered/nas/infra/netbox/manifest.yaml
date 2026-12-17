@@ -897,6 +897,8 @@ spec:
 apiVersion: generators.external-secrets.io/v1alpha1
 kind: Password
 metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
   name: netbox-long
   namespace: netbox
 spec:
@@ -909,6 +911,8 @@ spec:
 apiVersion: generators.external-secrets.io/v1alpha1
 kind: Password
 metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
   name: netbox-token
   namespace: netbox
 spec:

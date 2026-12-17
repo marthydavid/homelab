@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "a5be2444909408b348e65ac62688947828524d43",
-  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-16T22:45:57Z",
-  "subject": "chore(deps): update immich to v3.4.3 (#2166)",
-  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
+  "drySha": "cdc6b6e0b1d05896dffb503950220e19dba5882c",
+  "author": "David Marthy <marthy.david@gmail.com>",
+  "date": "2026-12-13T06:48:06Z",
+  "subject": "fix(netbox): make the sync scripts survive a powered-off metal1",
+  "body": "collect.sh skips unreachable clusters and only replaces a dump after a\nsuccessful read; sync.py skips missing dumps, gives LoadBalancer IPs the mask\nof their pool prefix, and handles dependent lookups in --dry-run.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
 }
