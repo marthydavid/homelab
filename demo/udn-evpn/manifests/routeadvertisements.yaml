@@ -1,0 +1,25 @@
+# Tells OVN-Kubernetes to advertise the EVPN network over the BGP session of the selected
+# FRRConfiguration. targetVRF: auto puts every selected network in its own VRF (the EVPN one), unlike
+# demo/udn-bgp which advertises in the default VRF. Only PodNetwork is supported for EVPN, and only from all
+# nodes (nodeSelector stays empty). The labels are disjoint from RouteAdvertisements/udn-bgp-demo, so the two
+# demos do not select each other's networks or FRRConfigurations.
+apiVersion: k8s.ovn.org/v1
+kind: RouteAdvertisements
+metadata:
+  name: udn-evpn-demo
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  targetVRF: auto
+  nodeSelector: {}
+  frrConfigurationSelector:
+    matchLabels:
+      homelab/udn-evpn-demo: "true"
+  networkSelectors:
+  - networkSelectionType: ClusterUserDefinedNetworks
+    clusterUserDefinedNetworkSelector:
+      networkSelector:
+        matchLabels:
+          homelab/udn-evpn-demo: "true"
+  advertisements:
+  - PodNetwork

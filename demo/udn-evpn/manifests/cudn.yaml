@@ -1,0 +1,38 @@
+# One primary Layer 2 network for the namespace demoevpn, carried over EVPN/VXLAN (MAC-VRF, VNI 10100)
+# instead of the default Geneve overlay. Only a ClusterUserDefinedNetwork can use EVPN transport.
+#
+# Layer 2 only: of the two EVPN flavours, RouterOS 7.24 documents the Layer 2 one (Type-2/3 routes, a VNI
+# bridged into a VLAN). Its manual shows no Type-5 / IP-VRF configuration, so ipVRF is not set.
+#
+# routeTarget: set on both ends on purpose. OVN-Kubernetes would derive 65531:10100 and RouterOS
+# 64501:10100 (<AS>:<VNI> each), and the two would never import each other's routes. 64999:10100 is used
+# by manifests here and by crs/apply.rsc.
+# reservedSubnets: 10.200.0.240/28 is kept out of pod IPAM so the CRS can use 10.200.0.254 on its side of
+# the segment (vlan3000) without ever colliding with a pod.
+# The spec is immutable, and EVPN cannot be added to an existing network: re-create the object to change it.
+apiVersion: k8s.ovn.org/v1
+kind: ClusterUserDefinedNetwork
+metadata:
+  name: demoevpn
+  labels:
+    homelab/udn-evpn-demo: "true"   # selected by RouteAdvertisements/udn-evpn-demo
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  namespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: demoevpn
+  network:
+    topology: Layer2
+    transport: EVPN
+    layer2:
+      role: Primary
+      subnets:
+      - 10.200.0.0/24
+      reservedSubnets:
+      - 10.200.0.240/28
+    evpn:
+      vtep: udn-evpn-demo
+      macVRF:
+        vni: 10100
+        routeTarget: "64999:10100"
