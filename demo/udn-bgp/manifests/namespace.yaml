@@ -1,0 +1,21 @@
+# demoudn gets the primary user-defined network. The k8s.ovn.org/primary-user-defined-network label
+# must exist when the namespace is created; OVN-Kubernetes ignores it on an existing namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demoudn
+  labels:
+    k8s.ovn.org/primary-user-defined-network: ""
+    homelab/udn-bgp-demo: "true"
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+---
+# Control namespace on the default pod network: used only to prove the user-defined network is isolated.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demoudn-control
+  labels:
+    homelab/udn-bgp-demo: "true"
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
