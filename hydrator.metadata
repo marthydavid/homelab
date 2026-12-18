@@ -1,7 +1,7 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "c4390e9de11a456b1e5d668d60392b06b89c99a4",
+  "drySha": "a8b3096b784371d204549257d4d6abe214ee04bb",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-15T23:46:02Z",
-  "subject": "chore(deps): update helm release prometheus-snmp-exporter to 9.22.0"
+  "date": "2026-12-18T00:38:53Z",
+  "subject": "chore(deps): update helm release cert-manager to v1.22.0"
 }
