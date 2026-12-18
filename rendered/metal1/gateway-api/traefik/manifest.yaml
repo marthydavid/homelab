@@ -4879,7 +4879,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.3
-    helm.sh/chart: traefik-43.2.0
+    helm.sh/chart: traefik-43.3.1
   name: traefik
   namespace: traefik
 ---
@@ -4891,7 +4891,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.3
-    helm.sh/chart: traefik-43.2.0
+    helm.sh/chart: traefik-43.3.1
   name: traefik
   namespace: traefik
 rules:
@@ -4910,7 +4910,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.3
-    helm.sh/chart: traefik-43.2.0
+    helm.sh/chart: traefik-43.3.1
   name: traefik-traefik
 rules:
   - apiGroups:
@@ -5016,7 +5016,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.3
-    helm.sh/chart: traefik-43.2.0
+    helm.sh/chart: traefik-43.3.1
   name: traefik
   namespace: traefik
 roleRef:
@@ -5036,7 +5036,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.3
-    helm.sh/chart: traefik-43.2.0
+    helm.sh/chart: traefik-43.3.1
   name: traefik-traefik
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -5059,7 +5059,7 @@ metadata:
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.3
     external-dns.marthy.xyz/publish: "true"
-    helm.sh/chart: traefik-43.2.0
+    helm.sh/chart: traefik-43.3.1
   name: traefik
   namespace: traefik
 spec:
@@ -5090,7 +5090,7 @@ metadata:
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.3
     external-dns.marthy.xyz/publish: "true"
-    helm.sh/chart: traefik-43.2.0
+    helm.sh/chart: traefik-43.3.1
   name: traefik-brown
   namespace: traefik
 spec:
@@ -5117,7 +5117,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.3
-    helm.sh/chart: traefik-43.2.0
+    helm.sh/chart: traefik-43.3.1
   name: traefik
   namespace: traefik
 spec:
@@ -5256,7 +5256,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.3
-    helm.sh/chart: traefik-43.2.0
+    helm.sh/chart: traefik-43.3.1
   name: traefik
 spec:
   controllerName: traefik.io/gateway-controller

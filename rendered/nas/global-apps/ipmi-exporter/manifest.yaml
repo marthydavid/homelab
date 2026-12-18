@@ -5,8 +5,8 @@ metadata:
     app.kubernetes.io/instance: prometheus-ipmi-exporter
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: prometheus-ipmi-exporter
-    app.kubernetes.io/version: v1.10.1
-    helm.sh/chart: prometheus-ipmi-exporter-0.8.2
+    app.kubernetes.io/version: v1.11.1
+    helm.sh/chart: prometheus-ipmi-exporter-0.9.0
   name: prometheus-ipmi-exporter
 spec:
   ports:
@@ -26,8 +26,8 @@ metadata:
     app.kubernetes.io/instance: prometheus-ipmi-exporter
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: prometheus-ipmi-exporter
-    app.kubernetes.io/version: v1.10.1
-    helm.sh/chart: prometheus-ipmi-exporter-0.8.2
+    app.kubernetes.io/version: v1.11.1
+    helm.sh/chart: prometheus-ipmi-exporter-0.9.0
   name: prometheus-ipmi-exporter
 spec:
   replicas: 1

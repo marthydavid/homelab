@@ -611,7 +611,7 @@ spec:
             - ""
             - --appendonly
             - "no"
-          image: docker.io/valkey/valkey:8.1.13-alpine
+          image: docker.io/valkey/valkey:9.2.2-alpine
           name: valkey
           ports:
             - containerPort: 6379

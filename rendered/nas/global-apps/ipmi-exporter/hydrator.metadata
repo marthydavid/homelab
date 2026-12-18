@@ -1,6 +1,6 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "6c8c8ca487ebadfdd5ffcc4c9a9ecdc10e0aea69",
+  "drySha": "c4390e9de11a456b1e5d668d60392b06b89c99a4",
   "commands": [
     "kustomize build ./argocd/apps/global-apps/ipmi-exporter/overlays/nas --enable-helm --load-restrictor LoadRestrictionsNone"
   ]
