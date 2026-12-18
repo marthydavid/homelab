@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "9d77cef0653c9ca6ef4b5c69c6de624521a31a9a",
+  "drySha": "2640dcb8be449bb05ebf2f1375efd3f4c0fc52a9",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-18T00:38:05Z",
-  "subject": "chore(deps): update docker.io/traefik docker tag to v3.8.3 (#2167)",
+  "date": "2026-12-18T06:38:52Z",
+  "subject": "chore(deps): update helm release haproxy-unified-gateway to 1.5.1 (#2170)",
   "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }

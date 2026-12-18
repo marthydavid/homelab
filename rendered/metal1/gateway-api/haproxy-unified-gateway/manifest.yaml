@@ -13009,8 +13009,8 @@ metadata:
     app.kubernetes.io/instance: hug-blue-yellow
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: haproxy-unified-gateway
-    app.kubernetes.io/version: 1.1.3
-    helm.sh/chart: haproxy-unified-gateway-1.5.0
+    app.kubernetes.io/version: 1.1.4
+    helm.sh/chart: haproxy-unified-gateway-1.5.1
   name: hug-blue-yellow-haproxy-unified-gateway
   namespace: hug-blue-yellow
 ---
@@ -13021,8 +13021,8 @@ metadata:
     app.kubernetes.io/instance: hug-green
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: haproxy-unified-gateway
-    app.kubernetes.io/version: 1.1.3
-    helm.sh/chart: haproxy-unified-gateway-1.5.0
+    app.kubernetes.io/version: 1.1.4
+    helm.sh/chart: haproxy-unified-gateway-1.5.1
   name: hug-green-haproxy-unified-gateway
   namespace: hug-green
 ---
@@ -13033,8 +13033,8 @@ metadata:
     app.kubernetes.io/instance: hug-blue-yellow
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: haproxy-unified-gateway
-    app.kubernetes.io/version: 1.1.3
-    helm.sh/chart: haproxy-unified-gateway-1.5.0
+    app.kubernetes.io/version: 1.1.4
+    helm.sh/chart: haproxy-unified-gateway-1.5.1
   name: hug-blue-yellow-haproxy-unified-gateway
 rules:
   - apiGroups:
@@ -13196,8 +13196,8 @@ metadata:
     app.kubernetes.io/instance: hug-green
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: haproxy-unified-gateway
-    app.kubernetes.io/version: 1.1.3
-    helm.sh/chart: haproxy-unified-gateway-1.5.0
+    app.kubernetes.io/version: 1.1.4
+    helm.sh/chart: haproxy-unified-gateway-1.5.1
   name: hug-green-haproxy-unified-gateway
 rules:
   - apiGroups:
@@ -13387,8 +13387,8 @@ metadata:
     app.kubernetes.io/instance: hug-blue-yellow
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: haproxy-unified-gateway
-    app.kubernetes.io/version: 1.1.3
-    helm.sh/chart: haproxy-unified-gateway-1.5.0
+    app.kubernetes.io/version: 1.1.4
+    helm.sh/chart: haproxy-unified-gateway-1.5.1
   name: hug-blue-yellow-haproxy-unified-gateway
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -13406,8 +13406,8 @@ metadata:
     app.kubernetes.io/instance: hug-green
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: haproxy-unified-gateway
-    app.kubernetes.io/version: 1.1.3
-    helm.sh/chart: haproxy-unified-gateway-1.5.0
+    app.kubernetes.io/version: 1.1.4
+    helm.sh/chart: haproxy-unified-gateway-1.5.1
   name: hug-green-haproxy-unified-gateway
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -13428,9 +13428,9 @@ metadata:
     app.kubernetes.io/instance: hug-blue-yellow
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: haproxy-unified-gateway
-    app.kubernetes.io/version: 1.1.3
+    app.kubernetes.io/version: 1.1.4
     external-dns.marthy.xyz/publish: "true"
-    helm.sh/chart: haproxy-unified-gateway-1.5.0
+    helm.sh/chart: haproxy-unified-gateway-1.5.1
     hug.marthy.xyz/gateway: blue-yellow
   name: hug-blue-yellow-haproxy-unified-gateway
   namespace: hug-blue-yellow
@@ -13456,9 +13456,9 @@ metadata:
     app.kubernetes.io/instance: hug-green
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: haproxy-unified-gateway
-    app.kubernetes.io/version: 1.1.3
+    app.kubernetes.io/version: 1.1.4
     external-dns.marthy.xyz/publish: "true"
-    helm.sh/chart: haproxy-unified-gateway-1.5.0
+    helm.sh/chart: haproxy-unified-gateway-1.5.1
     hug.marthy.xyz/gateway: green
   name: hug-green-haproxy-unified-gateway
   namespace: hug-green
@@ -13481,8 +13481,8 @@ metadata:
     app.kubernetes.io/instance: hug-blue-yellow
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: haproxy-unified-gateway
-    app.kubernetes.io/version: 1.1.3
-    helm.sh/chart: haproxy-unified-gateway-1.5.0
+    app.kubernetes.io/version: 1.1.4
+    helm.sh/chart: haproxy-unified-gateway-1.5.1
   name: hug-blue-yellow-haproxy-unified-gateway
   namespace: hug-blue-yellow
 spec:
@@ -13521,7 +13521,7 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: status.podIP
-          image: docker.io/haproxytech/haproxy-unified-gateway:1.1.3
+          image: docker.io/haproxytech/haproxy-unified-gateway:1.1.4
           imagePullPolicy: IfNotPresent
           name: haproxy-unified-gateway
           ports:
@@ -13568,8 +13568,8 @@ metadata:
     app.kubernetes.io/instance: hug-green
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: haproxy-unified-gateway
-    app.kubernetes.io/version: 1.1.3
-    helm.sh/chart: haproxy-unified-gateway-1.5.0
+    app.kubernetes.io/version: 1.1.4
+    helm.sh/chart: haproxy-unified-gateway-1.5.1
   name: hug-green-haproxy-unified-gateway
   namespace: hug-green
 spec:
@@ -13608,7 +13608,7 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: status.podIP
-          image: docker.io/haproxytech/haproxy-unified-gateway:1.1.3
+          image: docker.io/haproxytech/haproxy-unified-gateway:1.1.4
           imagePullPolicy: IfNotPresent
           name: haproxy-unified-gateway
           ports:
