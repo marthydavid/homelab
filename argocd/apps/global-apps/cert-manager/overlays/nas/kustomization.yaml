@@ -1,7 +1,7 @@
 helmCharts:
 - name: cert-manager
   repo: https://charts.jetstack.io
-  version: v1.21.3
+  version: v1.22.0
   releaseName: cert-manager
   namespace: cert-manager
   includeCRDs: true
