@@ -7,7 +7,7 @@ controllers:
           # repository is the chart default, repeated on purpose: Renovate's helm-values manager only
           # sees an image block that has both repository and tag, so without it the tag is never bumped
           repository: ghcr.io/immich-app/immich-server
-          tag: v3.4.3
+          tag: v4.0.0
         env:
           DB_HOSTNAME:
             valueFrom:
