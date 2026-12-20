@@ -1,0 +1,243 @@
+apiVersion: v1
+data:
+  cf-api-key: Q0hBTkdFTUUh
+kind: Secret
+metadata:
+  labels:
+    app: minecraft
+    app.kubernetes.io/instance: minecraft
+    app.kubernetes.io/name: minecraft
+    app.kubernetes.io/version: 5.4.1
+    chart: minecraft-5.4.1
+    heritage: Helm
+    release: minecraft
+  name: minecraft-curseforge
+  namespace: minecraft
+type: Opaque
+---
+apiVersion: v1
+data:
+  rcon-password: Q0hBTkdFTUUh
+kind: Secret
+metadata:
+  labels:
+    app: minecraft
+    app.kubernetes.io/instance: minecraft
+    app.kubernetes.io/name: minecraft
+    app.kubernetes.io/version: 5.4.1
+    chart: minecraft-5.4.1
+    heritage: Helm
+    release: minecraft
+  name: minecraft-rcon
+  namespace: minecraft
+type: Opaque
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    external-dns.alpha.kubernetes.io/alias: "true"
+    external-dns.alpha.kubernetes.io/hostname: mc.marthy.xyz
+    external-dns.alpha.kubernetes.io/target: pecs.marthy.xyz
+    metallb.io/loadBalancerIPs: 192.168.20.25
+  labels:
+    app: minecraft
+    app.kubernetes.io/instance: minecraft
+    app.kubernetes.io/name: minecraft
+    app.kubernetes.io/version: 5.4.1
+    chart: minecraft-5.4.1
+    heritage: Helm
+    release: minecraft
+  name: minecraft
+  namespace: minecraft
+spec:
+  externalTrafficPolicy: Local
+  ports:
+    - name: minecraft
+      port: 25565
+      protocol: TCP
+      targetPort: minecraft
+  selector:
+    app: minecraft
+  type: LoadBalancer
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: minecraft
+    app.kubernetes.io/instance: minecraft
+    app.kubernetes.io/name: minecraft
+    app.kubernetes.io/version: 5.4.1
+    chart: minecraft-5.4.1
+    heritage: Helm
+    release: minecraft
+  name: minecraft-rcon
+  namespace: minecraft
+spec:
+  ports:
+    - name: rcon
+      port: 25575
+      protocol: TCP
+      targetPort: rcon
+  selector:
+    app: minecraft
+  type: ClusterIP
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  annotations:
+    volume.beta.kubernetes.io/storage-class: openebs-zfspv
+  labels:
+    app: minecraft
+    app.kubernetes.io/instance: minecraft
+    app.kubernetes.io/name: minecraft
+    app.kubernetes.io/version: 5.4.1
+    chart: minecraft-5.4.1
+    heritage: Helm
+    release: minecraft
+  name: minecraft-datadir
+  namespace: minecraft
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 20Gi
+  storageClassName: openebs-zfspv
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: minecraft
+    app.kubernetes.io/instance: minecraft
+    app.kubernetes.io/name: minecraft
+    app.kubernetes.io/version: 5.4.1
+    chart: minecraft-5.4.1
+    heritage: Helm
+    release: minecraft
+  name: minecraft
+  namespace: minecraft
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: minecraft
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: minecraft
+        app.kubernetes.io/instance: minecraft
+        app.kubernetes.io/name: minecraft
+        app.kubernetes.io/version: 5.4.1
+    spec:
+      containers:
+        - env:
+            - name: EULA
+              value: "TRUE"
+            - name: TYPE
+              value: VANILLA
+            - name: VERSION
+              value: LATEST
+            - name: DIFFICULTY
+              value: normal
+            - name: MAX_PLAYERS
+              value: "10"
+            - name: SERVER_PORT
+              value: "25565"
+            - name: MOTD
+              value: marthy.xyz Minecraft
+            - name: LEVEL
+              value: world
+            - name: MODRINTH_DOWNLOAD_DEPENDENCIES
+              value: none
+            - name: ONLINE_MODE
+              value: "true"
+            - name: MEMORY
+              value: 3072M
+            - name: ENABLE_RCON
+              value: "true"
+            - name: CF_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: cf-api-key
+                  name: minecraft-curseforge
+            - name: CF_PARALLEL_DOWNLOADS
+              value: "4"
+            - name: ENABLE_WHITELIST
+              value: "TRUE"
+            - name: ENFORCE_WHITELIST
+              value: "TRUE"
+            - name: TZ
+              value: Europe/Budapest
+          image: itzg/minecraft-server:2026.12.0
+          imagePullPolicy: Always
+          livenessProbe:
+            exec:
+              command:
+                - mc-health
+            failureThreshold: 20
+            initialDelaySeconds: 30
+            periodSeconds: 5
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: minecraft
+          ports:
+            - containerPort: 25565
+              name: minecraft
+              protocol: TCP
+            - containerPort: 25575
+              name: rcon
+              protocol: TCP
+          readinessProbe:
+            exec:
+              command:
+                - mc-health
+            failureThreshold: 20
+            initialDelaySeconds: 30
+            periodSeconds: 5
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              memory: 4Gi
+            requests:
+              cpu: 500m
+              memory: 3Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          stdin: true
+          tty: true
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /data
+              name: datadir
+            - mountPath: /backups
+              name: backupdir
+              readOnly: true
+      securityContext:
+        fsGroup: 2000
+        runAsGroup: 3000
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - emptyDir: {}
+          name: tmp
+        - name: datadir
+          persistentVolumeClaim:
+            claimName: minecraft-datadir
+        - emptyDir: {}
+          name: backupdir

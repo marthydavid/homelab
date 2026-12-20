@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "c0f36199433d2ea8525017b1c9bb3da0227f331d",
-  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-20T09:37:45Z",
-  "subject": "chore(deps): update ghcr.io/home-operations/sonarr docker tag to v5.0.0.3190 (#2176)",
-  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
+  "drySha": "5066f169ab6af3d3322f00fa2f58cfb724ec25fe",
+  "author": "David Marthy <marthy.david@gmail.com>",
+  "date": "2026-12-20T16:22:28Z",
+  "subject": "docs(minecraft): player guide and admin notes for mc.marthy.xyz (#2178)",
+  "body": "Also the follow-up commit the Source Hydrator needs to render games-minecraft.\n\nCo-authored-by: marthydavid <marthydavid@users.noreply.github.com>\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>\n"
 }
