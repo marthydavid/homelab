@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "55d4565d0ca5dfb09c22223d2c0c71cadfcd8459",
+  "drySha": "beab8eeaf7070a964499c22db904c571c9799e24",
   "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-20T19:03:50Z",
-  "subject": "fix(minecraft): use the image's built-in CurseForge key (#2181)",
-  "body": "A personal key is refused (403) for the modpack lookup (search with\nclassId), so AUTO_CURSEFORGE fails. An empty CF_API_KEY makes the image\nfall back to its built-in key, which resolves ATM10 Sky fine.\n\nCo-authored-by: marthydavid <marthydavid@users.noreply.github.com>\nCo-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
+  "date": "2026-12-20T19:06:04Z",
+  "subject": "feat(minecraft): make Tatri123 an operator (#2182)",
+  "body": "Co-authored-by: marthydavid <marthydavid@users.noreply.github.com>\nCo-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
 }
