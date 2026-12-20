@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "e2fff97322abc24d8681701b19ad72259e15f8ef",
-  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-20T18:24:06Z",
-  "subject": "chore(deps): update helm release kube-prometheus-stack to 96.9.1 (#2149)",
-  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
+  "drySha": "95b9adad9ed8890f8e7a7db16ea140f7b0402b92",
+  "author": "David Marthy <marthy.david@gmail.com>",
+  "date": "2026-12-20T18:52:56Z",
+  "subject": "feat(minecraft): run All the Mods 10 - Sky modpack (CurseForge file 9981054) (#2179)",
+  "body": "AUTO_CURSEFORGE with the API key from Vault secret/minecraft via\nExternalSecret, Java 21 image, 9G heap, 30 min startup probe.\nPlayer guide updated with modpack install steps.\n\nCo-authored-by: marthydavid <marthydavid@users.noreply.github.com>\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>\n"
 }

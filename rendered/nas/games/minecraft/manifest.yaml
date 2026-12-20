@@ -1,22 +1,5 @@
 apiVersion: v1
 data:
-  cf-api-key: Q0hBTkdFTUUh
-kind: Secret
-metadata:
-  labels:
-    app: minecraft
-    app.kubernetes.io/instance: minecraft
-    app.kubernetes.io/name: minecraft
-    app.kubernetes.io/version: 5.4.1
-    chart: minecraft-5.4.1
-    heritage: Helm
-    release: minecraft
-  name: minecraft-curseforge
-  namespace: minecraft
-type: Opaque
----
-apiVersion: v1
-data:
   rcon-password: Q0hBTkdFTUUh
 kind: Secret
 metadata:
@@ -141,7 +124,7 @@ spec:
             - name: EULA
               value: "TRUE"
             - name: TYPE
-              value: VANILLA
+              value: AUTO_CURSEFORGE
             - name: VERSION
               value: LATEST
             - name: DIFFICULTY
@@ -151,7 +134,7 @@ spec:
             - name: SERVER_PORT
               value: "25565"
             - name: MOTD
-              value: marthy.xyz Minecraft
+              value: marthy.xyz - All the Mods 10 Sky
             - name: LEVEL
               value: world
             - name: MODRINTH_DOWNLOAD_DEPENDENCIES
@@ -159,14 +142,18 @@ spec:
             - name: ONLINE_MODE
               value: "true"
             - name: MEMORY
-              value: 3072M
+              value: 9G
             - name: ENABLE_RCON
               value: "true"
             - name: CF_API_KEY
               valueFrom:
                 secretKeyRef:
                   key: cf-api-key
-                  name: minecraft-curseforge
+                  name: curseforge
+            - name: CF_SLUG
+              value: all-the-mods-10-sky
+            - name: CF_FILE_ID
+              value: "9981054"
             - name: CF_PARALLEL_DOWNLOADS
               value: "4"
             - name: ENABLE_WHITELIST
@@ -175,7 +162,7 @@ spec:
               value: "TRUE"
             - name: TZ
               value: Europe/Budapest
-          image: itzg/minecraft-server:2026.12.0
+          image: itzg/minecraft-server:2026.12.0-java21
           imagePullPolicy: Always
           livenessProbe:
             exec:
@@ -205,16 +192,22 @@ spec:
             timeoutSeconds: 1
           resources:
             limits:
-              memory: 4Gi
+              memory: 12Gi
             requests:
-              cpu: 500m
-              memory: 3Gi
+              cpu: "2"
+              memory: 10Gi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
               drop:
                 - ALL
             readOnlyRootFilesystem: true
+          startupProbe:
+            exec:
+              command:
+                - mc-health
+            failureThreshold: 180
+            periodSeconds: 10
           stdin: true
           tty: true
           volumeMounts:
@@ -241,3 +234,21 @@ spec:
             claimName: minecraft-datadir
         - emptyDir: {}
           name: backupdir
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: curseforge
+  namespace: minecraft
+spec:
+  data:
+    - remoteRef:
+        key: secret/minecraft
+        property: cf-api-key
+      secretKey: cf-api-key
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: vault-backend
+  target:
+    creationPolicy: Owner
+    name: curseforge
