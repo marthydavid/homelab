@@ -1,5 +1,22 @@
 apiVersion: v1
 data:
+  cf-api-key: ""
+kind: Secret
+metadata:
+  labels:
+    app: minecraft
+    app.kubernetes.io/instance: minecraft
+    app.kubernetes.io/name: minecraft
+    app.kubernetes.io/version: 5.4.1
+    chart: minecraft-5.4.1
+    heritage: Helm
+    release: minecraft
+  name: minecraft-curseforge
+  namespace: minecraft
+type: Opaque
+---
+apiVersion: v1
+data:
   rcon-password: Q0hBTkdFTUUh
 kind: Secret
 metadata:
@@ -151,7 +168,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   key: cf-api-key
-                  name: curseforge
+                  name: minecraft-curseforge
             - name: CF_SLUG
               value: all-the-mods-10-sky
             - name: CF_FILE_ID
@@ -236,21 +253,3 @@ spec:
             claimName: minecraft-datadir
         - emptyDir: {}
           name: backupdir
----
-apiVersion: external-secrets.io/v1
-kind: ExternalSecret
-metadata:
-  name: curseforge
-  namespace: minecraft
-spec:
-  data:
-    - remoteRef:
-        key: secret/minecraft
-        property: cf-api-key
-      secretKey: cf-api-key
-  secretStoreRef:
-    kind: ClusterSecretStore
-    name: vault-backend
-  target:
-    creationPolicy: Owner
-    name: curseforge
