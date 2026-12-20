@@ -97,7 +97,7 @@ When asking the admin for help, include: your username, the exact error message 
 | ApplicationSet | `argocd/applicationsets/games/minecraft.yaml` (`games-minecraft`, nas only, Source Hydrator → `rendered/nas/games/minecraft`) |
 | Values | `argocd/apps/games/minecraft/values-nas.yaml` (itzg `minecraft` chart, version in `overlays/nas/kustomization.yaml`) |
 | Modpack | `TYPE: AUTO_CURSEFORGE`, slug `all-the-mods-10-sky`, `fileId` 9981054 (Java 21 image, 9G heap, 12Gi limit) |
-| CurseForge API key | Vault `secret/minecraft`, property `cf-api-key` → ExternalSecret/Secret `curseforge`. Get a key at <https://console.curseforge.com>. |
+| CurseForge API key | None needed: `apiKey.key` is empty so the image uses its built-in key. A personal key (Vault `secret/minecraft`, `cf-api-key`) is refused (HTTP 403) for the modpack lookup, so it is not used. |
 | Namespace | `minecraft` (Deployment `minecraft`, PVC 20Gi on `openebs-zfspv`) |
 | LAN endpoint | `192.168.20.25:25565` (MetalLB, `externalTrafficPolicy: Local`) |
 | DNS | external-dns: `mc.marthy.xyz` alias of `pecs.marthy.xyz` (WAN) |

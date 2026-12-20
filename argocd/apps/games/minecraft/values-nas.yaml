@@ -26,9 +26,10 @@ minecraftServer:
   type: AUTO_CURSEFORGE
   autoCurseForge:
     apiKey:
-      # From Vault secret/minecraft (property cf-api-key) via ExternalSecret curseforge
-      existingSecret: curseforge
-      secretKey: cf-api-key
+      # Empty on purpose: the image then uses the CurseForge key it ships with (Java 17+).
+      # A personal key from console.curseforge.com was tried (Vault secret/minecraft cf-api-key) but
+      # CurseForge answers 403 to its pack lookups (search with classId), so the install fails with it.
+      key: ""
     slug: all-the-mods-10-sky
     fileId: "9981054"
   difficulty: normal

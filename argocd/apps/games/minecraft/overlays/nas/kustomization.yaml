@@ -6,5 +6,3 @@ helmCharts:
   namespace: minecraft
   includeCRDs: true
   valuesFile: ../../values-nas.yaml
-resources:
-- externalsecret.yaml
