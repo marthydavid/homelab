@@ -154,6 +154,8 @@ spec:
               value: "10"
             - name: SERVER_PORT
               value: "25565"
+            - name: MAX_TICK_TIME
+              value: "-1"
             - name: MOTD
               value: marthy.xyz - All the Mods 10 Sky
             - name: LEVEL

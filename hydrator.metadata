@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "beab8eeaf7070a964499c22db904c571c9799e24",
+  "drySha": "ad1b7fda961a2724782dc91bd490da9a4cbfc006",
   "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-20T19:06:04Z",
-  "subject": "feat(minecraft): make Tatri123 an operator (#2182)",
-  "body": "Co-authored-by: marthydavid <marthydavid@users.noreply.github.com>\nCo-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
+  "date": "2026-12-20T19:39:40Z",
+  "subject": "fix(minecraft): maxTickTime must be an integer (#2184)",
+  "body": "The chart schema rejects the string \"-1\" from the previous change, so the\napp could not render.\n\nCo-authored-by: marthydavid <marthydavid@users.noreply.github.com>\nCo-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
 }

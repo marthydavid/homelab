@@ -1,6 +1,6 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "beab8eeaf7070a964499c22db904c571c9799e24",
+  "drySha": "ad1b7fda961a2724782dc91bd490da9a4cbfc006",
   "commands": [
     "kustomize build ./argocd/apps/games/minecraft/overlays/nas --enable-helm --load-restrictor LoadRestrictionsNone"
   ]
