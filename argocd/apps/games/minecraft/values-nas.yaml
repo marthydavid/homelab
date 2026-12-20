@@ -35,6 +35,9 @@ minecraftServer:
   difficulty: normal
   motd: "marthy.xyz - All the Mods 10 Sky"
   maxPlayers: 10
+  # Disable the 60 s hang watchdog: modpack world generation on the HDD raidz pool can stall a tick that long
+  # (it killed the server mid-first-start while a ZFS scrub was running). Usual setting for big modpacks.
+  maxTickTime: "-1"
   onlineMode: true
   memory: 9G
   # Whitelist is by in-game name (not email). Comma-separated.
