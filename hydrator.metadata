@@ -1,7 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "a8b3096b784371d204549257d4d6abe214ee04bb",
+  "drySha": "c0f36199433d2ea8525017b1c9bb3da0227f331d",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-18T00:38:53Z",
-  "subject": "chore(deps): update helm release cert-manager to v1.22.0"
+  "date": "2026-12-20T09:37:45Z",
+  "subject": "chore(deps): update ghcr.io/home-operations/sonarr docker tag to v5.0.0.3190 (#2176)",
+  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }
