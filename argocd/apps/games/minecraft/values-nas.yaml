@@ -39,7 +39,7 @@ minecraftServer:
   memory: 9G
   # Whitelist is by in-game name (not email). Comma-separated.
   whitelist: "Tatri123"
-  ops: ""
+  ops: "Tatri123"
   serviceType: LoadBalancer
   servicePort: 25565
   externalTrafficPolicy: Local
