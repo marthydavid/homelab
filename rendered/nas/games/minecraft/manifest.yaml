@@ -129,6 +129,8 @@ spec:
               value: LATEST
             - name: DIFFICULTY
               value: normal
+            - name: WHITELIST
+              value: Tatri123
             - name: MAX_PLAYERS
               value: "10"
             - name: SERVER_PORT

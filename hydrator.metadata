@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "95b9adad9ed8890f8e7a7db16ea140f7b0402b92",
+  "drySha": "73eb898bd624bb2ee3517763d00a9c7e1b4f03b6",
   "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-20T18:52:56Z",
-  "subject": "feat(minecraft): run All the Mods 10 - Sky modpack (CurseForge file 9981054) (#2179)",
-  "body": "AUTO_CURSEFORGE with the API key from Vault secret/minecraft via\nExternalSecret, Java 21 image, 9G heap, 30 min startup probe.\nPlayer guide updated with modpack install steps.\n\nCo-authored-by: marthydavid <marthydavid@users.noreply.github.com>\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>\n"
+  "date": "2026-12-20T18:59:19Z",
+  "subject": "feat(minecraft): whitelist Tatri123 (#2180)",
+  "body": "Co-authored-by: marthydavid <marthydavid@users.noreply.github.com>\nCo-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
 }
