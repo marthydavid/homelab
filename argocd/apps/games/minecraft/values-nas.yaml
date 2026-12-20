@@ -1,0 +1,50 @@
+# Java edition server on nas (sm4). Players connect to mc.marthy.xyz (alias of pecs.marthy.xyz = WAN).
+# LAN: 192.168.20.25:25565. Internet: hAP dst-nat WAN tcp/25565 -> 192.168.20.25 (router config, not in this repo).
+image:
+  repository: itzg/minecraft-server
+  tag: 2026.12.0
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 3Gi
+  limits:
+    memory: 4Gi
+
+minecraftServer:
+  eula: "TRUE"
+  type: VANILLA
+  version: LATEST
+  difficulty: normal
+  motd: "marthy.xyz Minecraft"
+  maxPlayers: 10
+  onlineMode: true
+  memory: 3072M
+  # Whitelist is by in-game name (not email). Comma-separated.
+  # TODO: add the Minecraft username of marthyadi@gmail.com here (and to ops if wanted).
+  whitelist: ""
+  ops: ""
+  serviceType: LoadBalancer
+  servicePort: 25565
+  externalTrafficPolicy: Local
+  rcon:
+    enabled: true
+    withGeneratedPassword: true
+    serviceType: ClusterIP
+
+extraEnv:
+  ENFORCE_WHITELIST: "TRUE"
+  ENABLE_WHITELIST: "TRUE"
+  TZ: Europe/Budapest
+
+serviceAnnotations:
+  metallb.io/loadBalancerIPs: 192.168.20.25
+  external-dns.alpha.kubernetes.io/hostname: mc.marthy.xyz
+  external-dns.alpha.kubernetes.io/target: pecs.marthy.xyz
+  external-dns.alpha.kubernetes.io/alias: "true"
+
+persistence:
+  storageClass: openebs-zfspv
+  dataDir:
+    enabled: true
+    Size: 20Gi

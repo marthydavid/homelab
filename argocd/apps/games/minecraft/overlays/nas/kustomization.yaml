@@ -1,0 +1,8 @@
+helmCharts:
+- name: minecraft
+  repo: https://itzg.github.io/minecraft-server-charts
+  version: 5.4.1
+  releaseName: minecraft
+  namespace: minecraft
+  includeCRDs: true
+  valuesFile: ../../values-nas.yaml
