@@ -1,25 +1,41 @@
-# Java edition server on nas (sm4). Players connect to mc.marthy.xyz (alias of pecs.marthy.xyz = WAN).
+# Java edition server on nas (sm4), modpack All the Mods 10 - Sky (CurseForge file 9981054). Players connect to mc.marthy.xyz (alias of pecs.marthy.xyz = WAN).
 # LAN: 192.168.20.25:25565. Internet: hAP dst-nat WAN tcp/25565 -> 192.168.20.25 (router config, not in this repo).
 image:
   repository: itzg/minecraft-server
-  tag: 2026.12.0
+  # ATM10 Sky is NeoForge 1.21.1: needs Java 21
+  tag: 2026.12.0-java21
 
 resources:
   requests:
-    cpu: 500m
-    memory: 3Gi
+    cpu: "2"
+    memory: 10Gi
   limits:
-    memory: 4Gi
+    memory: 12Gi
+
+# First start downloads the whole modpack and the world gen of a big pack is slow:
+# give it up to 30 min before liveness/readiness kick in.
+startupProbe:
+  enabled: true
+  failureThreshold: 180
+  periodSeconds: 10
 
 minecraftServer:
   eula: "TRUE"
-  type: VANILLA
-  version: LATEST
+  # Modpack from CurseForge, pinned to one file. Bump fileId to upgrade (players must use the same pack version).
+  # https://www.curseforge.com/minecraft/modpacks/all-the-mods-10-sky/files/9981054
+  type: AUTO_CURSEFORGE
+  autoCurseForge:
+    apiKey:
+      # From Vault secret/minecraft (property cf-api-key) via ExternalSecret curseforge
+      existingSecret: curseforge
+      secretKey: cf-api-key
+    slug: all-the-mods-10-sky
+    fileId: "9981054"
   difficulty: normal
-  motd: "marthy.xyz Minecraft"
+  motd: "marthy.xyz - All the Mods 10 Sky"
   maxPlayers: 10
   onlineMode: true
-  memory: 3072M
+  memory: 9G
   # Whitelist is by in-game name (not email). Comma-separated.
   # TODO: add the Minecraft username of marthyadi@gmail.com here (and to ops if wanted).
   whitelist: ""
