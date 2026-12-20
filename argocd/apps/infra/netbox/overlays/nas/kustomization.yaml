@@ -6,7 +6,7 @@ resources:
 helmCharts:
 - name: netbox
   repo: https://charts.netbox.oss.netboxlabs.com/
-  version: 8.4.7
+  version: 8.5.0
   releaseName: netbox
   namespace: netbox
   skipTests: true
