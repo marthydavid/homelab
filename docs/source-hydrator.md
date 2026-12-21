@@ -87,7 +87,7 @@ Renovate bumps it).
 That includes charts used without values of our own: `monitoring/prometheus-operator-crds` and
 `database/barman-cloud-plugin` are wrapped the same way (a `helmCharts` entry with no `valuesFile`).
 
-Still on multi-source Helm (not hydrated):
+Still on multi-source Helm (not hydrated, on purpose; issue #1968 closed with these three left):
 - `storage/openebs`: kustomize rejects the chart's duplicate CRDs (issue #1922).
 - `monitoring/kube-prometheus-stack`: very large CRDs, a single `manifest.yaml` may hit size limits.
 - `argocd`: manages the hydrator itself, left as is.
