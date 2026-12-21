@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "80de2d760c20a8e383cf866512216f632c1e092f",
+  "drySha": "79137df8c2707a6017ce1d2b0a041b272d60b2b1",
   "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-21T07:08:32Z",
-  "subject": "fix(blackbox-exporter): add icmp module, drop dead probe target",
-  "body": "The own-networks Probe uses module icmp, but the chart's default config only\ndefines http_2xx, so every probe returned HTTP 400 and TargetDown fired for\nprobe/cattle-monitoring-system/own-networks. Add an icmp module (unprivileged\nICMP, uid 1000; the pod's ping_group_range allows it).\n\nRemove 192.168.10.254 from the targets: the old MetalLB peer address, nothing\nanswers there any more (no ping reply from the CRS354 either).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
+  "date": "2026-12-21T12:25:59Z",
+  "subject": "docs(hydrator): record the three apps left unhydrated on purpose (#1968) (#2187)",
+  "body": "Also the follow-up commit on main that makes the hydrator write\nprometheus-operator-crds and barman-cloud-plugin to rendered (#2186).\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>\n"
 }
