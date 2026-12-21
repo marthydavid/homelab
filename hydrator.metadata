@@ -1,8 +1,7 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "ad1b7fda961a2724782dc91bd490da9a4cbfc006",
-  "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-20T19:39:40Z",
-  "subject": "fix(minecraft): maxTickTime must be an integer (#2184)",
-  "body": "The chart schema rejects the string \"-1\" from the previous change, so the\napp could not render.\n\nCo-authored-by: marthydavid <marthydavid@users.noreply.github.com>\nCo-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>\n"
+  "drySha": "63cc5e183ed46158852f239a69da9a8101c7df1a",
+  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+  "date": "2026-12-19T04:38:00Z",
+  "subject": "chore(deps): update helm release open-webui to 19.3.0"
 }
