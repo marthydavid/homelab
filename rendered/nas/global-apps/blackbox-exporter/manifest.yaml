@@ -24,6 +24,11 @@ data:
           - HTTP/2.0
         prober: http
         timeout: 5s
+      icmp:
+        icmp:
+          preferred_ip_protocol: ip4
+        prober: icmp
+        timeout: 5s
 kind: ConfigMap
 metadata:
   labels:
@@ -83,7 +88,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: f43e733459690a84886aec93596a01748c2f936776a534eeaeb9f084e62ebb91
+        checksum/config: 3c3c547ab2560488b41479d1a87eeff4b0c78bea884af8523d001bd248acec68
       labels:
         app.kubernetes.io/instance: prometheus-blackbox-exporter
         app.kubernetes.io/managed-by: Helm

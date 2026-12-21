@@ -1,7 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "63cc5e183ed46158852f239a69da9a8101c7df1a",
-  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-19T04:38:00Z",
-  "subject": "chore(deps): update helm release open-webui to 19.3.0"
+  "drySha": "80de2d760c20a8e383cf866512216f632c1e092f",
+  "author": "David Marthy <marthy.david@gmail.com>",
+  "date": "2026-12-21T07:08:32Z",
+  "subject": "fix(blackbox-exporter): add icmp module, drop dead probe target",
+  "body": "The own-networks Probe uses module icmp, but the chart's default config only\ndefines http_2xx, so every probe returned HTTP 400 and TargetDown fired for\nprobe/cattle-monitoring-system/own-networks. Add an icmp module (unprivileged\nICMP, uid 1000; the pod's ping_group_range allows it).\n\nRemove 192.168.10.254 from the targets: the old MetalLB peer address, nothing\nanswers there any more (no ping reply from the CRS354 either).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
 }
