@@ -7,3 +7,12 @@ securityContext:
 serviceMonitor:
   selfMonitor:
     enabled: true
+# The chart's default config only has http_2xx; the own-networks Probe needs icmp.
+# Runs as uid 1000 and uses unprivileged ICMP sockets (pod ping_group_range allows it).
+config:
+  modules:
+    icmp:
+      prober: icmp
+      timeout: 5s
+      icmp:
+        preferred_ip_protocol: ip4
