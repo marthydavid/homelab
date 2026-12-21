@@ -1,0 +1,16 @@
+# Barman Cloud CNPG-I plugin chart, wrapped so the hydrator can render it (no values of our own).
+helmCharts:
+- name: plugin-barman-cloud
+  repo: https://cloudnative-pg.github.io/charts
+  version: 0.9.0
+  releaseName: plugin-barman-cloud
+  namespace: cnpg-system
+  includeCRDs: true
+  apiVersions:
+  - monitoring.coreos.com/v1
+  - monitoring.coreos.com/v1/ServiceMonitor
+  - monitoring.coreos.com/v1/PodMonitor
+  - monitoring.coreos.com/v1/PrometheusRule
+  - cert-manager.io/v1
+  - cert-manager.io/v1/Certificate
+  - cert-manager.io/v1/Issuer

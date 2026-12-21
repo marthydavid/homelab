@@ -1,0 +1,8 @@
+# prometheus-operator CRDs chart, wrapped so the hydrator can render it (no values of our own).
+helmCharts:
+- name: prometheus-operator-crds
+  repo: https://prometheus-community.github.io/helm-charts
+  version: 32.0.2
+  releaseName: prometheus-operator-crds
+  namespace: kube-system
+  includeCRDs: true

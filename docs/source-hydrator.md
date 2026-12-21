@@ -84,13 +84,13 @@ metal1, which matters for a change like `routeAdvertisements: Enabled` that roll
 Hydrated to `rendered`: all plain-manifest/kustomize apps, and the Helm apps wrapped with kustomize
 `helmCharts` (`argocd/apps/<group>/<app>/overlays/nas/kustomization.yaml`; the chart version lives there and
 Renovate bumps it).
+That includes charts used without values of our own: `monitoring/prometheus-operator-crds` and
+`database/barman-cloud-plugin` are wrapped the same way (a `helmCharts` entry with no `valuesFile`).
 
 Still on multi-source Helm (not hydrated):
 - `storage/openebs`: kustomize rejects the chart's duplicate CRDs (issue #1922).
 - `monitoring/kube-prometheus-stack`: very large CRDs, a single `manifest.yaml` may hit size limits.
 - `argocd`: manages the hydrator itself, left as is.
-- `prometheus-operator-crds`, `database/barman-cloud-plugin`: chart straight from a Helm repo, no values from
-  this repo (the hydrator needs a git dry source).
 
 Gotcha when wrapping a chart: kustomize does not tell the chart which API versions the cluster has, so charts that
 gate objects on `.Capabilities.APIVersions` (ServiceMonitors, ...) render less than ArgoCD's own Helm. Declare them
