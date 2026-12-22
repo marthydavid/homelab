@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "7ac0ec9ddd886a2fcd7e1ba1740c191abe9b20e3",
+  "drySha": "26ccd0f1d51e3a0397060f8ff93fd3edf8d06bcb",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-22T06:21:31Z",
-  "subject": "chore(deps): update helm release external-secrets to 3.0.0 (#2173)",
+  "date": "2026-12-22T20:44:31Z",
+  "subject": "chore(deps): update ghcr.io/home-operations/prowlarr docker tag to v3.2.1.5871 (#2191)",
   "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }
