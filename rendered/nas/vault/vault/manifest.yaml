@@ -5,7 +5,7 @@ metadata:
     app.kubernetes.io/instance: vault
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: vault
-    app.kubernetes.io/version: 2.2.2
+    app.kubernetes.io/version: 2.2.3
     helm.sh/chart: vault-0.35.0
   name: vault
   namespace: vault
@@ -17,7 +17,7 @@ metadata:
     app.kubernetes.io/instance: vault
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: vault
-    app.kubernetes.io/version: 2.2.2
+    app.kubernetes.io/version: 2.2.3
     helm.sh/chart: vault-0.35.0
   name: vault-discovery-role
   namespace: vault
@@ -40,7 +40,7 @@ metadata:
     app.kubernetes.io/instance: vault
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: vault
-    app.kubernetes.io/version: 2.2.2
+    app.kubernetes.io/version: 2.2.3
     helm.sh/chart: vault-0.35.0
   name: vault-discovery-rolebinding
   namespace: vault
@@ -60,7 +60,7 @@ metadata:
     app.kubernetes.io/instance: vault
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: vault
-    app.kubernetes.io/version: 2.2.2
+    app.kubernetes.io/version: 2.2.3
     helm.sh/chart: vault-0.35.0
   name: vault-server-binding
 roleRef:
@@ -111,7 +111,7 @@ metadata:
     app.kubernetes.io/instance: vault
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: vault
-    app.kubernetes.io/version: 2.2.2
+    app.kubernetes.io/version: 2.2.3
     helm.sh/chart: vault-0.35.0
   name: vault-config
   namespace: vault
@@ -123,7 +123,7 @@ metadata:
     app.kubernetes.io/instance: vault
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: vault
-    app.kubernetes.io/version: 2.2.2
+    app.kubernetes.io/version: 2.2.3
     helm.sh/chart: vault-0.35.0
   name: vault
   namespace: vault
@@ -148,7 +148,7 @@ metadata:
     app.kubernetes.io/instance: vault
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: vault
-    app.kubernetes.io/version: 2.2.2
+    app.kubernetes.io/version: 2.2.3
     helm.sh/chart: vault-0.35.0
     vault-active: "true"
   name: vault-active
@@ -175,7 +175,7 @@ metadata:
     app.kubernetes.io/instance: vault
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: vault
-    app.kubernetes.io/version: 2.2.2
+    app.kubernetes.io/version: 2.2.3
     helm.sh/chart: vault-0.35.0
     vault-internal: "true"
   name: vault-internal
@@ -202,7 +202,7 @@ metadata:
     app.kubernetes.io/instance: vault
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: vault
-    app.kubernetes.io/version: 2.2.2
+    app.kubernetes.io/version: 2.2.3
     helm.sh/chart: vault-0.35.0
   name: vault-standby
   namespace: vault
@@ -228,7 +228,7 @@ metadata:
     app.kubernetes.io/instance: vault
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: vault-ui
-    app.kubernetes.io/version: 2.2.2
+    app.kubernetes.io/version: 2.2.3
     helm.sh/chart: vault-0.35.0
   name: vault-ui
   namespace: vault
@@ -251,7 +251,7 @@ metadata:
     app.kubernetes.io/instance: vault
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: vault
-    app.kubernetes.io/version: 2.2.2
+    app.kubernetes.io/version: 2.2.3
     helm.sh/chart: vault-0.35.0
   name: vault
   namespace: vault
@@ -270,7 +270,7 @@ spec:
       labels:
         app.kubernetes.io/instance: vault
         app.kubernetes.io/name: vault
-        app.kubernetes.io/version: 2.2.2
+        app.kubernetes.io/version: 2.2.3
         component: server
         helm.sh/chart: vault-0.35.0
     spec:
@@ -322,7 +322,7 @@ spec:
               value: https://$(HOSTNAME).vault-internal:8201
             - name: HOME
               value: /home/vault
-          image: hashicorp/vault:2.2.2
+          image: hashicorp/vault:2.2.3
           imagePullPolicy: IfNotPresent
           lifecycle:
             preStop:
@@ -388,7 +388,7 @@ metadata:
     app.kubernetes.io/instance: vault
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: vault
-    app.kubernetes.io/version: 2.2.2
+    app.kubernetes.io/version: 2.2.3
     helm.sh/chart: vault-0.35.0
   name: vault
   namespace: vault
@@ -409,7 +409,7 @@ metadata:
     app.kubernetes.io/instance: vault
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: vault
-    app.kubernetes.io/version: 2.2.2
+    app.kubernetes.io/version: 2.2.3
     helm.sh/chart: vault-0.35.0
   name: vault
   namespace: vault
@@ -437,7 +437,7 @@ metadata:
   annotations:
     helm.sh/hook: test
   labels:
-    app.kubernetes.io/version: 2.2.2
+    app.kubernetes.io/version: 2.2.3
     helm.sh/chart: vault-0.35.0
   name: vault-server-test
   namespace: vault
@@ -466,7 +466,7 @@ spec:
       env:
         - name: VAULT_ADDR
           value: http://vault.vault.svc:8200
-      image: hashicorp/vault:2.2.2
+      image: hashicorp/vault:2.2.3
       imagePullPolicy: IfNotPresent
       name: vault-server-test
       volumeMounts:

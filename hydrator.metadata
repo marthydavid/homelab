@@ -1,8 +1,7 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "79137df8c2707a6017ce1d2b0a041b272d60b2b1",
-  "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-21T12:25:59Z",
-  "subject": "docs(hydrator): record the three apps left unhydrated on purpose (#1968) (#2187)",
-  "body": "Also the follow-up commit on main that makes the hydrator write\nprometheus-operator-crds and barman-cloud-plugin to rendered (#2186).\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>\n"
+  "drySha": "767015c9eef8ceef9f8fdb400fc5d70e83ee1696",
+  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+  "date": "2026-12-21T23:33:51Z",
+  "subject": "chore(deps): update hashicorp/vault docker tag to v2.2.3"
 }

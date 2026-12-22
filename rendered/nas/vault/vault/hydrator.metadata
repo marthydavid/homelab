@@ -1,6 +1,6 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "c326e4849736febbbee3d9c8d15d908427168131",
+  "drySha": "767015c9eef8ceef9f8fdb400fc5d70e83ee1696",
   "commands": [
     "kustomize build ./argocd/apps/vault/vault/overlays/nas --enable-helm --load-restrictor LoadRestrictionsNone"
   ]
