@@ -1,7 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "767015c9eef8ceef9f8fdb400fc5d70e83ee1696",
+  "drySha": "7ac0ec9ddd886a2fcd7e1ba1740c191abe9b20e3",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-21T23:33:51Z",
-  "subject": "chore(deps): update hashicorp/vault docker tag to v2.2.3"
+  "date": "2026-12-22T06:21:31Z",
+  "subject": "chore(deps): update helm release external-secrets to 3.0.0 (#2173)",
+  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }
