@@ -3,7 +3,7 @@
 image:
   repository: itzg/minecraft-server
   # ATM10 Sky is NeoForge 1.21.1: needs Java 21
-  tag: 2026.12.0-java21
+  tag: 2026.12.1-java21
 
 resources:
   requests:
