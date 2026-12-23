@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "26ccd0f1d51e3a0397060f8ff93fd3edf8d06bcb",
+  "drySha": "a591d855350763fde6e841a59075f166d28a1529",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-22T20:44:31Z",
-  "subject": "chore(deps): update ghcr.io/home-operations/prowlarr docker tag to v3.2.1.5871 (#2191)",
+  "date": "2026-12-23T06:20:40Z",
+  "subject": "chore(deps): update itzg/minecraft-server docker tag to v2026.12.1 (#2194)",
   "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }

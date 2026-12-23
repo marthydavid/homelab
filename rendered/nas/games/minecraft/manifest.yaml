@@ -185,7 +185,7 @@ spec:
               value: "TRUE"
             - name: TZ
               value: Europe/Budapest
-          image: itzg/minecraft-server:2026.12.0-java21
+          image: itzg/minecraft-server:2026.12.1-java21
           imagePullPolicy: Always
           livenessProbe:
             exec:
