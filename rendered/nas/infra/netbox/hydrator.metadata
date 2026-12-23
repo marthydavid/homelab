@@ -1,6 +1,6 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "e2fff97322abc24d8681701b19ad72259e15f8ef",
+  "drySha": "2bf2611c1cee2c7d214ccf20d6fb7d080e0e6563",
   "commands": [
     "kustomize build ./argocd/apps/infra/netbox/overlays/nas --enable-helm --load-restrictor LoadRestrictionsNone"
   ]
