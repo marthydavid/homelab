@@ -3,6 +3,12 @@ resources:
 - ../../secrets.yaml
 - ../../postgres.yaml
 - ../../valkey.yaml
+- ../../sync.yaml
+configMapGenerator:
+- name: netbox-sync-scripts
+  files:
+  - ../../../../../../scripts/netbox/collect.py
+  - ../../../../../../scripts/netbox/sync.py
 helmCharts:
 - name: netbox
   repo: https://charts.netbox.oss.netboxlabs.com/

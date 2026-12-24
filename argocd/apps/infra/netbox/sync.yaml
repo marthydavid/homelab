@@ -1,0 +1,142 @@
+# netbox-sync: every 15 minutes, read DHCP leases + ARP from CRS354 and GDL-Main (RouterOS api-ssl,
+# read-only user netbox-sync in group netbox-ro, address-limited to sm4 192.168.10.20) and LoadBalancer
+# services on nas, then run scripts/netbox/sync.py against NetBox. Scripts come from scripts/netbox/
+# through the configMapGenerator in overlays/nas.
+#
+# The router password is generated here once (refreshPolicy CreatedOnce). If the Secret is ever
+# regenerated, set it on both routers again:
+#   PW=$(kubectl --context sm4 -n netbox get secret netbox-sync-routeros -o jsonpath='{.data.ROS_PASSWORD}' | base64 -d)
+#   ssh admin@192.168.10.1 "/user set netbox-sync password=\"$PW\""   # and admin@192.168.0.1
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+  name: netbox-routeros
+  namespace: netbox
+spec:
+  length: 32
+  digits: 8
+  symbols: 0
+  noUpper: false
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  name: netbox-sync-routeros
+  namespace: netbox
+spec:
+  refreshPolicy: CreatedOnce
+  target:
+    name: netbox-sync-routeros
+    creationPolicy: Owner
+    template:
+      engineVersion: v2
+      data:
+        ROS_USER: netbox-sync
+        ROS_PASSWORD: "{{ .password }}"
+  dataFrom:
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: Password
+        name: netbox-routeros
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: netbox-sync
+  namespace: netbox
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: netbox-sync
+rules:
+- apiGroups: [""]
+  resources: ["services"]
+  verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: netbox-sync
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: netbox-sync
+subjects:
+- kind: ServiceAccount
+  name: netbox-sync
+  namespace: netbox
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: netbox-sync
+  namespace: netbox
+spec:
+  schedule: "*/15 * * * *"
+  timeZone: Europe/Budapest
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 600
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          serviceAccountName: netbox-sync
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: sync
+            image: python:3.13-alpine
+            command: ["/bin/sh", "-ec"]
+            args:
+            - python3 -B /scripts/collect.py /work && python3 -B /scripts/sync.py /work
+            env:
+            - name: NETBOX_URL
+              value: http://netbox.netbox.svc
+            - name: NETBOX_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: netbox-sync-token
+                  key: token
+            - name: PYTHONUNBUFFERED
+              value: "1"
+            envFrom:
+            - secretRef:
+                name: netbox-sync-routeros
+            resources:
+              requests:
+                cpu: 20m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+            volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+            - name: work
+              mountPath: /work
+          volumes:
+          - name: scripts
+            configMap:
+              name: netbox-sync-scripts
+          - name: work
+            emptyDir: {}

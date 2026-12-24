@@ -7,12 +7,15 @@ Sources:
   - Kubernetes (metal1, nas/sm4): nodes, BareMetalHosts, MetalLB pools, LoadBalancer IPs, UDNs
 
 Usage:
-  scripts/netbox/collect.sh <dir>               # dump routers + clusters into <dir>
+  scripts/netbox/collect.sh <dir>               # laptop: dump routers (SSH) + clusters into <dir>
+  scripts/netbox/collect.py <dir>               # CronJob: routers over api-ssl + in-cluster services
   NETBOX_URL=https://netbox.marthy.xyz NETBOX_TOKEN=... scripts/netbox/sync.py <dir> [--dry-run]
 
 Objects created by this script carry the tag "synced"; existing objects are updated in place,
-never deleted. Discovered IPs (leases/ARP) keep any description you set by hand in NetBox.
+never deleted. Discovered IPs (leases/ARP) keep any description you set by hand in NetBox, get a
+"last_seen" date, and become "deprecated" after STALE_DAYS unseen (back to active when seen again).
 """
+import datetime
 import ipaddress
 import json
 import os
@@ -122,6 +125,8 @@ IPS = [
 
 ASNS = [(64501, "GDL routers (GDL-Main + CRS354, iBGP)"), (65530, "nas MetalLB (sm4)"), (65531, "metal1 (frr-k8s / MetalLB / UDN BGP)")]
 
+STALE_DAYS = 7  # discovered IPs unseen this long become "deprecated"
+
 # --------------------------------------------------------------------------- NetBox client
 
 class NB:
@@ -164,6 +169,10 @@ class NB:
             cur = obj.get(k)
             if isinstance(cur, dict):
                 cur = cur.get("id", cur.get("value"))
+            if k == "custom_fields":
+                cur = {ck: (obj.get(k) or {}).get(ck) for ck in v}
+                if cur == v:
+                    continue
             if k == "tags":
                 cur = sorted(t["id"] for t in obj.get("tags", []))
                 v = sorted(set(cur) | set(t["id"] for t in v)) if not self.dry else cur
@@ -197,7 +206,8 @@ def ros_rows(path):
 
 def router_facts(path, router):
     leases, arp, dns = [], [], []
-    for r in ros_rows(path):
+    rows = json.load(open(path)) if path.endswith(".json") else ros_rows(path)
+    for r in rows:
         if "server" in r and "mac-address" in r and "address" in r and "client-id" in r or ("server" in r and "status" in r and "mac-address" in r):
             leases.append({**r, "_router": router})
         elif "status" in r and "published" in r and r.get("mac-address"):
@@ -213,6 +223,7 @@ def main():
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
     d, dry = sys.argv[1], "--dry-run" in sys.argv
+    today = datetime.date.today().isoformat()
     nb = NB(os.environ["NETBOX_URL"], os.environ["NETBOX_TOKEN"], dry)
 
     tag = nb.upsert("extras/tags", {"slug": "synced"}, {"name": "synced", "slug": "synced", "color": "2196f3",
@@ -220,6 +231,9 @@ def main():
     dtag = nb.upsert("extras/tags", {"slug": "discovered"}, {"name": "discovered", "slug": "discovered", "color": "ff9800",
                      "description": "Seen in a DHCP lease or ARP table, not documented yet"})
     T, TD = [{"id": tag["id"]}], [{"id": tag["id"]}, {"id": dtag["id"]}]
+    nb.upsert("extras/custom-fields", {"name": "last_seen"}, {
+        "name": "last_seen", "label": "Last seen", "type": "date", "object_types": ["ipam.ipaddress"],
+        "description": "Last day sync.py saw this IP in a DHCP lease or ARP table", "ui_editable": "hidden"})
 
     site = {s["slug"]: nb.upsert("dcim/sites", {"slug": s["slug"]}, {**s, "status": "active", "tags": T})["id"] for s in SITES}
     vrf = {v["name"]: nb.upsert("ipam/vrfs", {"name": v["name"]}, {**v, "enforce_unique": True, "tags": T})["id"] for v in VRFS}
@@ -263,9 +277,11 @@ def main():
         nb.upsert("ipam/ip-ranges", look, {"start_address": start, "end_address": end, "vrf": vrf.get(vr),
                   "role": role[r], "status": st, "description": desc, "tags": T})
 
-    def ip(addr, vr=None, status="active", rl=None, dns="", desc="", tags=T, keep=()):
+    def ip(addr, vr=None, status="active", rl=None, dns="", desc="", tags=T, keep=(), cf=None):
         look = {"address": addr, **({"vrf_id": vrf[vr]} if vr else {"vrf_id": "null"})}
         body = {"address": addr, "vrf": vrf.get(vr), "status": status, "dns_name": dns, "description": desc[:200], "tags": tags}
+        if cf:
+            body["custom_fields"] = cf
         if rl:
             body["role"] = rl
         return nb.upsert("ipam/ip-addresses", look, body, keep=keep)
@@ -295,11 +311,13 @@ def main():
 
     # RouterOS leases + ARP
 
-    seen = {}
+    seen, routers_read = {}, 0
     for router in ("crs", "gdl"):
-        path = os.path.join(d, f"{router}.txt")
-        if not os.path.exists(path):
+        path = next((p for p in (os.path.join(d, f"{router}.{ext}") for ext in ("json", "txt")) if os.path.exists(p)), None)
+        if path is None:
+            print(f"WARN: no dump for {router}, its leases/ARP are left alone", file=sys.stderr)
             continue
+        routers_read += 1
         leases, arp, _ = router_facts(path, router)
         for l in leases:
             a = l.get("address", "")
@@ -326,7 +344,23 @@ def main():
         if pl is None:
             continue
         ip(f"{a}/{pl}", None, info["status"], None, re.sub(r"[^A-Za-z0-9.*-]", "-", info["dns"])[:255], info["desc"],
-           tags=TD, keep=("description", "dns_name"))
+           tags=TD, keep=("description", "dns_name"), cf={"last_seen": today})
+
+    # Discovered IPs nobody has seen for STALE_DAYS: mark deprecated (never deleted). Only when every
+    # router was read, so an unreachable router does not age out its clients.
+    if routers_read == 2:
+        cutoff = (datetime.date.today() - datetime.timedelta(days=STALE_DAYS)).isoformat()
+        url = "ipam/ip-addresses/?tag=discovered&status=active&status=reserved&limit=500"
+        stale = []
+        while url:
+            page = nb.req("GET", url)
+            stale += [o for o in page["results"] if o["address"].split("/")[0] not in seen.keys() | documented
+                      and (o["custom_fields"].get("last_seen") or "0000") < cutoff]
+            url = page["next"].split("/api/", 1)[1] if page["next"] else None
+        for o in stale:
+            nb.stats["ip-addresses deprecated"] = nb.stats.get("ip-addresses deprecated", 0) + 1
+            if not dry:
+                nb.req("PATCH", f"ipam/ip-addresses/{o['id']}/", {"status": "deprecated"})
 
     print(json.dumps(nb.stats, indent=1, sort_keys=True))
 
