@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "fa53cabde82df8cccd4999b06add88b28453ab59",
-  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-24T12:39:55Z",
-  "subject": "chore(deps): update docker.io/haproxytech/haproxy-unified-gateway docker tag to v1.1.5 (#2205)",
-  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
+  "drySha": "60f73f220390a22fb5a9ffee78dc5305360b303f",
+  "author": "David Marthy <marthy.david@gmail.com>",
+  "date": "2026-12-24T12:40:24Z",
+  "subject": "feat(netbox): sync DHCP leases and ARP every 15 minutes (#2202)",
+  "body": "Add a netbox-sync CronJob on nas. collect.py reads leases, ARP and static\nDNS from CRS354 and GDL-Main over RouterOS api-ssl with a read-only user,\nplus LoadBalancer services in-cluster; sync.py then updates NetBox.\n\nsync.py reads the JSON dumps, records a last_seen date on discovered IPs\nand marks them deprecated after 7 days unseen (only when both routers\nwere read). The router password comes from an ESO Password generator.\nDrop the tracked __pycache__.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>\n"
 }
