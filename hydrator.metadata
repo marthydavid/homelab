@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "2bf2611c1cee2c7d214ccf20d6fb7d080e0e6563",
+  "drySha": "f19eceb808c48288735ef38afeb68d79bf0cd55b",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-23T18:59:18Z",
-  "subject": "chore(deps): update helm release netbox to 8.5.1 (#2196)",
+  "date": "2026-12-24T01:54:44Z",
+  "subject": "chore(deps): update helm release kube-prometheus-stack to 96.9.5 (#2200)",
   "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }
