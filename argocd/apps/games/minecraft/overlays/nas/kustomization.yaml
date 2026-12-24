@@ -1,7 +1,7 @@
 helmCharts:
 - name: minecraft
   repo: https://itzg.github.io/minecraft-server-charts
-  version: 5.4.1
+  version: 5.4.2
   releaseName: minecraft
   namespace: minecraft
   includeCRDs: true
