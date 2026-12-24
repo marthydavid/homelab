@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "1b1a689ac37c0139fe8bb8e25fb3fc7cddbc910a",
+  "drySha": "fa53cabde82df8cccd4999b06add88b28453ab59",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-24T07:18:06Z",
-  "subject": "chore(deps): update helm release minecraft to 5.4.2 (#2201)",
+  "date": "2026-12-24T12:39:55Z",
+  "subject": "chore(deps): update docker.io/haproxytech/haproxy-unified-gateway docker tag to v1.1.5 (#2205)",
   "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }
