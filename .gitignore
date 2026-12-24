@@ -54,3 +54,4 @@ Temporary Items
 
 ### Kustomize helmCharts cache (created by "kustomize build --enable-helm")
 argocd/apps/**/charts/
+__pycache__/
