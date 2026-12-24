@@ -7,8 +7,8 @@ metadata:
     app: minecraft
     app.kubernetes.io/instance: minecraft
     app.kubernetes.io/name: minecraft
-    app.kubernetes.io/version: 5.4.1
-    chart: minecraft-5.4.1
+    app.kubernetes.io/version: 5.4.2
+    chart: minecraft-5.4.2
     heritage: Helm
     release: minecraft
   name: minecraft-curseforge
@@ -24,8 +24,8 @@ metadata:
     app: minecraft
     app.kubernetes.io/instance: minecraft
     app.kubernetes.io/name: minecraft
-    app.kubernetes.io/version: 5.4.1
-    chart: minecraft-5.4.1
+    app.kubernetes.io/version: 5.4.2
+    chart: minecraft-5.4.2
     heritage: Helm
     release: minecraft
   name: minecraft-rcon
@@ -44,8 +44,8 @@ metadata:
     app: minecraft
     app.kubernetes.io/instance: minecraft
     app.kubernetes.io/name: minecraft
-    app.kubernetes.io/version: 5.4.1
-    chart: minecraft-5.4.1
+    app.kubernetes.io/version: 5.4.2
+    chart: minecraft-5.4.2
     heritage: Helm
     release: minecraft
   name: minecraft
@@ -68,8 +68,8 @@ metadata:
     app: minecraft
     app.kubernetes.io/instance: minecraft
     app.kubernetes.io/name: minecraft
-    app.kubernetes.io/version: 5.4.1
-    chart: minecraft-5.4.1
+    app.kubernetes.io/version: 5.4.2
+    chart: minecraft-5.4.2
     heritage: Helm
     release: minecraft
   name: minecraft-rcon
@@ -93,8 +93,8 @@ metadata:
     app: minecraft
     app.kubernetes.io/instance: minecraft
     app.kubernetes.io/name: minecraft
-    app.kubernetes.io/version: 5.4.1
-    chart: minecraft-5.4.1
+    app.kubernetes.io/version: 5.4.2
+    chart: minecraft-5.4.2
     heritage: Helm
     release: minecraft
   name: minecraft-datadir
@@ -114,8 +114,8 @@ metadata:
     app: minecraft
     app.kubernetes.io/instance: minecraft
     app.kubernetes.io/name: minecraft
-    app.kubernetes.io/version: 5.4.1
-    chart: minecraft-5.4.1
+    app.kubernetes.io/version: 5.4.2
+    chart: minecraft-5.4.2
     heritage: Helm
     release: minecraft
   name: minecraft
@@ -134,7 +134,7 @@ spec:
         app: minecraft
         app.kubernetes.io/instance: minecraft
         app.kubernetes.io/name: minecraft
-        app.kubernetes.io/version: 5.4.1
+        app.kubernetes.io/version: 5.4.2
     spec:
       containers:
         - env:

@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "f19eceb808c48288735ef38afeb68d79bf0cd55b",
+  "drySha": "1b1a689ac37c0139fe8bb8e25fb3fc7cddbc910a",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-24T01:54:44Z",
-  "subject": "chore(deps): update helm release kube-prometheus-stack to 96.9.5 (#2200)",
+  "date": "2026-12-24T07:18:06Z",
+  "subject": "chore(deps): update helm release minecraft to 5.4.2 (#2201)",
   "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }
