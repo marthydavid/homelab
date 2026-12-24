@@ -1,7 +1,7 @@
 controller:
   image:
     repository: docker.io/haproxytech/haproxy-unified-gateway
-    tag: 1.1.4
+    tag: 1.1.5
   # HAProxy gets ~66% of the memory limit, the controller ~33% (see chart README); the chart's
   # 2 GiB request is sized for production.
   resources:
