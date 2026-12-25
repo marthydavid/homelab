@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "c017162e62150dabf115733ea7b9649db0d2b51e",
+  "drySha": "8fe19859f880e2f2bac6db28a4ff99ef0cc79c81",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-24T12:41:03Z",
-  "subject": "chore(deps): update helm release haproxy-unified-gateway to 1.5.3 (#2206)",
+  "date": "2026-12-25T07:45:48Z",
+  "subject": "chore(deps): update ghcr.io/home-operations/qbittorrent docker tag to v5.3.2 (#2209)",
   "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }
