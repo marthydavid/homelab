@@ -1,0 +1,104 @@
+# A second one-namespace network, named after its namespace like demoudn: namespace demoudn2 on its own
+# primary Layer 2 network, 10.101.0.48/28 (the next /28 after demoudn28-c).
+#
+# Why a ClusterUserDefinedNetwork and not a namespaced UserDefinedNetwork: on this cluster the RouteAdvertisements
+# CRD rejects selecting namespaced UDNs ("Only DefaultNetwork or ClusterUserDefinedNetworks can be selected"),
+# so a pod on a namespaced UDN could not be reached from VLAN 10. A CUDN whose namespaceSelector matches
+# only demoudn2 by its name label behaves like a UDN for that one namespace and can be advertised.
+#
+# It carries the same labels as the demoudn28-* networks: RouteAdvertisements/udn-bgp-demo advertises the /28,
+# test.sh checks it, down.sh removes it. It sits inside 10.101.0.0/16, so the CRS needs no further change
+# beyond `scripts/crs.sh widen`. The spec is immutable: change it by deleting and re-creating the object.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demoudn2
+  labels:
+    k8s.ovn.org/primary-user-defined-network: ""   # must be set when the namespace is created
+    homelab/udn-bgp-demo: "true"
+    homelab/udn-bgp-demo-subnet: "28"
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+---
+apiVersion: k8s.ovn.org/v1
+kind: ClusterUserDefinedNetwork
+metadata:
+  name: demoudn2
+  labels:
+    homelab/udn-bgp-demo: "true"          # selected by RouteAdvertisements/udn-bgp-demo
+    homelab/udn-bgp-demo-subnet: "28"
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  namespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: demoudn2
+  network:
+    topology: Layer2
+    layer2:
+      role: Primary
+      ipam:
+        lifecycle: Persistent
+      subnets:
+      - 10.101.0.48/28
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-index
+  namespace: demoudn2
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+data:
+  index.html: |
+    demoudn2: own network, 10.101.0.48/28
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: demoudn2
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: nginx
+        image: docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine
+        ports:
+        - containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          periodSeconds: 5
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+        volumeMounts:
+        - name: index
+          mountPath: /usr/share/nginx/html/index.html
+          subPath: index.html
+      volumes:
+      - name: index
+        configMap:
+          name: web-index

@@ -1,0 +1,24 @@
+# Advertise the pod network of the selected ClusterUserDefinedNetwork(s) over BGP, using the neighbors
+# of the selected FRRConfiguration(s). No targetVRF: routes go out over the default VRF, so the
+# existing VLAN 11 session carries them and no per-network VRF-Lite peering is needed.
+# Pod IP advertisements are only supported from all nodes (nodeSelector must stay empty).
+# The CRD exists once Network/cluster has routeAdvertisements: Enabled (argocd/apps/okd/ovn-kubernetes-config).
+apiVersion: k8s.ovn.org/v1
+kind: RouteAdvertisements
+metadata:
+  name: udn-bgp-demo
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  nodeSelector: {}
+  frrConfigurationSelector:
+    matchLabels:
+      homelab/udn-bgp-demo: "true"
+  networkSelectors:
+  - networkSelectionType: ClusterUserDefinedNetworks
+    clusterUserDefinedNetworkSelector:
+      networkSelector:
+        matchLabels:
+          homelab/udn-bgp-demo: "true"
+  advertisements:
+  - PodNetwork
