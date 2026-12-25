@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "8fe19859f880e2f2bac6db28a4ff99ef0cc79c81",
+  "drySha": "e6333b8fc20db578c89bb01400dd01e60cd152e7",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-25T07:45:48Z",
-  "subject": "chore(deps): update ghcr.io/home-operations/qbittorrent docker tag to v5.3.2 (#2209)",
+  "date": "2026-12-25T07:46:38Z",
+  "subject": "chore(deps): update ghcr.io/home-operations/radarr docker tag to v7.1.2.11103 (#2210)",
   "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }
