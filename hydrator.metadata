@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "5dacca0b07fe4cf3caef8d3668a606c3a7acd677",
-  "author": "David Marthy <marthy.david@gmail.com>",
-  "date": "2026-12-27T15:50:18Z",
-  "subject": "docs: guide for migrating nas ingress-nginx to the Forkline fork (#2203)",
-  "body": "Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>\n"
+  "drySha": "223c496f07530ae88e303f164334d2abb5dda670",
+  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+  "date": "2026-12-27T23:10:15Z",
+  "subject": "chore(deps): update helm release prometheus-snmp-exporter to 9.22.1 (#2213)",
+  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }
