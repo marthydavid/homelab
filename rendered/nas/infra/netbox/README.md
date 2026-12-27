@@ -5,6 +5,6 @@ To hydrate the manifests in this repository, run the following commands:
 ```shell
 git clone https://github.com/marthydavid/homelab
 # cd into the cloned directory
-git checkout 60f73f220390a22fb5a9ffee78dc5305360b303f
+git checkout 5dacca0b07fe4cf3caef8d3668a606c3a7acd677
 kustomize build ./argocd/apps/infra/netbox/overlays/nas --enable-helm --load-restrictor LoadRestrictionsNone
 ```

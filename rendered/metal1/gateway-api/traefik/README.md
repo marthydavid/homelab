@@ -5,6 +5,6 @@ To hydrate the manifests in this repository, run the following commands:
 ```shell
 git clone https://github.com/marthydavid/homelab
 # cd into the cloned directory
-git checkout c4390e9de11a456b1e5d668d60392b06b89c99a4
+git checkout 5dacca0b07fe4cf3caef8d3668a606c3a7acd677
 kustomize build ./argocd/apps/gateway-api/traefik --enable-helm --load-restrictor LoadRestrictionsNone
 ```

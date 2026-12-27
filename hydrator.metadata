@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "e6333b8fc20db578c89bb01400dd01e60cd152e7",
-  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-25T07:46:38Z",
-  "subject": "chore(deps): update ghcr.io/home-operations/radarr docker tag to v7.1.2.11103 (#2210)",
-  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
+  "drySha": "5dacca0b07fe4cf3caef8d3668a606c3a7acd677",
+  "author": "David Marthy <marthy.david@gmail.com>",
+  "date": "2026-12-27T15:50:18Z",
+  "subject": "docs: guide for migrating nas ingress-nginx to the Forkline fork (#2203)",
+  "body": "Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>\n"
 }

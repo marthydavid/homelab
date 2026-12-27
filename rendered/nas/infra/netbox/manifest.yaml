@@ -1421,7 +1421,7 @@ spec:
               envFrom:
                 - secretRef:
                     name: netbox-sync-routeros
-              image: python:3.13-alpine
+              image: python:3.15-alpine
               name: sync
               resources:
                 limits:
