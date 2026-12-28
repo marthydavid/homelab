@@ -5,8 +5,8 @@ metadata:
     app.kubernetes.io/instance: immich
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: machine-learning
-    app.kubernetes.io/version: v2.6.3
-    helm.sh/chart: immich-0.12.0
+    app.kubernetes.io/version: v4.0.0
+    helm.sh/chart: immich-0.14.0
   name: immich-machine-learning
   namespace: mediarr
 ---
@@ -17,8 +17,8 @@ metadata:
     app.kubernetes.io/instance: immich
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: server
-    app.kubernetes.io/version: v2.6.3
-    helm.sh/chart: immich-0.12.0
+    app.kubernetes.io/version: v4.0.0
+    helm.sh/chart: immich-0.14.0
   name: immich-server
   namespace: mediarr
 ---
@@ -29,8 +29,8 @@ metadata:
     app.kubernetes.io/instance: immich
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: valkey
-    app.kubernetes.io/version: v2.6.3
-    helm.sh/chart: immich-0.12.0
+    app.kubernetes.io/version: v4.0.0
+    helm.sh/chart: immich-0.14.0
   name: immich-valkey
   namespace: mediarr
 ---
@@ -42,8 +42,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: machine-learning
     app.kubernetes.io/service: immich-machine-learning
-    app.kubernetes.io/version: v2.6.3
-    helm.sh/chart: immich-0.12.0
+    app.kubernetes.io/version: v4.0.0
+    helm.sh/chart: immich-0.14.0
   name: immich-machine-learning
   namespace: mediarr
 spec:
@@ -66,8 +66,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: server
     app.kubernetes.io/service: immich-server
-    app.kubernetes.io/version: v2.6.3
-    helm.sh/chart: immich-0.12.0
+    app.kubernetes.io/version: v4.0.0
+    helm.sh/chart: immich-0.14.0
   name: immich-server
   namespace: mediarr
 spec:
@@ -91,8 +91,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: valkey
     app.kubernetes.io/service: immich-valkey
-    app.kubernetes.io/version: v2.6.3
-    helm.sh/chart: immich-0.12.0
+    app.kubernetes.io/version: v4.0.0
+    helm.sh/chart: immich-0.14.0
   name: immich-valkey
   namespace: mediarr
 spec:
@@ -115,8 +115,8 @@ metadata:
     app.kubernetes.io/instance: immich
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: machine-learning
-    app.kubernetes.io/version: v2.6.3
-    helm.sh/chart: immich-0.12.0
+    app.kubernetes.io/version: v4.0.0
+    helm.sh/chart: immich-0.14.0
   name: immich-machine-learning
   namespace: mediarr
 spec:
@@ -166,7 +166,7 @@ spec:
                   name: immich-postgres-app
             - name: HF_XET_CACHE
               value: /cache/huggingface-xet
-            - name: IMMICH_MACHINE_LEARNING_URL
+            - name: IMMICH_CONFIG_MACHINE_LEARNING_URLS
               value: http://immich-machine-learning:3003
             - name: MPLCONFIGDIR
               value: /cache/matplotlib-config
@@ -174,7 +174,7 @@ spec:
               value: immich-valkey
             - name: TRANSFORMERS_CACHE
               value: /cache
-          image: ghcr.io/immich-app/immich-machine-learning:v3.4.3
+          image: ghcr.io/immich-app/immich-machine-learning:v4.0.1
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -226,8 +226,8 @@ metadata:
     app.kubernetes.io/instance: immich
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: server
-    app.kubernetes.io/version: v2.6.3
-    helm.sh/chart: immich-0.12.0
+    app.kubernetes.io/version: v4.0.0
+    helm.sh/chart: immich-0.14.0
   name: immich-server
   namespace: mediarr
 spec:
@@ -275,11 +275,11 @@ spec:
                 secretKeyRef:
                   key: user
                   name: immich-postgres-app
-            - name: IMMICH_MACHINE_LEARNING_URL
+            - name: IMMICH_CONFIG_MACHINE_LEARNING_URLS
               value: http://immich-machine-learning:3003
             - name: REDIS_HOSTNAME
               value: immich-valkey
-          image: ghcr.io/immich-app/immich-server:v3.4.3
+          image: ghcr.io/immich-app/immich-server:v4.0.1
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -311,6 +311,8 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 1
           volumeMounts:
+            - mountPath: /cache
+              name: cache
             - mountPath: /data
               name: data
       dnsPolicy: ClusterFirst
@@ -320,6 +322,8 @@ spec:
       hostPID: false
       serviceAccountName: immich-server
       volumes:
+        - emptyDir: {}
+          name: cache
         - name: data
           persistentVolumeClaim:
             claimName: immich
@@ -332,8 +336,8 @@ metadata:
     app.kubernetes.io/instance: immich
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: valkey
-    app.kubernetes.io/version: v2.6.3
-    helm.sh/chart: immich-0.12.0
+    app.kubernetes.io/version: v4.0.0
+    helm.sh/chart: immich-0.14.0
   name: immich-valkey
   namespace: mediarr
 spec:
@@ -381,11 +385,11 @@ spec:
                 secretKeyRef:
                   key: user
                   name: immich-postgres-app
-            - name: IMMICH_MACHINE_LEARNING_URL
+            - name: IMMICH_CONFIG_MACHINE_LEARNING_URLS
               value: http://immich-machine-learning:3003
             - name: REDIS_HOSTNAME
               value: immich-valkey
-          image: docker.io/valkey/valkey:9.1-alpine@sha256:34f4f659e02a67cfdf3995d11ae432219c936005055b2cd39a042e86280e053e
+          image: docker.io/valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
           imagePullPolicy: IfNotPresent
           livenessProbe:
             exec:
@@ -447,8 +451,8 @@ metadata:
     app.kubernetes.io/instance: immich
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: server
-    app.kubernetes.io/version: v2.6.3
-    helm.sh/chart: immich-0.12.0
+    app.kubernetes.io/version: v4.0.0
+    helm.sh/chart: immich-0.14.0
   name: immich-server
   namespace: mediarr
 spec:

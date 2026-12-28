@@ -1,7 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "4b2208a26d07ae81e0bb2784871fa38b3ee88389",
-  "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-27T23:11:19Z",
-  "subject": "chore(deps): update helm release app-template to 5.5.1"
+  "drySha": "40029a0365ef3d2e48d40579df90a8fe6d645826",
+  "author": "David Marthy <marthy.david@gmail.com>",
+  "date": "2026-12-28T08:25:14Z",
+  "subject": "feat(immich): Immich v4.0.1 with chart 0.14.0 from OCI (#2216)",
+  "body": "The HTTP chart repo stopped at 0.12.x; 0.13+ is OCI-only. Chart 0.14.0\ntargets v4: /cache emptyDir on the server, IMMICH_CONFIG_MACHINE_LEARNING_URLS,\nvalkey 9.2.2. Supersedes #2174.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>\n"
 }
