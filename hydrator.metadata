@@ -1,8 +1,7 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "a6d05fdddf8074382d702d0ed21db804d7c0d3c9",
+  "drySha": "4b2208a26d07ae81e0bb2784871fa38b3ee88389",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-28T01:58:53Z",
-  "subject": "chore(deps): update ghcr.io/home-operations/radarr docker tag to v7.2.0.11156 (#2215)",
-  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
+  "date": "2026-12-27T23:11:19Z",
+  "subject": "chore(deps): update helm release app-template to 5.5.1"
 }

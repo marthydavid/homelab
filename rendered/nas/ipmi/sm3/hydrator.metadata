@@ -1,6 +1,6 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "5b119560ffb5c850a9d7783bd64ee69506897c9c",
+  "drySha": "4b2208a26d07ae81e0bb2784871fa38b3ee88389",
   "commands": [
     "kustomize build ./argocd/apps/ipmi/sm3/overlays/nas --enable-helm --load-restrictor LoadRestrictionsNone"
   ]

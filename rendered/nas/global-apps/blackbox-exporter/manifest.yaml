@@ -7,7 +7,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: prometheus-blackbox-exporter
     app.kubernetes.io/version: v0.30.0
-    helm.sh/chart: prometheus-blackbox-exporter-12.1.1
+    helm.sh/chart: prometheus-blackbox-exporter-13.0.0
   name: prometheus-blackbox-exporter
   namespace: cattle-monitoring-system
 ---
@@ -36,7 +36,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: prometheus-blackbox-exporter
     app.kubernetes.io/version: v0.30.0
-    helm.sh/chart: prometheus-blackbox-exporter-12.1.1
+    helm.sh/chart: prometheus-blackbox-exporter-13.0.0
   name: prometheus-blackbox-exporter
   namespace: cattle-monitoring-system
 ---
@@ -48,7 +48,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: prometheus-blackbox-exporter
     app.kubernetes.io/version: v0.30.0
-    helm.sh/chart: prometheus-blackbox-exporter-12.1.1
+    helm.sh/chart: prometheus-blackbox-exporter-13.0.0
   name: prometheus-blackbox-exporter
   namespace: cattle-monitoring-system
 spec:
@@ -70,7 +70,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: prometheus-blackbox-exporter
     app.kubernetes.io/version: v0.30.0
-    helm.sh/chart: prometheus-blackbox-exporter-12.1.1
+    helm.sh/chart: prometheus-blackbox-exporter-13.0.0
   name: prometheus-blackbox-exporter
   namespace: cattle-monitoring-system
 spec:
@@ -151,7 +151,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: prometheus-blackbox-exporter
     app.kubernetes.io/version: v0.30.0
-    helm.sh/chart: prometheus-blackbox-exporter-12.1.1
+    helm.sh/chart: prometheus-blackbox-exporter-13.0.0
   name: prometheus-blackbox-exporter
   namespace: cattle-monitoring-system
 spec:
