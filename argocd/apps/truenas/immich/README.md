@@ -1,7 +1,7 @@
 # immich
 
 Postgres runs as the CNPG cluster `immich-postgres` (`../immich-postgres`, VectorChord image);
-the chart (0.12) only deploys immich, machine-learning and valkey. CNPG creates the
+the chart (0.14, oci://ghcr.io/immich-app/immich-charts) only deploys immich, machine-learning and valkey. CNPG creates the
 `immich-postgres-app` secret the chart reads.
 
 ## One-off migration steps (all manual, nothing here is automatic)
