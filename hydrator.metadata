@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "223c496f07530ae88e303f164334d2abb5dda670",
+  "drySha": "a6d05fdddf8074382d702d0ed21db804d7c0d3c9",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-27T23:10:15Z",
-  "subject": "chore(deps): update helm release prometheus-snmp-exporter to 9.22.1 (#2213)",
+  "date": "2026-12-28T01:58:53Z",
+  "subject": "chore(deps): update ghcr.io/home-operations/radarr docker tag to v7.2.0.11156 (#2215)",
   "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }

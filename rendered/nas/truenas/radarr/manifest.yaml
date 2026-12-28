@@ -78,7 +78,7 @@ spec:
               value: info
             - name: RADARR__PORT
               value: "7878"
-          image: ghcr.io/home-operations/radarr:7.1.2.11103
+          image: ghcr.io/home-operations/radarr:7.2.0.11156
           livenessProbe:
             failureThreshold: 3
             initialDelaySeconds: 0
