@@ -1,7 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "b6d815b4f581ca04769e54b3805536c56eeefe80",
+  "drySha": "2ab0110230ac5a044e2f4b2b4967a024cdf8bfa9",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-29T01:30:32Z",
-  "subject": "chore(deps): update docker.io/binwiederhier/ntfy docker tag to v2.40.0"
+  "date": "2026-12-29T20:15:12Z",
+  "subject": "chore(deps): update docker.io/haproxytech/haproxy-unified-gateway docker tag to v1.1.6 (#2221)",
+  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }

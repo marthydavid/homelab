@@ -17651,7 +17651,7 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: status.podIP
-          image: docker.io/haproxytech/haproxy-unified-gateway:1.1.5
+          image: docker.io/haproxytech/haproxy-unified-gateway:1.1.6
           imagePullPolicy: IfNotPresent
           name: haproxy-unified-gateway
           ports:
@@ -17738,7 +17738,7 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: status.podIP
-          image: docker.io/haproxytech/haproxy-unified-gateway:1.1.5
+          image: docker.io/haproxytech/haproxy-unified-gateway:1.1.6
           imagePullPolicy: IfNotPresent
           name: haproxy-unified-gateway
           ports:
