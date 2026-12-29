@@ -1,8 +1,7 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "d1583aebb3dd3ef80b34c552f1dc08eeaf294b4b",
+  "drySha": "b6d815b4f581ca04769e54b3805536c56eeefe80",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-29T01:29:44Z",
-  "subject": "chore(deps): update helm release prometheus-blackbox-exporter to 13.0.1 (#2219)",
-  "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
+  "date": "2026-12-29T01:30:32Z",
+  "subject": "chore(deps): update docker.io/binwiederhier/ntfy docker tag to v2.40.0"
 }
