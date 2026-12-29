@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "e64eff4b809241685c00f64c588fd92c43821792",
+  "drySha": "d1583aebb3dd3ef80b34c552f1dc08eeaf294b4b",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-28T19:09:28Z",
-  "subject": "chore(deps): update helm release app-template to 5.5.2 (#2217)",
+  "date": "2026-12-29T01:29:44Z",
+  "subject": "chore(deps): update helm release prometheus-blackbox-exporter to 13.0.1 (#2219)",
   "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }
