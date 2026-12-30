@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "0a91e957d10f8fc07d1d0cd4a3e49c0d8a0b124b",
+  "drySha": "2aa457d764862b7603972c3566cfdf4ff03b78cb",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-29T20:16:13Z",
-  "subject": "chore(deps): update ghcr.io/home-operations/sonarr docker tag to v5.0.0.3250 (#2222)",
+  "date": "2026-12-30T01:07:56Z",
+  "subject": "chore(deps): update itzg/minecraft-server docker tag to v2026.12.2 (#2224)",
   "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }
