@@ -8,7 +8,7 @@ metadata:
     app.kubernetes.io/name: prometheus-snmp-exporter
     app.kubernetes.io/part-of: prometheus-snmp-exporter
     app.kubernetes.io/version: v0.31.0
-    helm.sh/chart: prometheus-snmp-exporter-9.22.1
+    helm.sh/chart: prometheus-snmp-exporter-9.22.2
   name: prometheus-snmp-exporter
   namespace: cattle-monitoring-system
 ---
@@ -22,7 +22,7 @@ metadata:
     app.kubernetes.io/name: prometheus-snmp-exporter
     app.kubernetes.io/part-of: prometheus-snmp-exporter
     app.kubernetes.io/version: v0.31.0
-    helm.sh/chart: prometheus-snmp-exporter-9.22.1
+    helm.sh/chart: prometheus-snmp-exporter-9.22.2
   name: prometheus-snmp-exporter
   namespace: cattle-monitoring-system
 rules:
@@ -43,7 +43,7 @@ metadata:
     app.kubernetes.io/name: prometheus-snmp-exporter
     app.kubernetes.io/part-of: prometheus-snmp-exporter
     app.kubernetes.io/version: v0.31.0
-    helm.sh/chart: prometheus-snmp-exporter-9.22.1
+    helm.sh/chart: prometheus-snmp-exporter-9.22.2
   name: prometheus-snmp-exporter
   namespace: cattle-monitoring-system
 roleRef:
@@ -64,7 +64,7 @@ metadata:
     app.kubernetes.io/name: prometheus-snmp-exporter
     app.kubernetes.io/part-of: prometheus-snmp-exporter
     app.kubernetes.io/version: v0.31.0
-    helm.sh/chart: prometheus-snmp-exporter-9.22.1
+    helm.sh/chart: prometheus-snmp-exporter-9.22.2
   name: prometheus-snmp-exporter
   namespace: cattle-monitoring-system
 spec:
@@ -87,7 +87,7 @@ metadata:
     app.kubernetes.io/name: prometheus-snmp-exporter
     app.kubernetes.io/part-of: prometheus-snmp-exporter
     app.kubernetes.io/version: v0.31.0
-    helm.sh/chart: prometheus-snmp-exporter-9.22.1
+    helm.sh/chart: prometheus-snmp-exporter-9.22.2
   name: prometheus-snmp-exporter
   namespace: cattle-monitoring-system
 spec:
@@ -148,7 +148,7 @@ metadata:
     app.kubernetes.io/name: prometheus-snmp-exporter
     app.kubernetes.io/part-of: prometheus-snmp-exporter
     app.kubernetes.io/version: v0.31.0
-    helm.sh/chart: prometheus-snmp-exporter-9.22.1
+    helm.sh/chart: prometheus-snmp-exporter-9.22.2
     prometheus: kube-prometheus
     release: rancher-monitoring
   name: prometheus-snmp-exporter-budapest-mikrotik
@@ -178,6 +178,9 @@ spec:
       port: http
       scrapeTimeout: 10s
   jobLabel: prometheus-snmp-exporter
+  namespaceSelector:
+    matchNames:
+      - cattle-monitoring-system
   selector:
     matchLabels:
       app.kubernetes.io/instance: prometheus-snmp-exporter

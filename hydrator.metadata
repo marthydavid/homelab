@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "2aa457d764862b7603972c3566cfdf4ff03b78cb",
+  "drySha": "44cb1e1f020990cde2cb792fe849125a58921b39",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-30T01:07:56Z",
-  "subject": "chore(deps): update itzg/minecraft-server docker tag to v2026.12.2 (#2224)",
+  "date": "2026-12-31T16:54:42Z",
+  "subject": "chore(deps): update helm release prometheus-snmp-exporter to 9.22.2 (#2230)",
   "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }
