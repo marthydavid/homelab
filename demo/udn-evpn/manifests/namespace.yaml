@@ -1,0 +1,12 @@
+# demoevpn gets the primary user-defined network with EVPN transport. The
+# k8s.ovn.org/primary-user-defined-network label must exist when the namespace is created;
+# OVN-Kubernetes ignores it on an existing namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demoevpn
+  labels:
+    k8s.ovn.org/primary-user-defined-network: ""
+    homelab/udn-evpn-demo: "true"
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"

@@ -1,0 +1,36 @@
+# Temporary ArgoCD Application on the hub (nas) that deploys demo/udn-evpn/manifests to metal1 from the
+# demo branch. It is NOT under argocd/applicationsets, so the root app never sees it: scripts/up.sh
+# creates it and scripts/down.sh deletes it. The finalizer makes the delete cascade to everything it created.
+# The NodeNetworkConfigurationPolicies (nncp/) are not part of it, on purpose: deleting a policy leaves the
+# interface behind, so up.sh/down.sh apply and then un-apply them by hand.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: demo-udn-evpn-metal1
+  namespace: argocd
+  labels:
+    homelab/demo: udn-evpn
+  finalizers:
+  - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/marthydavid/homelab
+    targetRevision: feat/udn-evpn-demo
+    path: demo/udn-evpn/manifests
+  destination:
+    name: metal1
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - ServerSideApply=true
+    - SkipDryRunOnMissingResource=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 10m

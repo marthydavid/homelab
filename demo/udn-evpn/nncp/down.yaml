@@ -1,0 +1,47 @@
+# Removes the dummy interfaces again. scripts/down.sh applies this over nncp/up.yaml, waits for the policies
+# to be Available, then deletes them.
+---
+apiVersion: nmstate.io/v1
+kind: NodeNetworkConfigurationPolicy
+metadata:
+  name: udn-evpn-vtep-sm1
+  labels:
+    homelab/udn-evpn-demo: "true"
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: sm1.okd.marthy.xyz
+  desiredState:
+    interfaces:
+    - name: evpn0
+      type: dummy
+      state: absent
+---
+apiVersion: nmstate.io/v1
+kind: NodeNetworkConfigurationPolicy
+metadata:
+  name: udn-evpn-vtep-sm2
+  labels:
+    homelab/udn-evpn-demo: "true"
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: sm2.okd.marthy.xyz
+  desiredState:
+    interfaces:
+    - name: evpn0
+      type: dummy
+      state: absent
+---
+apiVersion: nmstate.io/v1
+kind: NodeNetworkConfigurationPolicy
+metadata:
+  name: udn-evpn-vtep-sm3
+  labels:
+    homelab/udn-evpn-demo: "true"
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: sm3.okd.marthy.xyz
+  desiredState:
+    interfaces:
+    - name: evpn0
+      type: dummy
+      state: absent
