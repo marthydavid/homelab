@@ -1,0 +1,62 @@
+# The workload on the user-defined network: one unprivileged nginx serving a fixed page on 8080.
+# The image comes from docker.io through the Nexus mirror (metal1 has no direct internet).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-index
+  namespace: demoudn
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+data:
+  index.html: |
+    demoudn: BGP rules, no EVPN
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: demoudn
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: nginx
+        image: docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine
+        ports:
+        - containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          periodSeconds: 5
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+        volumeMounts:
+        - name: index
+          mountPath: /usr/share/nginx/html/index.html
+          subPath: index.html
+      volumes:
+      - name: index
+        configMap:
+          name: web-index
