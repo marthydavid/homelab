@@ -1,8 +1,8 @@
 {
   "repoURL": "https://github.com/marthydavid/homelab",
-  "drySha": "44cb1e1f020990cde2cb792fe849125a58921b39",
+  "drySha": "9af6b3f299079c5acf79d0adc84d50bb295f7666",
   "author": "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
-  "date": "2026-12-31T16:54:42Z",
-  "subject": "chore(deps): update helm release prometheus-snmp-exporter to 9.22.2 (#2230)",
+  "date": "2027-01-01T06:40:09Z",
+  "subject": "chore(deps): update helm release netbox to 8.5.2 (#2232)",
   "body": "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\n"
 }

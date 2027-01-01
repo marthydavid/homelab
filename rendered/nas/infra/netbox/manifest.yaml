@@ -7,7 +7,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: netbox
     app.kubernetes.io/version: v4.7.8
-    helm.sh/chart: netbox-8.5.1
+    helm.sh/chart: netbox-8.5.2
   name: netbox
   namespace: netbox
 ---
@@ -25,7 +25,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: netbox
     app.kubernetes.io/version: v4.7.8
-    helm.sh/chart: netbox-8.5.1
+    helm.sh/chart: netbox-8.5.2
   name: netbox
   namespace: netbox
 rules:
@@ -60,7 +60,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: netbox
     app.kubernetes.io/version: v4.7.8
-    helm.sh/chart: netbox-8.5.1
+    helm.sh/chart: netbox-8.5.2
   name: netbox
   namespace: netbox
 roleRef:
@@ -309,7 +309,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: netbox
     app.kubernetes.io/version: v4.7.8
-    helm.sh/chart: netbox-8.5.1
+    helm.sh/chart: netbox-8.5.2
   name: netbox
   namespace: netbox
 ---
@@ -860,7 +860,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: netbox
     app.kubernetes.io/version: v4.7.8
-    helm.sh/chart: netbox-8.5.1
+    helm.sh/chart: netbox-8.5.2
   name: netbox-kv
   namespace: netbox
 type: Opaque
@@ -873,7 +873,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: netbox
     app.kubernetes.io/version: v4.7.8
-    helm.sh/chart: netbox-8.5.1
+    helm.sh/chart: netbox-8.5.2
   name: netbox
   namespace: netbox
 spec:
@@ -911,7 +911,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: netbox
     app.kubernetes.io/version: v4.7.8
-    helm.sh/chart: netbox-8.5.1
+    helm.sh/chart: netbox-8.5.2
   name: netbox-media
   namespace: netbox
 spec:
@@ -931,7 +931,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: netbox
     app.kubernetes.io/version: v4.7.8
-    helm.sh/chart: netbox-8.5.1
+    helm.sh/chart: netbox-8.5.2
   name: netbox
   namespace: netbox
 spec:
@@ -954,7 +954,7 @@ spec:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: netbox
         app.kubernetes.io/version: v4.7.8
-        helm.sh/chart: netbox-8.5.1
+        helm.sh/chart: netbox-8.5.2
     spec:
       automountServiceAccountToken: false
       containers:
@@ -1223,7 +1223,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: netbox
     app.kubernetes.io/version: v4.7.8
-    helm.sh/chart: netbox-8.5.1
+    helm.sh/chart: netbox-8.5.2
   name: netbox-worker
   namespace: netbox
 spec:
@@ -1239,14 +1239,14 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: 977a1e8c669a13a230222e9b051b309e9f2aa744d38bf0d788d76975a6e320f4
+        checksum/config: 583461c3b174ef1b65b03319a903a41640e3e27faa7e78ad32efbee62861d9de
       labels:
         app.kubernetes.io/component: worker
         app.kubernetes.io/instance: netbox
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: netbox
         app.kubernetes.io/version: v4.7.8
-        helm.sh/chart: netbox-8.5.1
+        helm.sh/chart: netbox-8.5.2
     spec:
       automountServiceAccountToken: true
       containers:
@@ -1611,7 +1611,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: netbox
     app.kubernetes.io/version: v4.7.8
-    helm.sh/chart: netbox-8.5.1
+    helm.sh/chart: netbox-8.5.2
   name: netbox
   namespace: netbox
 spec:
